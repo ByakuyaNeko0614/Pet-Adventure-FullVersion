@@ -27,4 +27,28 @@ var Maze = (() => {
       return dist; // return the dist from start to all other cells
     }
   }
+  
+  function dijkstra(map, target, enterCost, excluded=-1){ // find the shortest path from target to all other cells in the maze, but exclude the excluded cell
+    const dist = Array(map.cells.length).fill(Infinity); // the dist from target to each cell
+    const settled = new Set(); // the set of cells that have been visited
+    dist[target] = 0; // the dist from target to target is 0
+    for(let i = 0; i < map.cells.length; i++){ //for each cell in the maze
+      let curr = -1; // the curr cell
+      let best = Infinity; // the best dist from target to curr cell
+      for(let j = 0; j < dist.length; j++){ // for each cell in the maze
+        if(dist[j]<best && !settled.has(j)){ // if the dist from target to j is less than best and j has not been visited
+          curr = j; // set curr to j
+          best = dist[j]; // set best to dist from target to j
+        }
+      } 
+      if(curr<0) break; // if curr is -1, break the loop
+      settled.add(curr); // add curr to the set of visited cells
+      const through = best + enterCost(curr); // the dist from target to curr cell + the cost to enter curr cell
+      for(const next of neighbors(map, curr)){ // for each neighbor of the curr cell
+        if(next.po === excluded || settled.has(next.po)) continue; // if the next cell is the excluded cell or has been visited, skip it
+        if(through < dist[next.po]) dist[next.po] = through; // if the dist from target to next cell is greater than through, set it to through
+      }
+    }
+    return dist; // return the dist from target to all other cells
+  }
 })
