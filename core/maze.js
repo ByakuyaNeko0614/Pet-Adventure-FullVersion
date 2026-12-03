@@ -51,4 +51,20 @@ var Maze = (() => {
     }
     return dist; // return the dist from target to all other cells
   }
+
+  // maze generation algorithm
+  function generate(seed, difficulty){ // generate a maze with the given seed and difficulty
+    if(!Rules.own(Rules.difficultys, difficulty)) throw new Error("Invalid difficulty."); // if the difficulty is not valid, throw an error
+    const size = Rules.columns; // the width of the maze
+    const rows = Rules.rows; // the height of the maze
+    const config = Rules.difficultys[difficulty]; // get the config for the given difficulty
+    const random = Ruules.seeded("map", seed, difficulty); // create a seeded random number generator
+    const cells = Array.from({length: size*rows}, () => {
+      const roll = random(); // get a random num between 0 and 1
+      if(roll < config.walls) return "wall"; // if the roll is < wall prob, return a wall
+      if(roll < config.walls + config.swamps) return "swamp" // if the roll < wall prob + swamp prob, return a swamp
+      if(roll < config.walls + config.swamps + config.froest) return "forest"; // if the roll < wall prob + swamp prob + forest prob, return a forest
+      return "ground"; // else, return a ground
+    });
+  }
 })
