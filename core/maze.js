@@ -67,4 +67,25 @@ var Maze = (() => {
       return "ground"; // else, return a ground
     });
   }
+
+  const start = Math.floor(random()*3); // get a random start po between 0 and 2
+  const treasure = cells.length-1-Math.floor(random()*3); // get a random treasure po between cells.length-1 and cells.length-3
+  const map = {seed, difficulty, size, start, treasure, cells}; // create a map object with the given seed, difficulty, size, start po, treasure po, and cells
+
+  // first, open up a path from start to the main exit in the southeast corner
+  // then, retain the forks and terrains determined by the seed
+  let x = start;
+  let y = 0;
+  const endX = treasure % size; // get the x po of the treasure
+  while(x<endX||y<rows-1){ // while the x po of the curr cell is less than the x po of the treasure or the y po of the curr cell is less than the y po of the treasure
+    if(y==rows-1||(x<endX&&random()<0.5)){ // if the y po of the curr cell is equal to the y po of the treasure or the x po of the curr cell is less than the x po of the treasure and a random num <0.5
+      x++; // move right
+      }else y++; // else, move down
+    const index = y*size+x; // get the index of the curr cell
+    if(cells[index]=="wall"||difficulty=="easy"&&random()<0.7) cells[index]="ground"; // if the curr cell is a wall or the difficulty is easy and a random num <0.7, set the curr cell to ground
+    cells[map.start]="start"; // set the start cell to start
+    cells[map.treasure]="treasure"; // set the treasure cell to treasure
+    const dist = bfs(map, map.start); // get the dist from start to all other cells in the maze
+    if(!Number.isFinite(dist[map.treasure])) throw new Error("No valid path from start to treasure.") // if the dist from start to treasure is not finite, throw an error
+  }
 })
