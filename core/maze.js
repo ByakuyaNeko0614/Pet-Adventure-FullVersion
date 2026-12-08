@@ -87,5 +87,17 @@ var Maze = (() => {
     cells[map.treasure]="treasure"; // set the treasure cell to treasure
     const dist = bfs(map, map.start); // get the dist from start to all other cells in the maze
     if(!Number.isFinite(dist[map.treasure])) throw new Error("No valid path from start to treasure.") // if the dist from start to treasure is not finite, throw an error
+
+    const boundary = index => index <size || index >= size*(rows-1) || index%size==0 || index%size==size-1; // the boundary of the maze is the first row, last row, first col, and last col
+    const exits = [treasure]; // the exits of the maze is the treasure cell
+    // keep two exits of the maze, then distribute treasures and pools
+    const eligible = cells.flatMap((_, index) => 
+    index!==treasure&&Number.isFinite(dist[index])&&dist[index]>=config.minExit? [index]:[]); // get the eligible cells for exits, treasures, and pools
+    const edge = eligible.filter(boundary); // get the eligible cells that are on the boundary of the maze
+    const fromExit = bfs(map, treasure); // get the dist from treasure to all other cells in the maze
+    const candidates = edge.length? edge: eligible; // if there are eligible cells on the boundary, use them as candidates, else use all eligible cells as candidates
+    candidates.sort((a, b) => fromExit[b]-fromExit[a]||a-b); // sort the candidates by dist from treasure to each cell, then by index
+    if(candidates.length) exits.push(candidates[0]); // if there are candidates, add the first candidate to the exits
+    for(const exit of exits) cells[exit]="exit"; // set the exit cells to exit
   }
 })
