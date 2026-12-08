@@ -90,14 +90,35 @@ var Maze = (() => {
 
     const boundary = index => index <size || index >= size*(rows-1) || index%size==0 || index%size==size-1; // the boundary of the maze is the first row, last row, first col, and last col
     const exits = [treasure]; // the exits of the maze is the treasure cell
-    // keep two exits of the maze, then distribute treasures and pools
+    // keep two exits of the maze, then distribute treasures and springs
     const eligible = cells.flatMap((_, index) => 
-    index!==treasure&&Number.isFinite(dist[index])&&dist[index]>=config.minExit? [index]:[]); // get the eligible cells for exits, treasures, and pools
+    index!==treasure&&Number.isFinite(dist[index])&&dist[index]>=config.minExit? [index]:[]); // get the eligible cells for exits, treasures, and springs
     const edge = eligible.filter(boundary); // get the eligible cells that are on the boundary of the maze
     const fromExit = bfs(map, treasure); // get the dist from treasure to all other cells in the maze
     const candidates = edge.length? edge: eligible; // if there are eligible cells on the boundary, use them as candidates, else use all eligible cells as candidates
     candidates.sort((a, b) => fromExit[b]-fromExit[a]||a-b); // sort the candidates by dist from treasure to each cell, then by index
     if(candidates.length) exits.push(candidates[0]); // if there are candidates, add the first candidate to the exits
     for(const exit of exits) cells[exit]="exit"; // set the exit cells to exit
+
+    const open = cells.map((_, index) => index).filter(index => !exits.includes(index)&&dist[index]>=3&&Number.isFinite(dist[index])); // get the open cells that are not exits, have a dist from start >=3, and have a finite dist from start
+    const place = (spring, kind, count) => { // place a spring of the given kind in the maze, with the given count
+      for(let i = 0; i < count && spring.length; i++){ // for each spring to be placed, while there are still open cells
+        const index = Math.floor(random()*spring.length); // get a random index from the open cells
+        cells[spring.splice(index, 1)[0]] = kind; // set the cell at the random index to the given count, and remove it from the open cells
+      }
+    };
+
+    if(config.cargoCost){ // if the config has a cargo cost, place the cargo in the maze
+      const fields = exit.map(exit => bfs(map, exit)); // get the dist from each exit to all other cells in the maze
+      const remote = open.filter(index => dist[index]>=config.minChest&&fields.every(field => field[index]>=config.minChest)); // get the open cells that are far enough from all exits
+      place(remote.length >= config.chests? remote: open, "chest", config.chests); // if there are enough remote cells, place the chests in the remote cells, else place them in the open cells
+      // place a few springs in mid-stage cells, away from the starting point but close to the exploration path, to encourage players to explore the maze
+      const remaining = open.filter(index => cells[index]!=="chest"); // get the remaining open cells that are not chests
+      const midfield = remaining.filter(index => dist[index]>=config.minChest-2&&fields.every(field => field[index]>=3)); // get the remaining open cells that are far enough from all exits and have a dist from start >= config.minChest-2
+      place(midfield.length >= config.springs? midfield: remaining, "spring", config.springs);
+    }else{
+      place(open, "spring", config.springs) // if there is no cargo cost, place the springs in the open cells
+      place(open, "chest", config.chests) // place the chests in the open cells
+    }
   }
 })
