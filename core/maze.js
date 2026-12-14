@@ -31,6 +31,38 @@ Even through the maze looks like an 18*8 2D grid, map.cells stores all 144 tiles
     3. "excluded" lets callers optionally forbid passing through one specific tile (default-1, meaning
     no tile excluded).
 
+    generate(seed, difficulty): 5 Stage Procedural Maze Pipeline
+      1. Seeded terrain roll: Creates a deterministic PRNG(Rules.seeded), then fills all 144 cells with
+      "wall", "swamp", "forest" or "ground" based on the difficulty's probability thresholds.
+      Same seed + difficulty always reproduces the exact same map.
+
+      2. Guaranteed solvable backbone: Picks start in the top-left 3 tiles (0...2) and main exit "treasure"
+      in the bottom-right 3 tiles (141...143). The while loop walks only right or down from "start" to
+      "treasure", clearing any "wall" along the way to "ground" (Plus softening 70% of terrain on "easy").
+      Then bfs verifies "treasure" is reachable
+
+      3. Second far exit: Find all reachable tiles at least "config.minExit" steps from "start" ("eligible"),
+      prefers outer-border tiles ("boundary" -> "edge"), sorts them farthest-first from "treasure"
+      (fromExit[b]-fromExit[a]), and marks both exits as "exit".
+
+      4. Chesting & spring placement
+        i. "open" collects all reachable non-exit tiles at least 3 steps from "start".
+
+        ii. "place(pool, kind, count)" randomly drows "count" tiles without replacement ("splice" removes
+        each chosen tile so nothing gets overwritten)
+
+        iii. On "easy" (cargoCost==0), springs and chests are placed anywhere in "open".
+
+        iv. On "normal" / "hard" / "expert" (cargoCost>0), chests are pushed into "remote" tiles (far 
+        from "start" AND far from every exit), and springs are placed in midfield tiles along the 
+        middle stretch to create a risk/recovery loop.
+
+        v. Shortest round-trip metric: For every "chest" tile, computes [(start -> chest) + min(chest -> 
+        any exit)] and takes the min across all chests as "shortest" (used by the Courier mission)
+      
+      cost(): to be continued...
+
+      stepCost(): to be continued...
 */
 var Maze = (() => {
   function neighbors(map, po){ // find the neighbors of the curr cell
