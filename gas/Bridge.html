@@ -1,0 +1,41 @@
+<!doctype html>
+<!--
+What does Bridge.html do?（在 Apps Script 那一側的 iframe 接收端）
+  web/pages-bridge.js 用隱藏 iframe 開這頁，雙方用 postMessage 溝通：
+    1. 載入後送 'ready' 給上層頁面
+    2. 收到 'request' 時檢查：來源必須是 ORIGIN、nonce 一致、方法在 allowed 清單內
+    3. 透過 google.script.run 呼叫 accountApi 或 gameApi，再把結果 postMessage 回去
+  ⚠ 部署設定：origin 要是你們 GitHub Pages 的網域（https://帳號.github.io）
+-->
+<html lang="zh-Hant">
+<head><meta charset="utf-8"><title>寵物尋寶存檔服務</title></head>
+<body data-nonce="<?= nonce ?>">
+<script>
+  'use strict';
+  (() => {
+    const origin = 'https://byakuyaneko0614.github.io';
+    const protocol = 'pet-adventure-v1';
+    const nonce = document.body.dataset.nonce;
+    const allowed = { account: ['login', 'register', 'session', 'logout'], game: ['read', 'history', 'command'] };
+    if (window.top === window) return;
+    const send = message => window.top.postMessage({ protocol, nonce, ...message }, origin);
+
+    window.addEventListener('message', event => {
+      // 只服務正式 Pages 視窗。每筆讀寫仍由 Apps Script 驗證伺服器端登入。
+      const message = event.data;
+      if (event.source !== window.top || event.origin !== origin || message?.protocol !== protocol ||
+          message.nonce !== nonce || message.type !== 'request' || typeof message.id !== 'string' ||
+          !Object.prototype.hasOwnProperty.call(allowed, message.kind) ||
+          !allowed[message.kind].includes(message.method)) return;
+      const reply = value => send({ type: 'result', id: message.id, ...value });
+      const request = google.script.run.withSuccessHandler(result => reply({ result }))
+        .withFailureHandler(error => reply({ error: error.message || '存檔服務暫時無法使用。' }));
+      if (message.kind === 'account') request.accountApi(message.method, message.payload);
+      else request.gameApi(message.method, message.payload, message.token);
+    });
+
+    send({ type: 'ready' });
+  })();
+</script>
+</body>
+</html>

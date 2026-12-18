@@ -1,0 +1,80 @@
+/*
+  What does Code.gs do?（Apps Script 主入口）
+    doGet(event)       網頁應用程式入口
+                         ?page=bridge&nonce=... → 回傳 Bridge.html（給 GitHub Pages 的 iframe 用）
+                         ?page=hatch|nursery|adventure|shop → 舊模式：直接由 Apps Script 顯示遊戲頁
+    include_(name)     在 HTML 模板裡嵌入其他檔案（GameStyles 等）
+    gameApi(method, payload, token)
+                       遊戲存檔 API（前端經 Bridge.html 呼叫）
+                         1. 上鎖（withGameLock_，避免同時寫入）
+                         2. authenticated_(token) 驗證登入，取得 playerId（不信任前端傳來的玩家 ID）
+                         3. readSheets_ 讀出這位玩家的資料
+                         4. 'read' 回傳 Store.view；'history' 回傳一筆紀錄；'command' 執行 Store.mutate
+                         5. 有變更才 writeSheets_ 寫回
+    initializeGame()   部署者在編輯器手動執行一次：建立 Accounts、Players、Pets、Maps、Inventory、AdventureLogs
+                       六張工作表與標題列（只有 OWNER_EMAIL 本人能執行）
+
+    需要的指令碼屬性：SPREADSHEET_ID、OWNER_EMAIL
+*/
+function doGet(event) {
+  const pages = { hatch: 'Hatch', nursery: 'Nursery', adventure: 'Adventure', shop: 'Shop' };
+  const page = event && event.parameter && event.parameter.page;
+  if (page === 'bridge') {
+    const nonce = event.parameter.nonce;
+    if (!/^[a-f0-9-]{36}$/.test(nonce || '')) return HtmlService.createHtmlOutput('無效的連線識別。');
+    const bridge = HtmlService.createTemplateFromFile('Bridge');
+    bridge.nonce = nonce;
+    // 只有無介面的 RPC 頁需要嵌入，正式遊戲仍由 GitHub Pages 顯示。
+    return bridge.evaluate().setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+  }
+  const template = HtmlService.createTemplateFromFile(Rules.own(pages, page) ? pages[page] : pages.hatch);
+  template.appUrl = ScriptApp.getService().getUrl();
+  return template.evaluate().setTitle('寵物尋寶').addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
+function include_(filename) {
+  return HtmlService.createHtmlOutputFromFile(filename).getContent();
+}
+function verifyOwner_() {
+  const configured = PropertiesService.getScriptProperties().getProperty('OWNER_EMAIL');
+  const active = Session.getActiveUser().getEmail();
+  if (!configured || !active || configured.trim().toLowerCase() !== active.toLowerCase()) {
+    throw new Error('請以 OWNER_EMAIL 設定的擁有者帳號執行管理操作。');
+  }
+}
+
+function gameApi(method, payload, token) {
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) throw new Error('無效的資料請求。');
+  // 驗證、讀取和寫入放在同一把鎖內，避免另一筆操作在本次寫回前改動試算表。
+  return withGameLock_(() => {
+    const playerId = authenticated_(token).row[0];
+    const sheets = readSheets_(playerId);
+    const data = sheets.data;
+    if (method === 'read') return { data: Store.view(data), active: data.active };
+    if (method === 'history') return Store.find(data.history, payload.id, '冒險紀錄');
+    if (method !== 'command') throw new Error('不支援的資料操作。');
+    const time = new Date().toISOString();
+    const mutation = Store.mutate(data, payload, { id: Utilities.getUuid(), time });
+    if (mutation.changed) writeSheets_(sheets, time);
+    return { data: Store.view(data), active: data.active, value: mutation.value };
+  });
+}
+
+// Run from the Apps Script editor after setting SPREADSHEET_ID and OWNER_EMAIL.
+function initializeGame() {
+  verifyOwner_();
+  return withGameLock_(() => {
+    const book = SpreadsheetApp.openById(spreadsheetId_());
+    for (const [name, fields] of Object.entries({ Accounts: ACCOUNT_FIELDS, ...TABLES })) {
+      const sheet = book.getSheetByName(name) || book.insertSheet(name);
+      if (!sheet.getLastRow()) {
+        sheet.getRange(1, 1, 1, fields.length).setValues([fields]);
+        sheet.setFrozenRows(1);
+      } else {
+        const header = sheet.getRange(1, 1, 1, fields.length).getValues()[0];
+        if (JSON.stringify(header) !== JSON.stringify(fields)) throw new Error(name + ' 的欄位與遊戲結構不符。');
+      }
+    }
+    SpreadsheetApp.flush();
+  });
+}
