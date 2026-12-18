@@ -20,39 +20,43 @@ var Decision = (() => { // uses an Immediately Invoked Function Expression(IIFE)
     return { key, remaining: duration }; // returns the newly selected mood key and duration
   }
 
+  // returns true if the cell at po is 'forest' or 'swamp'
   function dangerous(state, position) {
     return ['forest', 'swamp'].includes(state.map.cells[position]);
   }
 
-  function safety(state, position) {
-    const need = Maze.stepCost(state, position);
-    const cell = state.map.cells[position];
-    const restores = cell === 'spring' && !state.claimed.has(position);
-    const delivers = cell === 'exit' && state.cargo;
+  function safety(state, position) { // checks if stepping into po is safe; returns ' ' if safe, or a shortage message otherwise
+    const need = Maze.stepCost(state, position); // calculates the stamina and courage req to enter po
+    const cell = state.map.cells[position]; // reads the cell type at po
+    const restores = cell === 'spring' && !state.claimed.has(position); // checks whether the cell is an unclaimed spring
+    const delivers = cell === 'exit' && state.cargo; // checks whether the cell is an exit while the pet is carrying cargo
     if (need.stamina > state.stamina || (need.stamina === state.stamina && !restores && !delivers)) {
       return '體力不足';
+      // returns 'insufficient stamina' if cost exceeds stamina, or drops it to 0 without restoring or delivering
     }
-    if (need.courage > 0 && need.courage >= state.courage) return '膽量不足';
-    return '';
+    if (need.courage > 0 && need.courage >= state.courage) return '膽量不足'; // returns 'insufficuent courage' if the cell costs courage and would reduce courage to <= 0
+    return ''; // returns an empty string indicating the step is safe
   }
 
-  const goal = (kind, position, reason) => ({ kind, position, reason });
+  const goal = (kind, position, reason) => ({ kind, position, reason }); // shorthand factory f that constructs a target goal object
 
-  function weights(state) {
-    const pet = state.ticket.pet;
-    const personality = Rules.personalities[pet.personality];
+  function weights(state) { // computes the pathfinding cost weights [dist, stamina, courage]
+    const pet = state.ticket.pet; //fetches the pet and its personality's default weight profile
+    const personality = Rules.personalities[pet.personality]; // fetches the pet and its personality's default weight profile
     const factors = [1.14 - state.patience / 120, 1 + (.5 - pet.traits.riskTolerance) * .22,
-      1 + (.5 - pet.traits.riskTolerance) * .35];
-    const base = personality.weights.map((weight, index) => weight * factors[index]);
-    return { base, actual: base };
+      1 + (.5 - pet.traits.riskTolerance) * .35]; // ocmputes multipilers: lower patience increases dist cost weight; lower risk tolerance increaces stamina and courage cost weights
+    const base = personality.weights.map((weight, index) => weight * factors[index]); // multiplies each default personality weight by its corresponding factor
+    return { base, actual: base }; // returns both 'base' & 'actual' weights identically to prevent transient moods from causing goal thrashing
   }
 
   /*
    * 同一格可保留多條消耗不同的路。路程較長但省膽量，可能是資源不足時唯一走得通的方案。
    * 若已有一條路的成本、體力和膽量消耗都不高於它，才淘汰這條路。
    */
-  function affordableRoutes(state, map, actual, stopAtChests = false) {
-    const labels = map.cells.map(() => []);
+
+  // 資源受限多目標尋路 / Resource-Constrained Pathfinding
+  function affordableRoutes(state, map, actual, stopAtChests = false) { // runs a pareto-optimal dijkstra search for all affordable paths within current resources; 'stopAtChests' halts expansion at unclaimed chests
+    const labels = map.cells.map(() => []); // init a list of candidate path labels per cell so multiple non-domained trade-offs con coexist
     const root = { position: state.position, stamina: 0, courage: 0, cost: 0, path: [] };
     labels[root.position].push(root);
     const queue = [root];
