@@ -16,7 +16,7 @@
 
 var PagesBridge = (() => {
   // ⚠ 部署設定：目前是 Demo 的部署網址，部署你自己的 Apps Script 後換成新的 /exec 網址
-  const deployment ='https://script.google.com/macros/s/AKfycbwLmvpAKWny5Tdf8DYRKeYS_QJv7KVJfIP_qTuOx3ZUA7KibOgCOVthRt9VaVdFOJ-x/exec';
+    const deployment = 'https://script.google.com/macros/s/AKfycbz6Z89_zehC1FL1PTEalmJlu636xrJ-b8zokf7KbCemKu3Tp3y2K5O7q738_bNWCKM/exec';
   const protocol = 'pet-adventure-v1';
   const pending = new Map();
   let connection;
