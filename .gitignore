@@ -1,0 +1,7 @@
+dist/*
+!dist/程式碼.gs
+node_modules/
+.clasp.json
+.clasprc.json
+.env
+.env.*
