@@ -70,10 +70,10 @@ var Maze = (() => {
     const x = po % size; // 0~size-1
     const y = Math.floor(po/size); // 0~rows-1
     const adjacent =[]; // the adjacent cells (nighbors of current cell)
-    if(y>0) adjacent.push({dir: "up", po: po-size}); // Up
-    if(x<size-1) adjacent.push({dir: "right", po: po+1}); //Right
-    if(po+size<cells.length) adjacent.push({dir: "down", po: po+size}); //Down
-    if(x>0) adjacent.push({dir: "left", po: po-1}); //Left
+    if(y>0) adjacent.push({direction: "up", position: po-size}); // Up
+    if(x<size-1) adjacent.push({direction: "right", position: po+1}); //Right
+    if(po+size<cells.length) adjacent.push({direction: "down", position: po+size}); //Down
+    if(x>0) adjacent.push({direction: "left", position: po-1}); //Left
     return adjacent.filter(next => cells[next.po] !== "wall"); // filter the walls
   }
 
