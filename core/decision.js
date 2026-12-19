@@ -57,34 +57,34 @@ var Decision = (() => { // uses an Immediately Invoked Function Expression(IIFE)
   // 資源受限多目標尋路 / Resource-Constrained Pathfinding
   function affordableRoutes(state, map, actual, stopAtChests = false) { // runs a pareto-optimal dijkstra search for all affordable paths within current resources; 'stopAtChests' halts expansion at unclaimed chests
     const labels = map.cells.map(() => []); // init a list of candidate path labels per cell so multiple non-domained trade-offs con coexist
-    const root = { position: state.position, stamina: 0, courage: 0, cost: 0, path: [] };
-    labels[root.position].push(root);
-    const queue = [root];
-    while (queue.length) {
-      queue.sort((a, b) => b.cost - a.cost);
-      const current = queue.pop();
-      if (!labels[current.position].includes(current)) continue;
-      const cell = map.cells[current.position];
+    const root = { position: state.position, stamina: 0, courage: 0, cost: 0, path: [] }; // Create the starting label at the curr po with 0 costs and an empty path
+    labels[root.position].push(root);  // inserts the root label into the label table and the exploration queue
+    const queue = [root]; // same as above
+    while (queue.length) { // loops until all candidate labels in the queue have been processed
+      queue.sort((a, b) => b.cost - a.cost); // sorts descending by cost and pops the last element to always expand the lowest-cost label next
+      const current = queue.pop(); // same as above
+      if (!labels[current.position].includes(current)) continue; // skips the label if it was prev pruned by a strickly better path
+      const cell = map.cells[current.position]; // reads the cell type of the curr node
       if (current.path.length && ((cell === 'spring' && !state.claimed.has(current.position)) ||
           (stopAtChests && cell === 'chest' && !state.claimed.has(current.position)) ||
-          (cell === 'exit' && state.cargo))) continue;
-      for (const next of Maze.neighbors(map, current.position)) {
+          (cell === 'exit' && state.cargo))) continue; // after moving at least one step, stops expanding further upon reaching an unclaimed spring, an unclaimed chest (if stopAtChests), or an exit while carrying cargo
+      for (const next of Maze.neighbors(map, current.position)) { // iterates over all neighboring cells of curr.po
         const need = Maze.stepCost(state, next.position, map);
         const stamina = current.stamina + need.stamina;
         const courage = current.courage + need.courage;
-        const restores = map.cells[next.position] === 'spring' && !state.claimed.has(next.position);
+        const restores = map.cells[next.position] === 'spring' && !state.claimed.has(next.position); // check if next is an 'unclaimed' spring or a cargo-delivering exit
         const delivers = map.cells[next.position] === 'exit' && state.cargo;
-        if (stamina > state.stamina || (stamina === state.stamina && !restores && !delivers) || courage >= state.courage) continue;
-        const cost = current.cost + actual[0] + actual[1] * need.stamina + actual[2] * need.courage;
+        if (stamina > state.stamina || (stamina === state.stamina && !restores && !delivers) || courage >= state.courage) continue; // skips the neighbor if stamina is exceeded, stamina hits 0 without restoring/delivering, or courage is depleted
+        const cost = current.cost + actual[0] + actual[1] * need.stamina + actual[2] * need.courage; // computes the new weighted path cost using dist, stamina, and courage weights
         const existing = labels[next.position];
-        if (existing.some(label => label.cost <= cost && label.stamina <= stamina && label.courage <= courage)) continue;
-        const label = { ...next, stamina, courage, cost, path: [...current.path, next] };
-        labels[next.position] = existing.filter(old => !(cost <= old.cost && stamina <= old.stamina && courage <= old.courage));
-        labels[next.position].push(label);
-        queue.push(label);
+        if (existing.some(label => label.cost <= cost && label.stamina <= stamina && label.courage <= courage)) continue; // prunes the new path if an existing label alr has lower or equal cost, stamina, and courage (Pareto dominance check)
+        const label = { ...next, stamina, courage, cost, path: [...current.path, next] }; // constructs the new path label by appending next to curr.path
+        labels[next.position] = existing.filter(old => !(cost <= old.cost && stamina <= old.stamina && courage <= old.courage)); // removes any existing labels that are now dominated by the new label across all three metrics
+        labels[next.position].push(label); // saves the new label and pushes it onto the queue for further expansion
+        queue.push(label); // same as above
       }
     }
-    return labels.map(entries => entries.sort((a, b) => a.cost - b.cost)[0] || null);
+    return labels.map(entries => entries.sort((a, b) => a.cost - b.cost)[0] || null); // returns the lowest-cost route for every cell (or 'null' if unreachable)
   }
 
   // 走不到完整路徑時，保留目前目標並找安全的下一步，避免在兩個方向間來回消耗。
@@ -113,20 +113,21 @@ var Decision = (() => { // uses an Immediately Invoked Function Expression(IIFE)
       candidates.find(entry => entry.first) || candidates[0];
   }
 
+  //Main Planning Logic
   function plan(state) {
-    const map = state.map;
     // 取固定的性格權重規劃運送路線，避免途中情緒變化使目標反覆更換。
-    const weightSet = weights(state);
-    const routes = affordableRoutes(state, map, weightSet.actual);
+    const map = state.map; // grabs the map, computes fixed weights, and calculates all affordable routes from the curr po
+    const weightSet = weights(state); // same as above
+    const routes = affordableRoutes(state, map, weightSet.actual); // same as above
     const destinations = kind => map.cells.map((cell, position) => ({ cell, position, route: routes[position] }))
       .filter(entry => entry.cell === kind && entry.route?.path.length && !state.claimed.has(entry.position))
-      .sort((a, b) => a.route.cost - b.route.cost || a.position - b.position);
-    const pet = state.ticket.pet;
+      .sort((a, b) => a.route.cost - b.route.cost || a.position - b.position); // helper that lists all reachable, unclaimed cells of given kind (with non-empty paths), sorted by route costs
+    const pet = state.ticket.pet; //extracts the pet and reachable lists of chests, the lantern site, exits, and springs
     const chests = destinations('chest');
     const lantern = chests.find(entry => entry.position === state.lampSite?.position);
     const exits = destinations('exit');
     const springs = destinations('spring');
-    const committed = (entries, kind) => entries.find(entry => entry.position === state.goal?.position && state.goal.kind === kind) || entries[0];
+    const committed = (entries, kind) => entries.find(entry => entry.position === state.goal?.position && state.goal.kind === kind) || entries[0]; // goal-stickness helper: returns the currently committed goal if still reachable, otherwise the cheapest entry
     const select = (entry, kind, why) => ({ entry, kind, why });
     const returnHome = why => select(committed(exits, 'exit'), 'exit', why);
     const carryingLimit = { timid: 1, steady: 2, impatient: 2, adventurous: 3 }[pet.personality];
