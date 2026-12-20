@@ -3,81 +3,89 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#fbf4e6">
+  <meta name="theme-color" content="#000000">
   <title>寵物窩｜寵物尋寶</title>
   <link rel="stylesheet" href="web/style.css">
 </head>
-<body data-page="hatch">
-  <header id="site-header"></header>
-  <main class="shell">
+<body data-page="hatch" class="pixel-page">
+  <main class="stage" id="stage">
+    <!-- 房間（最底層）：夥伴、毛線球、窩／碗／玩具的點擊區都在裡面，位置照 core/home.js 的百分比 -->
+    <div class="home-world" id="home-world">
+      <button class="home-place bed-place" id="home-bed" aria-label="邀請選中的寵物休息"><b>柔軟的窩</b></button>
+      <button class="home-place food-place" id="home-food" aria-label="準備飯飯"><b>飯飯時間</b></button>
+      <button class="home-place toy-place" id="home-toy" aria-label="邀請選中的寵物玩球"><b>一起玩球</b></button>
+      <button id="home-yarn" class="home-play-ball" type="button" aria-label="滾毛線球給選中的寵物" hidden><span aria-hidden="true"></span></button>
+      <button id="home-firefly-lamp" class="home-place home-souvenir" type="button" aria-label="查看螢火燈的故事" hidden><b>螢火燈</b></button>
+      <div id="home-pets"></div>
+      <p id="home-empty">小屋還空著。孵化第一位夥伴，讓這裡熱鬧起來。</p>
+      <span class="room-caption">點點夥伴摸摸頭，看看牠會怎麼回應你。</span>
+    </div>
+    <div class="ui-frame" aria-hidden="true"></div>
+
+    <!-- 選單板、金幣、帳號（ui.js 產生） -->
+    <div class="ui-coins" aria-hidden="true"></div>
+    <header id="site-header"></header>
     <div id="notice" role="status" aria-live="polite" hidden></div>
-    <section class="home-heading">
-      <div>
-        <span class="eyebrow">🏡 霧谷暖陽小屋</span>
-        <h1>歡迎回家。</h1>
-        <p>陽光正好，夥伴們正在小屋裡過著自己的小日子。</p>
-      </div>
-      <div class="actions"><a class="button cta-warm" id="go-to-hatch" href="nursery.html">前往孵化室</a></div>
+
+    <!-- 只留一間房：房間列保留給程式用，但不顯示 -->
+    <section class="home-room-bar" aria-label="家園房間" hidden>
+      <div id="home-rooms" class="home-rooms" aria-label="切換房間"></div>
+      <p id="home-room-note" class="fine-print"></p>
+      <button class="button" id="home-room-unlock" type="button" hidden></button>
     </section>
+
     <section class="home-audio-bar" aria-label="小屋聲音設定">
-      <div>
-        <button id="home-sound" aria-pressed="false">♫ 開啟小屋聲音</button>
-        <span id="home-audio-status" role="status"></span>
-      </div>
-      <details>
+      <button id="home-sound" class="ui-sound" aria-pressed="false">♫ 開啟小屋聲音</button>
+      <span id="home-audio-status" role="status" class="sr-only"></span>
+      <details hidden>
         <summary>音量與偏好</summary>
         <label><input type="checkbox" id="home-music" checked>背景音樂</label>
         <label><input type="checkbox" id="home-effects" checked>生活音效</label>
         <label>音量 <input id="home-volume" type="range" min="0" max="100" value="30"></label>
       </details>
     </section>
-    <section class="home-room-bar" aria-label="家園房間">
-      <div id="home-rooms" class="home-rooms" aria-label="切換房間"></div>
-      <p id="home-room-note" class="fine-print"></p>
-      <button class="button" id="home-room-unlock" type="button" hidden></button>
-    </section>
-    <section class="home-layout" aria-label="寵物生活空間">
-      <div class="home-world" id="home-world">
-        <button class="home-place bed-place" id="home-bed" aria-label="邀請選中的寵物休息"><b>🛏 柔軟的窩</b></button>
-        <button class="home-place food-place" id="home-food" aria-label="準備飯飯"><b>🍲 飯飯時間</b></button>
-        <button class="home-place toy-place" id="home-toy" aria-label="邀請選中的寵物玩球"><b>🧶 一起玩球</b></button>
-        <button id="home-yarn" class="home-play-ball" type="button" aria-label="滾毛線球給選中的寵物" hidden><span aria-hidden="true"></span></button>
-        <button id="home-firefly-lamp" class="home-place home-souvenir" type="button" aria-label="查看螢火燈的故事" hidden><b>🏮 螢火燈</b></button>
-        <div id="home-pets"></div>
-        <p id="home-empty">小屋還空著。孵化第一位夥伴，讓這裡熱鬧起來。</p>
-        <span class="room-caption">點點夥伴摸摸頭，看看牠會怎麼回應你。</span>
+
+    <!-- 數值面板＋對話框（home.js 把名字、心聲、三條數值、肚子精神寫進 #home-status） -->
+    <div class="ui-stats" aria-hidden="true"></div>
+    <div class="home-dialog" aria-hidden="true"></div>
+    <div class="ui-nameplate" aria-hidden="true"></div>
+    <div class="home-speaker" aria-hidden="true"></div>
+    <aside class="home-inspector">
+      <div id="home-status"></div>
+      <div id="home-invitations" class="home-invitations">
+        <button data-invite="home-food">準備飯飯</button>
+        <button data-invite="home-bed">邀請休息</button>
+        <button data-invite="home-toy">一起玩球</button>
       </div>
-      <aside class="home-inspector panel">
-        <span class="eyebrow">☀ 此刻的小日子</span>
-        <div id="home-status"></div>
-        <div id="home-invitations" class="actions home-invitations">
-          <button data-invite="home-food">🍲 準備飯飯</button>
-          <button data-invite="home-bed">🛏 邀請休息</button>
-          <button data-invite="home-toy">🧶 一起玩球</button>
-        </div>
-        <div id="home-care" class="actions"></div>
-        <div id="home-move" class="home-move" hidden></div>
-        <details id="home-tree-details">
-          <summary>牠怎麼決定下一步？</summary>
-          <ol id="home-tree"></ol>
-          <p class="fine-print">優先照顧需求，再回應邀請。睡飽、吃飽後才會離開；連續摸摸可能讓牠想獨處。</p>
-        </details>
-        <p class="fine-print home-recovery-note">在家每分鐘恢復：體力 +2、膽量 +1、耐心 +1。離線也會恢復，探險中暫停。搬房間免費。</p>
-        <a class="button" id="home-adventure" href="adventure.html">🧭 帶夥伴去探險 ↗</a>
-        <p id="home-feedback" role="status" aria-live="polite">在這裡，慢慢相處就好。</p>
-      </aside>
-    </section>
+      <div id="home-care" class="home-care"></div>
+      <div id="home-move" class="home-move" hidden></div>
+      <details id="home-tree-details" hidden>
+        <summary>牠怎麼決定下一步？</summary>
+        <ol id="home-tree"></ol>
+      </details>
+      <a class="home-adventure" id="home-adventure" href="adventure.html">帶夥伴去探險</a>
+      <a class="home-hatch-first" id="go-to-hatch" href="nursery.html">孵化第一顆蛋</a>
+      <p id="home-feedback" role="status" aria-live="polite">在這裡，慢慢相處就好。</p>
+    </aside>
+
+    <!-- 夥伴手札：按下打開（手札新版內頁之後再換） -->
     <details class="home-management" id="home-management">
-      <summary>📖 夥伴手札與天賦養成</summary>
-      <section class="panel collection" aria-labelledby="collection-title">
-        <div class="section-kicker">夥伴手札</div>
+      <summary class="ui-journal">夥伴手札</summary>
+      <section class="journal-sheet collection" aria-labelledby="collection-title">
         <div class="section-head"><h2 id="collection-title">我的探險夥伴</h2><span id="pet-count" class="pill">0 / 24</span></div>
         <div id="pet-list" class="pet-list"></div>
         <div id="pet-detail"></div>
       </section>
     </details>
   </main>
-  <footer class="shell footer"><span>🏡 霧谷暖陽小屋 · 寵物尋寶</span><span>每一次出發，都有溫暖的家等牠回來</span></footer>
+  <script>
+    // 像素頁：1 美術格＝整數倍螢幕像素，畫面維持 512×384 美術格（1024×768 時是 2 倍）
+    (function fit() {
+      const unit = Math.max(1, Math.floor(Math.min(innerWidth / 512, innerHeight / 384)));
+      document.documentElement.style.setProperty('--u', unit + 'px');
+      addEventListener('resize', fit, { once: true });
+    })();
+  </script>
   <script defer src="web/pages-bridge.js"></script>
   <script defer src="web/account.js"></script>
   <script defer src="core/rules.js"></script>

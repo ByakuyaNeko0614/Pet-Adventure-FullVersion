@@ -1265,3 +1265,342 @@ body.exploring[data-page="adventure"] #notice:not(.error) { margin: .25rem 0; pa
     animation: none !important;
   }
 }
+
+/* =====================================================================
+   像素介面 v7（寵物窩起，2026-12-20 美術定案）
+   畫面固定 512×384 美術格；--u＝1 美術格的螢幕像素（HTML 裡用整數算好）。
+   所有圖原尺寸存在 web/assets/，用 image-rendering: pixelated 放大，不糊。
+   ===================================================================== */
+@font-face {
+  font-family: 'BoutiqueBitmap9x9';
+  src: url('assets/boutique-bitmap-9x9-bold.ttf') format('truetype');
+  font-weight: 700;
+  font-display: block;
+}
+:root { --u: 2px; }
+body.pixel-page {
+  margin: 0;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #000;
+  color: #2e1c18;
+  font-family: 'BoutiqueBitmap9x9', system-ui, sans-serif;
+  font-weight: 700;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+}
+.pixel-page .stage {
+  position: relative;
+  width: calc(512 * var(--u));
+  height: calc(384 * var(--u));
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #000;
+  image-rendering: pixelated;
+  font-size: calc(10 * var(--u));
+  line-height: calc(12 * var(--u));
+  letter-spacing: var(--u);
+}
+.pixel-page .stage * { image-rendering: pixelated; }
+.pixel-page .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* 共用：放在美術格 (--x,--y)，大小 (--w,--h)，背景圖 --img（按下換 --img-press） */
+.pixel-page :is(.px, .ui-frame, .ui-coins, .ui-stats, .home-dialog, .ui-nameplate, .home-speaker, .ui-sound,
+  .home-invitations button, .home-adventure, .home-hatch-first, .ui-journal, .home-world,
+  .header-status .wallet, .header-status .account-name, .nav) {
+  position: absolute;
+  left: calc(var(--x) * var(--u));
+  top: calc(var(--y) * var(--u));
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--img) 0 0 / 100% 100% no-repeat;
+  color: #2e1c18;
+  font: inherit;
+  min-width: 0;
+  min-height: 0;
+}
+/* 圖本身已經畫了字的按鍵：字只留給讀屏軟體 */
+.pixel-page :is(.home-invitations button, .home-adventure, .home-hatch-first, .ui-journal, .ui-sound, .nav a) {
+  font-size: 0 !important;
+  color: transparent !important;
+  cursor: pointer;
+  transform: none;
+  transition: none;
+}
+.pixel-page :is(.home-invitations button, .home-adventure, .home-hatch-first, .ui-journal, .ui-sound):active,
+.pixel-page :is(.home-invitations button, .home-adventure, .home-hatch-first, .ui-journal, .ui-sound):hover:active {
+  background-image: var(--img-press);
+  transform: none;
+}
+.pixel-page :is(button, a, summary):focus-visible { outline: var(--u) solid #f6ecd6; outline-offset: var(--u); }
+
+/* 疊的順序：房間 → 邊框 → 元件 → 對話框 → 名牌 → 說話的夥伴 */
+.pixel-page .home-world { z-index: 0; }
+.pixel-page .ui-frame { z-index: 1; pointer-events: none; }
+.pixel-page :is(#site-header, .home-audio-bar, .home-inspector, .home-management, .ui-stats) { z-index: 2; }
+.pixel-page .home-dialog { z-index: 3; }
+.pixel-page .ui-nameplate { z-index: 4; }
+.pixel-page .home-speaker { z-index: 5; pointer-events: none; }
+
+.pixel-page .ui-frame { --x: 0; --y: 0; --w: 512; --h: 384; --img: url('assets/ui-frame.webp'); }
+
+/* ---------- 房間與夥伴 ---------- */
+.pixel-page .home-world {
+  --x: 47; --y: -20; --w: 418; --h: 418; --img: url('assets/home-room.webp');
+  overflow: visible;
+  isolation: isolate;
+  aspect-ratio: auto;
+}
+.pixel-page .home-world:after { display: none; }
+.pixel-page .home-place b, .pixel-page .room-caption { display: none; }
+.pixel-page .home-place { width: calc(40 * var(--u)); height: calc(24 * var(--u)); transform: translate(-50%, -50%); }
+.pixel-page .home-world .bed-place { left: 22%; top: 72%; right: auto; }
+.pixel-page .home-world .food-place { left: 75.6%; top: 64.6%; right: auto; }
+.pixel-page .home-world .toy-place { left: 51%; top: 78%; right: auto; }
+.pixel-page button.home-place:hover, .pixel-page button.home-place:active { transform: translate(-50%, -50%); }
+.pixel-page #home-empty { display: none; }
+
+/* 夥伴：64×64 一格，房間 1 格＝畫面 1 格；寬度固定，不跟 home.js 的百分比走 */
+.pixel-page .home-pet {
+  width: calc(64 * var(--u)) !important;
+  height: calc(64 * var(--u));
+  transform: translate(-50%, -95%);
+}
+.pixel-page button.home-pet:not(:disabled):hover, .pixel-page button.home-pet:active { transform: translate(-50%, -95%); }
+.pixel-page .home-pet .puppet:before { display: none; }
+.pixel-page .home-sprite {
+  --frames: 1;
+  background: var(--stand) 0 0 / 100% 100% no-repeat;
+  filter: none;
+  animation: none;
+}
+.pixel-page .sprite-fox    { --stand: url('assets/pet-fox-stand.webp');    --walk: url('assets/pet-fox-walk.webp');    --sleep: url('assets/pet-fox-sleep.webp');    --eat: url('assets/pet-fox-eat.webp'); }
+.pixel-page .sprite-cat    { --stand: url('assets/pet-cat-stand.webp');    --walk: url('assets/pet-cat-walk.webp');    --sleep: url('assets/pet-cat-sleep.webp');    --eat: url('assets/pet-cat-eat.webp'); }
+.pixel-page .sprite-rabbit { --stand: url('assets/pet-rabbit-stand.webp'); --walk: url('assets/pet-rabbit-walk.webp'); --sleep: url('assets/pet-rabbit-sleep.webp'); --eat: url('assets/pet-rabbit-eat.webp'); }
+.pixel-page .sprite-dragon { --stand: url('assets/pet-dragon-stand.webp'); --walk: url('assets/pet-dragon-walk.webp'); --sleep: url('assets/pet-dragon-sleep.webp'); --eat: url('assets/pet-dragon-eat.webp'); }
+.pixel-page .walking .home-sprite {
+  background: var(--walk) 0 0 / 400% 100% no-repeat;
+  animation: px-strip-4 .6s steps(4) infinite;
+}
+.pixel-page .home-pet[data-state=sleep]:not(.walking) .home-sprite {
+  background: var(--sleep) 0 0 / 800% 100% no-repeat;
+  animation: px-strip-8 1.76s steps(8) infinite;
+}
+.pixel-page .home-pet[data-state=eat]:not(.walking) .home-sprite {
+  background: var(--eat) 0 0 / 800% 100% no-repeat;
+  animation: px-strip-8 1.12s steps(8) infinite;
+}
+.pixel-page .home-pet[data-state=love] .home-sprite { animation: px-hop .5s steps(2) infinite; }
+.pixel-page .home-pet[data-state=flee] .home-sprite { background: var(--walk) 0 0 / 400% 100% no-repeat; animation: px-strip-4 .3s steps(4) infinite; }
+@keyframes px-strip-4 { to { background-position-x: calc(-256 * var(--u)); } }
+@keyframes px-strip-8 { to { background-position-x: calc(-512 * var(--u)); } }
+@keyframes px-hop { 50% { transform: translateY(calc(-2 * var(--u))); } }
+.pixel-page .pet-name {
+  top: 100%;
+  font-size: calc(10 * var(--u));
+  line-height: calc(11 * var(--u));
+  padding: 0 calc(2 * var(--u));
+  border-radius: 0;
+  background: #2e1c18;
+  color: #f6ecd6;
+  box-shadow: none;
+}
+.pixel-page .home-pet:not(.selected) .pet-name { display: none; }
+.pixel-page .pet-bubble {
+  top: calc(-6 * var(--u));
+  border-radius: 0;
+  padding: 0 calc(3 * var(--u));
+  font-size: calc(10 * var(--u));
+  line-height: calc(12 * var(--u));
+  background: #f6ecd6;
+  color: #2e1c18;
+  border: var(--u) solid #2e1c18;
+  box-shadow: none;
+}
+
+/* ---------- 選單板、金幣、帳號（ui.js 的 header） ---------- */
+.pixel-page #site-header { display: contents; position: static; background: none; border: 0; box-shadow: none; backdrop-filter: none; }
+.pixel-page .topbar { display: contents; }
+.pixel-page .brand, .pixel-page .header-status .mode { display: none; }
+.pixel-page .header-status { display: contents; }
+.pixel-page .nav { --x: 368; --y: 48; --w: 130; --h: 61; --img: url('assets/ui-menu-home.webp'); display: block; }
+.pixel-page .nav a { position: absolute; padding: 0; margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+/* 四格按區（相對選單板）：寵物窩 8,8 / 孵化室 67,8 / 迷宮探索 8,31 / 補給小舖 67,31，各 55×20 */
+.pixel-page .nav a { width: calc(55 * var(--u)); height: calc(20 * var(--u)); }
+.pixel-page .nav a:nth-child(1) { left: calc(8 * var(--u));  top: calc(8 * var(--u)); }
+.pixel-page .nav a:nth-child(2) { left: calc(67 * var(--u)); top: calc(8 * var(--u)); }
+.pixel-page .nav a:nth-child(3) { left: calc(8 * var(--u));  top: calc(31 * var(--u)); }
+.pixel-page .nav a:nth-child(4) { left: calc(67 * var(--u)); top: calc(31 * var(--u)); }
+.pixel-page .nav a[aria-current=page] { background: none; }
+.pixel-page .nav:has(a:nth-child(2):active) { background-image: url('assets/ui-menu-press-nursery.webp'); }
+.pixel-page .nav:has(a:nth-child(3):active) { background-image: url('assets/ui-menu-press-adventure.webp'); }
+.pixel-page .nav:has(a:nth-child(4):active) { background-image: url('assets/ui-menu-press-shop.webp'); }
+
+/* 金幣牌：ui.js 寫「🪙 120」，用 ::first-letter 收掉硬幣 emoji 的位置，數字照字框 33,5 靠左 */
+.pixel-page .ui-coins { --x: 14; --y: 308; --w: 59; --h: 18; --img: url('assets/ui-coins.webp'); z-index: 2; }
+/* 金幣數字：ui.js 寫「🪙 120」。數字框 x 47..68（牌子 33..54），靠右放，
+   多出來的硬幣 emoji 往左溢出被裁掉。之後請 Hardy 把數字包成元素，就能照設計靠左。 */
+.pixel-page .header-status .wallet {
+  --x: 47; --y: 313; --w: 22; --h: 9; --img: none;
+  z-index: 3;
+  display: flex; justify-content: flex-end; align-items: flex-start;
+  overflow: hidden;
+  background: none;
+  line-height: calc(9 * var(--u));
+  white-space: nowrap;
+  font-size: calc(10 * var(--u));
+  color: #2e1c18;
+}
+/* 帳號牌：名字字框 5,24；登出鍵是圖上右上那塊 */
+.pixel-page .header-status .account-name {
+  --x: 434; --y: 167; --w: 64; --h: 38; --img: url('assets/ui-account.webp');
+  padding: calc(23 * var(--u)) 0 0 calc(5 * var(--u));
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.pixel-page .header-status .account-name + button {
+  position: absolute;
+  left: calc(470 * var(--u)); top: calc(167 * var(--u));
+  width: calc(28 * var(--u)); height: calc(18 * var(--u));
+  z-index: 3;
+  margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none;
+  background: none; font-size: 0; color: transparent; cursor: pointer;
+}
+.pixel-page .header-status:has(.account-name + button:active) .account-name { background-image: url('assets/ui-account-press.webp'); }
+
+/* ---------- 聲音、手札 ---------- */
+.pixel-page .home-audio-bar { position: static; }
+.pixel-page .ui-sound { --x: 484; --y: 145; --w: 14; --h: 14; --img: url('assets/ui-sound-off.webp'); --img-press: url('assets/ui-sound-off-press.webp'); }
+.pixel-page .ui-sound[aria-pressed=true] { --img: url('assets/ui-sound-on.webp'); --img-press: url('assets/ui-sound-on-press.webp'); }
+.pixel-page .home-management { position: static; margin: 0; padding: 0; border: 0; background: none; }
+.pixel-page .ui-journal { --x: 434; --y: 117; --w: 64; --h: 20; --img: url('assets/ui-journal.webp'); --img-press: url('assets/ui-journal-press.webp'); list-style: none; }
+.pixel-page .ui-journal::-webkit-details-marker { display: none; }
+.pixel-page .home-management[open] .ui-journal { background-image: var(--img-press); }
+/* 手札內頁：新版相簿之後再換，先用羊皮紙面板蓋在房間上 */
+.pixel-page .journal-sheet {
+  position: absolute;
+  left: calc(96 * var(--u)); top: calc(40 * var(--u));
+  width: calc(320 * var(--u)); height: calc(270 * var(--u));
+  z-index: 6;
+  overflow: auto;
+  padding: calc(10 * var(--u));
+  background: #f6ecd6;
+  border: calc(2 * var(--u)) solid #2e1c18;
+  outline: var(--u) solid #c9a35a;
+  outline-offset: calc(-4 * var(--u));
+  border-radius: 0;
+  box-shadow: none;
+}
+.pixel-page .journal-sheet * { font-family: inherit; border-radius: 0 !important; }
+
+/* ---------- 數值面板（#home-status 由 home.js 填） ---------- */
+.pixel-page .ui-stats { --x: 14; --y: 14; --w: 88; --h: 44; --img: url('assets/ui-stats-empty.webp'); }
+.pixel-page .home-inspector { position: static; display: contents; background: none; border: 0; padding: 0; box-shadow: none; }
+.pixel-page #home-status { display: contents; }
+/* 名字：寫在數值面板名牌（字框 34,3,20,9 置中） */
+.pixel-page #home-status h2 {
+  position: absolute; z-index: 3;
+  left: calc(48 * var(--u)); top: calc(17 * var(--u));
+  width: calc(20 * var(--u)); height: calc(9 * var(--u));
+  margin: 0; padding: 0;
+  font: inherit; letter-spacing: var(--u); line-height: calc(9 * var(--u));
+  text-align: center; white-space: nowrap; overflow: visible;
+  color: #f6ecd6;
+}
+/* 三條數值：疊滿條圖，用 progress 的值裁寬 */
+.pixel-page .home-resources { display: contents; }
+.pixel-page .home-resources .meter-label { display: none; }
+.pixel-page .home-resources .meter { display: contents; }
+.pixel-page .home-resources progress {
+  position: absolute; z-index: 3;
+  left: calc(28 * var(--u));
+  width: calc(71 * var(--u)); height: calc(2 * var(--u));
+  margin: 0; border: 0; padding: 0;
+  appearance: none; -webkit-appearance: none;
+  background: transparent;
+}
+.pixel-page .home-resources .meter:nth-child(1) progress { top: calc(35 * var(--u)); --row: -21; }
+.pixel-page .home-resources .meter:nth-child(2) progress { top: calc(53 * var(--u)); --row: -39; }
+.pixel-page .home-resources .meter:nth-child(3) progress { top: calc(44 * var(--u)); --row: -30; }
+.pixel-page .home-resources progress::-webkit-progress-bar { background: transparent; }
+.pixel-page .home-resources progress::-webkit-progress-value {
+  background: url('assets/ui-stats-full.webp') calc(-14 * var(--u)) calc(var(--row) * var(--u)) / calc(88 * var(--u)) calc(44 * var(--u)) no-repeat;
+}
+.pixel-page .home-resources progress::-moz-progress-bar {
+  background: url('assets/ui-stats-full.webp') calc(-14 * var(--u)) calc(var(--row) * var(--u)) / calc(88 * var(--u)) calc(44 * var(--u)) no-repeat;
+}
+
+/* ---------- 對話框：心聲、肚子精神、回饋 三行 ---------- */
+.pixel-page .home-dialog { --x: 132; --y: 324; --w: 366; --h: 46; --img: url('assets/home-dialog.webp'); }
+.pixel-page .ui-nameplate { display: none; --x: 142; --y: 311; --w: 36; --h: 16; --img: url('assets/ui-nameplate.webp'); }
+.pixel-page .home-speaker { --x: 428; --y: 302; --w: 64; --h: 64; --img: url('assets/pet-fox-stand.webp'); }
+.pixel-page .stage:has(.home-pet.selected .sprite-cat) .home-speaker { --img: url('assets/pet-cat-stand.webp'); }
+.pixel-page .stage:has(.home-pet.selected .sprite-rabbit) .home-speaker { --img: url('assets/pet-rabbit-stand.webp'); }
+.pixel-page .stage:has(.home-pet.selected .sprite-dragon) .home-speaker { --img: url('assets/pet-dragon-stand.webp'); }
+.pixel-page :is(#home-status .home-thought, #home-status .fine-print, #home-feedback) {
+  position: absolute; z-index: 4;
+  left: calc(147 * var(--u));
+  width: calc(278 * var(--u));
+  height: calc(9 * var(--u));
+  margin: 0; padding: 0;
+  font: inherit; letter-spacing: var(--u); line-height: calc(9 * var(--u));
+  color: #2e1c18;
+  white-space: nowrap; overflow: hidden;
+  background: none; border: 0;
+}
+.pixel-page #home-status .home-thought { top: calc(330 * var(--u)); }
+.pixel-page #home-status .fine-print   { top: calc(342 * var(--u)); }
+.pixel-page #home-feedback             { top: calc(354 * var(--u)); }
+
+/* ---------- 左邊三個邀請、探險鍵（沒有寵物時換孵化鍵） ---------- */
+.pixel-page .home-invitations { display: contents; }
+.pixel-page .home-invitations button { --w: 62; --h: 18; --x: 14; }
+.pixel-page [data-invite=home-food] { --y: 146; --img: url('assets/home-invite-food.webp'); --img-press: url('assets/home-invite-food-press.webp'); }
+.pixel-page [data-invite=home-bed]  { --y: 174; --img: url('assets/home-invite-bed.webp');  --img-press: url('assets/home-invite-bed-press.webp'); }
+.pixel-page [data-invite=home-toy]  { --y: 202; --img: url('assets/home-invite-toy.webp');  --img-press: url('assets/home-invite-toy-press.webp'); }
+.pixel-page .home-adventure    { --x: 14; --y: 334; --w: 110; --h: 36; --img: url('assets/home-adventure.webp');    --img-press: url('assets/home-adventure-press.webp'); }
+.pixel-page .home-hatch-first  { --x: 14; --y: 334; --w: 110; --h: 36; --img: url('assets/home-hatch-first.webp'); --img-press: url('assets/home-hatch-first-press.webp'); display: none; }
+.pixel-page .home-adventure[hidden] + .home-hatch-first { display: block; }
+
+/* ---------- 照顧道具（右上三格；#home-care 的按鈕由 home.js 產生） ---------- */
+.pixel-page .home-care {
+  position: absolute; z-index: 2;
+  left: calc(419 * var(--u)); top: calc(14 * var(--u));
+  width: calc(79 * var(--u)); height: calc(27 * var(--u));
+  display: flex; gap: calc(3 * var(--u)); justify-content: flex-end; align-items: flex-end;
+}
+.pixel-page .home-care button {
+  margin: 0; padding: 0 var(--u);
+  min-height: 0; height: calc(11 * var(--u));
+  border: var(--u) solid #2e1c18; border-radius: 0; box-shadow: none;
+  background: #f6ecd6; color: #2e1c18;
+  font: inherit; font-size: calc(10 * var(--u)); line-height: calc(9 * var(--u)); letter-spacing: 0;
+  white-space: nowrap;
+}
+.pixel-page .home-care button[data-item] { width: calc(25 * var(--u)); height: calc(27 * var(--u)); border: 0; background: var(--img) center bottom / auto 100% no-repeat; font-size: 0; }
+.pixel-page .home-care button[data-item=tonic]  { --img: url('assets/home-care-vitality.webp'); }
+.pixel-page .home-care button[data-item=tea]    { --img: url('assets/home-care-courage.webp'); }
+.pixel-page .home-care button[data-item=cushion]{ --img: url('assets/home-care-patience.webp'); }
+
+/* ---------- 沒有選中的夥伴（含還沒有任何寵物）：藏起對寵物用的東西，對話框寫提示 ---------- */
+.pixel-page .stage:has(#home-adventure[hidden]) :is(.ui-stats, #home-status, .home-speaker, .ui-nameplate, .home-care) { display: none; }
+.pixel-page .stage:has(#home-adventure[hidden]) #home-feedback { display: none; }
+.pixel-page .stage:has(#home-adventure[hidden]) .home-dialog::before {
+  content: '小屋裡還靜悄悄的……\A第一顆蛋可以免費孵化喔！';
+  white-space: pre;
+  position: absolute;
+  left: calc(15 * var(--u)); top: calc(11 * var(--u));
+  line-height: calc(12 * var(--u));
+  color: #2e1c18;
+}
+.pixel-page :is(#home-tree-details, .home-move, #home-audio-status) { display: none !important; }
+.pixel-page .home-pet .pet-name { display: none; }
