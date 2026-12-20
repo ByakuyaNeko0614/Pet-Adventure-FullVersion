@@ -92,6 +92,19 @@
     </details>
   </main>
   <footer class="shell footer"><span>🏡 霧谷暖陽小屋 · 寵物尋寶</span><span>帶著勇氣與零食，一起走過霧谷</span></footer>
+  <div class="page-iris" aria-hidden="true"></div>
+  <script>
+    // 迷宮結束後按「回寵物窩」：先收黑，再進寵物窩播光點暈開（hatch.html 讀 pet-adventure-intro）
+    document.addEventListener('click', (event) => {
+      const link = event.target.closest('#result a[href*="hatch"]');
+      if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return;
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      event.preventDefault();
+      try { sessionStorage.setItem('pet-adventure-intro', 'home'); } catch {}
+      document.body.classList.add('page-leaving');
+      setTimeout(() => { location.href = link.href; }, 900);
+    });
+  </script>
   <script defer src="web/pages-bridge.js"></script>
   <script defer src="web/account.js"></script>
   <script defer src="core/rules.js"></script>

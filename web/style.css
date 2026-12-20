@@ -1878,3 +1878,9 @@ body.account-locked > main.menu-stage { display: block; }
 
 .nursery-stage :is(.nursery-btn, #nursery-home) { border: 0 !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; outline: none; }
 .nursery-stage :is(.nursery-btn, #nursery-home):focus-visible { outline: calc(1 * var(--u)) dashed #ffe9a8; outline-offset: calc(1 * var(--u)); }
+
+/* 迷宮結束按「回寵物窩」：黑色從四周收到正中間，接寵物窩的光點暈開（同開始冒險） */
+.page-iris { position: fixed; inset: 0; z-index: 9999; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle at 50% 50%, transparent 0 var(--r, 200vmax), #000 calc(var(--r, 200vmax) + 1px)); }
+.page-leaving .page-iris { opacity: 1; pointer-events: auto; animation: px-iris-close-vp .75s cubic-bezier(.45,0,.55,1) forwards; }
+@keyframes px-iris-close-vp { from { --r: 75vmax; } to { --r: 0px; } }
