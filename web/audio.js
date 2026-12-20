@@ -1,9 +1,10 @@
 'use strict';
 var GameSound = class {
   static homeTracks = {
-    cottage: {url:'web/assets/home-theme.mp3', name:'午後小屋 · 輕柔音樂盒'},
-    conservatory: {url:'web/assets/conservatory-theme.mp3', name:'玻璃花房 · 葉間晨光'},
-    loft: {url:'web/assets/loft-theme.mp3', name:'月光閣樓 · 月下搖籃曲'}
+    // 只留一間房（2026-12-20）：三個房間都播同一首，舊存檔住在別間的夥伴也聽得到小屋音樂
+    cottage: {url:'web/assets/home-theme.mp3', name:'Relaxed Village · jocolloman'},
+    conservatory: {url:'web/assets/home-theme.mp3', name:'Relaxed Village · jocolloman'},
+    loft: {url:'web/assets/home-theme.mp3', name:'Relaxed Village · jocolloman'}
   };
   constructor(options = {}) {
     this.theme = options.theme || 'adventure';
@@ -11,7 +12,8 @@ var GameSound = class {
     this.context = null;
     this.room = 'cottage';
     this.trackName = GameSound.homeTracks.cottage.name;
-    this.track = new Audio(this.theme === 'home' ? GameSound.homeTracks.cottage.url : 'web/assets/forest-theme.mp3');
+    this.track = new Audio(this.theme === 'home' ? GameSound.homeTracks.cottage.url
+      : this.theme === 'title' ? 'web/assets/title-theme.mp3' : 'web/assets/forest-theme.mp3');
     this.track.loop = true; this.track.preload = 'none';
     try { const saved = JSON.parse(localStorage.getItem('pet-treasure-audio') || '{}');
       this.enabled = saved.enabled !== false; this.music = saved.music !== false; this.effects = saved.effects !== false;

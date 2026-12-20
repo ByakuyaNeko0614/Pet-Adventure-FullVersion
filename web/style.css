@@ -1604,3 +1604,162 @@ body.pixel-page {
 }
 .pixel-page :is(#home-tree-details, .home-move, #home-audio-status) { display: none !important; }
 .pixel-page .home-pet .pet-name { display: none; }
+
+/* =====================================================================
+   選單頁（index.html，2026-12-20 定案整頁）
+   ===================================================================== */
+.menu-stage { background: #0e2018; }
+.menu-stage > :is(div, h1, a, button, p), .menu-stage .account-gate {
+  position: absolute;
+  left: calc(var(--x) * var(--u));
+  top: calc(var(--y) * var(--u));
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
+  margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none;
+  background: var(--img) 0 0 / 100% 100% no-repeat;
+}
+.menu-bg     { --x: 0;   --y: 0;   --w: 512; --h: 384; --img: url('assets/menu-bg.webp'); z-index: 0; }
+.menu-rays   { --x: 238; --y: 118; --w: 120; --h: 160; --img: url('assets/menu-rays.webp'); z-index: 2; pointer-events: none; }
+.menu-cloud2 { --x: 232; --y: 185; --w: 63;  --h: 20;  --img: url('assets/menu-cloud2.webp'); z-index: 3; }
+.menu-cloud3 { --x: 360; --y: 154; --w: 84;  --h: 24;  --img: url('assets/menu-cloud3.webp'); z-index: 3; }
+.menu-pets   { --x: 210; --y: 181; --w: 274; --h: 187; --img: url('assets/menu-pets.webp'); z-index: 8; }
+.menu-panel  { --x: 21;  --y: 174; --w: 191; --h: 152; --img: url('assets/menu-panel.webp'); z-index: 10; }
+.menu-title  { --x: 21;  --y: 15;  --w: 364; --h: 105; --img: url('assets/menu-title.webp'); z-index: 20; font-size: 0 !important; color: transparent; }
+.menu-hint   { --x: 63;  --y: 331; --w: 106; --h: 16;  --img: url('assets/menu-hint.webp'); z-index: 20; }
+.menu-version{ --x: 52;  --y: 359; --w: 59;  --h: 7;   --img: url('assets/menu-version.webp'); z-index: 20; font-size: 0; color: transparent; }
+.menu-motes  { --x: 231; --y: 192; --w: 254; --h: 170; --img: url('assets/menu-motes.webp'); z-index: 25; pointer-events: none; }
+.menu-spark-large { --x: 284; --y: 229; --w: 17; --h: 17; --img: url('assets/menu-spark-large.webp'); z-index: 30; }
+.menu-spark-small { --x: 405; --y: 202; --w: 21; --h: 21; --img: url('assets/menu-spark-small.webp'); z-index: 30; }
+.menu-frame  { --x: 0;   --y: 0;   --w: 512; --h: 384; --img: url('assets/menu-frame.webp'); z-index: 40; pointer-events: none; }
+.menu-stage .menu-sound { --x: 28; --y: 355; --w: 14; --h: 14; z-index: 41; }
+.menu-credits { position: absolute; width: 1px !important; height: 1px !important; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* 開始冒險（登入後／本機試玩時才出現） */
+.menu-start {
+  --x: 52; --y: 279; --w: 129; --h: 33; --img: url('assets/menu-start.webp');
+  z-index: 20; font-size: 0 !important; color: transparent; cursor: pointer;
+}
+.menu-start:hover { left: calc(50 * var(--u)); top: calc(277 * var(--u)); width: calc(133 * var(--u)); height: calc(37 * var(--u)); background-image: url('assets/menu-start-glow.webp'); }
+.menu-start:active { transform: translateY(var(--u)); }
+body.account-locked .menu-start { display: none; }
+
+/* 帳號牌＋登出（登入後） */
+.menu-account { --x: 427; --y: 19; --w: 64; --h: 38; --img: url('assets/ui-account.webp'); z-index: 20; }
+.menu-account:has(.menu-logout:active) { background-image: url('assets/ui-account-press.webp'); }
+.menu-account-name {
+  position: absolute; left: calc(5 * var(--u)); top: calc(24 * var(--u));
+  width: calc(54 * var(--u)); height: calc(9 * var(--u));
+  line-height: calc(9 * var(--u)); color: #2e1c18;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.menu-logout {
+  position: absolute; left: calc(36 * var(--u)); top: 0;
+  width: calc(28 * var(--u)); height: calc(18 * var(--u));
+  margin: 0; padding: 0; border: 0; background: none; box-shadow: none;
+  font-size: 0; color: transparent; cursor: pointer;
+}
+
+/* 登入表單（account.js 插入，搬進 .stage 後照定案位置擺） */
+.menu-stage .account-gate {
+  --x: 0; --y: 0; --w: 512; --h: 384; --img: none;
+  z-index: 20; display: block; inset: auto; backdrop-filter: none; pointer-events: none;
+}
+.menu-stage .account-gate > .account-card { position: static; display: contents; }
+.menu-stage .account-gate :is(.account-head, .account-card > p:not(#account-message), label, small) { display: none; }
+.menu-stage .account-gate :is(form, input, button, a, #account-message) { pointer-events: auto; }
+.menu-stage #account-form { position: static; display: contents; }
+.menu-stage #account-form[hidden] { display: none; }
+.menu-stage #account-form[hidden] ~ * { }
+.menu-stage .account-gate :is(input, button, a, #account-message) {
+  position: absolute; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none;
+  font: inherit; letter-spacing: var(--u); color: #2e1c18; min-height: 0;
+}
+/* 帳號、密碼欄：欄位底圖用 ::before 畫在輸入框後面 */
+.menu-stage .account-gate::before, .menu-stage .account-gate::after {
+  content: ''; position: absolute; width: calc(151 * var(--u)); height: calc(22 * var(--u));
+  left: calc(41 * var(--u)); background: 0 0 / 100% 100% no-repeat;
+}
+.menu-stage .account-gate::before { top: calc(188 * var(--u)); background-image: url('assets/menu-field-account.webp'); }
+.menu-stage .account-gate::after  { top: calc(219 * var(--u)); background-image: url('assets/menu-field-password.webp'); }
+.menu-stage .account-gate:has(#account-form[hidden])::before,
+.menu-stage .account-gate:has(#account-form[hidden])::after { display: none; }
+.menu-stage #account-username, .menu-stage #account-password {
+  left: calc(73 * var(--u)); width: calc(116 * var(--u)); height: calc(14 * var(--u));
+  padding: 0 calc(3 * var(--u)); background: transparent; outline: none;
+  font-size: calc(10 * var(--u)); line-height: calc(14 * var(--u));
+}
+.menu-stage #account-username { top: calc(192 * var(--u)); }
+.menu-stage #account-password { top: calc(223 * var(--u)); }
+.menu-stage #account-submit {
+  left: calc(79 * var(--u)); top: calc(250 * var(--u)); width: calc(75 * var(--u)); height: calc(20 * var(--u));
+  background: url('assets/menu-login.webp') 0 0 / 100% 100%; font-size: 0; color: transparent; cursor: pointer;
+}
+.menu-stage #account-mode {
+  left: calc(54 * var(--u)); top: calc(152 * var(--u)); width: calc(125 * var(--u)); height: calc(18 * var(--u));
+  background: url('assets/menu-switch-register.webp') 0 0 / 100% 100%; font-size: 0; color: transparent; cursor: pointer;
+}
+/* 建立帳號模式：account.js 會把密碼欄的 autocomplete 換成 new-password，用它換圖 */
+.menu-stage #account-form:has(#account-password[autocomplete=new-password]) #account-submit { background-image: url('assets/menu-register.webp'); }
+.menu-stage #account-form:has(#account-password[autocomplete=new-password]) #account-mode { width: calc(124 * var(--u)); background-image: url('assets/menu-switch-login.webp'); }
+.menu-stage :is(#account-submit, #account-mode):active { transform: translateY(var(--u)); }
+.menu-stage :is(#account-submit, #account-mode):disabled { filter: brightness(.8); }
+/* 訊息紙條（錯誤、登入中…），沒字就不出現 */
+.menu-stage #account-message {
+  left: calc(55 * var(--u)); top: calc(128 * var(--u)); width: calc(123 * var(--u)); height: calc(18 * var(--u));
+  background: #f6ecd6; border: var(--u) solid #2e1c18; outline: var(--u) solid #b98a4a; outline-offset: calc(-3 * var(--u));
+  text-align: center; line-height: calc(16 * var(--u)); white-space: nowrap; overflow: hidden; color: #8a2a22;
+}
+.menu-stage #account-message:empty { display: none; }
+.menu-stage #account-return {
+  left: calc(409 * var(--u)); top: calc(62 * var(--u)); width: calc(82 * var(--u)); height: calc(20 * var(--u));
+  background: url('assets/menu-back.webp') 0 0 / 100% 100%; font-size: 0; color: transparent;
+}
+/* 沒登入時隱藏帳號牌和「密碼 3~128 個字」以外的提示 */
+body:not(.account-locked) .menu-hint { display: none; }
+
+/* 按開始冒險：黑色從四周收到正中間（畫面 513,377 ＝ 美術格 256.5,188.5） */
+.menu-iris { --x: 0; --y: 0; --w: 512; --h: 384; --img: none; z-index: 50; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle at 50.1% 49.1%, transparent 0 var(--r, 700px), #000 calc(var(--r, 700px) + 1px)); }
+.menu-leaving .menu-iris { opacity: 1; animation: px-iris-close .75s cubic-bezier(.45,0,.55,1) forwards; }
+@property --r { syntax: '<length>'; inherits: false; initial-value: 700px; }
+@keyframes px-iris-close { from { --r: calc(330 * var(--u)); } to { --r: 0px; } }
+.menu-leaving .menu-start { background-image: url('assets/menu-start.webp'); transform: translateY(var(--u)); }
+body.account-locked > main.menu-stage { display: block; }
+
+/* ---------- 寵物窩進場（選單頁按開始冒險後）：全黑 → 光點 → 光圈亮開 → 按鍵滑進來 ---------- */
+@property --ir { syntax: '<length>'; inherits: false; initial-value: 0px; }
+.pixel-page .home-intro { display: none; }
+.intro-home .home-intro {
+  display: block; position: absolute; inset: 0; z-index: 60; pointer-events: none;
+  --c: calc(256.5 * var(--u)) calc(188.5 * var(--u));
+  background: radial-gradient(circle at var(--c),
+    transparent 0 calc(var(--ir) - 2 * var(--u)),
+    #fff1c4 calc(var(--ir) - 2 * var(--u)) var(--ir),
+    #ffd56a var(--ir) calc(var(--ir) + 2 * var(--u)),
+    #f59a3c calc(var(--ir) + 2 * var(--u)) calc(var(--ir) + 5 * var(--u)),
+    #000 calc(var(--ir) + 5 * var(--u)));
+  animation: px-intro-light 1.75s linear forwards;
+}
+@keyframes px-intro-light {
+  0%, 19%  { --ir: 0px; opacity: 1; }
+  19.1%    { --ir: calc(1 * var(--u)); animation-timing-function: linear; }
+  42%      { --ir: calc(5 * var(--u)); animation-timing-function: cubic-bezier(.15,.6,.3,1); }
+  99%      { --ir: calc(330 * var(--u)); opacity: 1; }
+  100%     { --ir: calc(330 * var(--u)); opacity: 0; }
+}
+.intro-home :is(.ui-stats, #home-status, .home-invitations button, .ui-coins, .header-status .wallet, .home-adventure, .home-hatch-first) {
+  animation: px-slide-left .42s cubic-bezier(.34,1.4,.64,1) both; animation-delay: var(--d, 2s);
+}
+.intro-home :is(.nav, .home-care, .ui-journal, .ui-sound, .header-status .account-name, .header-status .account-name + button) {
+  animation: px-slide-right .42s cubic-bezier(.34,1.4,.64,1) both; animation-delay: var(--d, 2s);
+}
+.intro-home :is(.home-dialog, .home-speaker, #home-feedback, #home-status .home-thought, #home-status .fine-print) {
+  animation: px-slide-up .42s cubic-bezier(.34,1.4,.64,1) both; animation-delay: var(--d, 2.2s);
+}
+.intro-home :is(.ui-stats, #home-status h2, .home-resources progress, .nav, .home-care) { --d: 2s; }
+.intro-home :is(.home-invitations button, .ui-journal, .ui-sound) { --d: 2.1s; }
+.intro-home :is(.ui-coins, .header-status .wallet, .header-status .account-name, .header-status .account-name + button) { --d: 2.2s; }
+.intro-home :is(.home-adventure, .home-hatch-first) { --d: 2.3s; }
+@keyframes px-slide-left  { from { transform: translateX(calc(-160 * var(--u))); } to { transform: none; } }
+@keyframes px-slide-right { from { transform: translateX(calc(160 * var(--u))); } to { transform: none; } }
+@keyframes px-slide-up    { from { transform: translateY(calc(90 * var(--u))); } to { transform: none; } }

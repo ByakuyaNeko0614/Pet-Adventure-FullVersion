@@ -21,6 +21,7 @@
       <span class="room-caption">點點夥伴摸摸頭，看看牠會怎麼回應你。</span>
     </div>
     <div class="ui-frame" aria-hidden="true"></div>
+    <div class="home-intro" aria-hidden="true"></div>
 
     <!-- 選單板、金幣、帳號（ui.js 產生） -->
     <div class="ui-coins" aria-hidden="true"></div>
@@ -79,6 +80,13 @@
     </details>
   </main>
   <script>
+    // 從選單頁按「開始冒險」過來：全黑 → 中間光點暈開 → 按鍵從兩邊滑進來
+    try {
+      if (sessionStorage.getItem('pet-adventure-intro') === 'home' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        sessionStorage.removeItem('pet-adventure-intro');
+        document.getElementById('stage').classList.add('intro-home');
+      }
+    } catch {}
     // 像素頁：1 美術格＝整數倍螢幕像素，畫面維持 512×384 美術格（1024×768 時是 2 倍）
     (function fit() {
       const unit = Math.max(1, Math.floor(Math.min(innerWidth / 512, innerHeight / 384)));
