@@ -11,6 +11,6 @@
 CC BY 4.0：https://creativecommons.org/licenses/by/4.0/ 。兩首 CC BY 的曲子要在遊戲裡標註作者（選單頁右下的版本字旁會放製作名單）。
 剪輯：三首統一到約 -20 LUFS；Relaxed Village、Old Tower Inn 用 20 毫秒交叉淡化接循環點。原檔與母帶在美術組的專案資料夾 music/。
 
-`conservatory-theme.mp3`、`loft-theme.mp3` 是舊版玻璃花房、月光閣樓的配樂。遊戲改成只留一間房後不再播放，等 tools/build-gas.mjs 拿掉這兩個檔名後再刪。
+`conservatory-theme.mp3`、`loft-theme.mp3` 是 Demo 原有的原創合成循環「葉間晨光」（玻璃花房）和「月下搖籃曲」（月光閣樓）。遊戲改成只留一間房後不再播放，等 tools/build-gas.mjs 拿掉這兩個檔名後再刪。
 
 音效：沿用 Demo，`web/audio.js` 裡用 Web Audio 即時合成，沒有外部音檔。
