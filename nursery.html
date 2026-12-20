@@ -3,53 +3,59 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#fbf4e6">
+  <meta name="theme-color" content="#000000">
   <title>孵化室｜寵物尋寶</title>
   <link rel="stylesheet" href="web/style.css">
 </head>
-<body data-page="nursery">
-  <header id="site-header"></header>
-  <main class="shell nursery">
+<body data-page="nursery" class="pixel-page">
+  <main class="stage nursery-stage" id="stage">
+    <div class="nursery-light" aria-hidden="true"></div>
+    <div class="ui-frame" aria-hidden="true"></div>
+    <div class="ui-coins" aria-hidden="true"></div>
+    <header id="site-header"></header>
     <div id="notice" role="status" aria-live="polite" hidden></div>
-    <div class="page-title">
-      <div>
-        <span class="eyebrow"><span class="pin"></span> 🥚 溫暖的孵化窩</span>
-        <h1>孵化室</h1>
-        <p>把斑點蛋放進柔軟的編織窩裡，靜靜等待新夥伴破殼吧。</p>
-      </div>
-      <span class="title-icon" aria-hidden="true">🥚</span>
+
+    <!-- 草繩籃＋蛋（nursery.js 用 data-taps 表示裂痕：0 完整、2 小裂痕、3 孵好了） -->
+    <div id="hatch-nest" class="hatch-nest">
+      <div class="nursery-nest" aria-hidden="true"></div>
+      <div class="hatch-egg" role="img" aria-label="放在草繩籃裡的寵物蛋"><span class="egg-crack" aria-hidden="true"></span></div>
+      <div class="nursery-nest-front" aria-hidden="true"></div>
     </div>
-    <section class="panel nursery-panel">
-      <div id="hatch-nest" class="hatch-nest">
-        <div class="hatch-egg" role="img" aria-label="放在軟墊與編織窩上的斑點寵物蛋"><span class="egg-crack" aria-hidden="true"></span></div>
-      </div>
-      <div class="nursery-controls">
-        <section id="hatch-offer" hidden>
-          <h2 id="hatch-title">溫暖的孵化窩</h2>
-          <p id="hatch-cost" class="muted"></p>
-          <button class="button cta-warm" type="button" id="hatch-button">把蛋放進窩</button>
-        </section>
-        <section id="egg-status" hidden>
-          <h2 id="egg-name"></h2>
-          <p id="hatch-stage"></p>
-          <progress id="egg-progress" max="100" value="0" aria-label="孵化進度"></progress>
-          <p id="egg-time"></p>
-          <button class="button cta-warm" type="button" id="open-egg" hidden>迎接破殼的夥伴</button>
-        </section>
-        <section id="new-pet" hidden>
-          <div id="pet-reveal" aria-live="polite"></div>
-          <form id="hatch-form">
-            <label for="pet-name">幫剛破殼的夥伴取名</label>
-            <input id="pet-name" name="petName" placeholder="例如：栗子、麻糬（1–20 字）" maxlength="20" required autocomplete="off">
-            <button class="button cta-warm" id="save-new-name">取好名字</button>
-          </form>
-        </section>
-        <p id="incubation-note" class="fine-print muted">離開頁面或關閉視窗，蛋也會在窩裡繼續孵化。</p>
-        <a class="button-soft" id="nursery-home" href="hatch.html">← 返回寵物窩</a>
-      </div>
+
+    <div class="nursery-card" aria-hidden="true"></div>
+    <div class="nursery-dialog" aria-hidden="true"></div>
+
+    <section id="hatch-offer" hidden>
+      <h2 id="hatch-title">溫暖的孵化窩</h2>
+      <p id="hatch-cost"></p>
+      <button class="nursery-btn" type="button" id="hatch-button">把蛋放進窩</button>
     </section>
+    <section id="egg-status" hidden>
+      <h2 id="egg-name"></h2>
+      <p id="hatch-stage"></p>
+      <progress id="egg-progress" max="100" value="0" aria-label="孵化進度"></progress>
+      <p id="egg-time"></p>
+      <button class="nursery-btn" type="button" id="open-egg" hidden>迎接破殼的夥伴</button>
+    </section>
+    <section id="new-pet" hidden>
+      <div class="nursery-sparkles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div id="pet-reveal" aria-live="polite"></div>
+      <form id="hatch-form">
+        <label for="pet-name">名字：</label>
+        <input id="pet-name" name="petName" placeholder="1–20 字" maxlength="20" required autocomplete="off">
+        <button class="nursery-btn" id="save-new-name">取好名字</button>
+      </form>
+    </section>
+    <p id="incubation-note">離開頁面或關閉視窗，蛋也會在窩裡繼續孵化。</p>
+    <a class="button-soft" id="nursery-home" href="hatch.html">← 返回寵物窩</a>
   </main>
-  <footer class="shell footer"><span>🏡 霧谷暖陽小屋 · 寵物尋寶</span><span>每一段冒險，都從一顆溫暖的蛋開始</span></footer>
+  <script>
+    (function fit() {
+      const unit = Math.max(1, Math.floor(Math.min(innerWidth / 512, innerHeight / 384)));
+      document.documentElement.style.setProperty('--u', unit + 'px');
+      addEventListener('resize', fit, { once: true });
+    })();
+  </script>
   <script defer src="web/pages-bridge.js"></script>
   <script defer src="web/account.js"></script>
   <script defer src="core/rules.js"></script>

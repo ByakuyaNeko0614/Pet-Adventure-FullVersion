@@ -1763,3 +1763,118 @@ body.account-locked > main.menu-stage { display: block; }
 @keyframes px-slide-left  { from { transform: translateX(calc(-160 * var(--u))); } to { transform: none; } }
 @keyframes px-slide-right { from { transform: translateX(calc(160 * var(--u))); } to { transform: none; } }
 @keyframes px-slide-up    { from { transform: translateY(calc(90 * var(--u))); } to { transform: none; } }
+
+/* =====================================================================
+   孵化室（nursery.html，2026-12-20 孵化室 v6 定案）
+   ===================================================================== */
+.nursery-stage .nav { --img: url('assets/ui-menu-nursery.webp'); }
+.nursery-stage .nav:has(a:nth-child(1):active) { background-image: url('assets/ui-menu-nursery-press-home.webp'); }
+.nursery-stage .nav:has(a:nth-child(2):active) { background-image: url('assets/ui-menu-nursery.webp'); }
+.nursery-stage .nav:has(a:nth-child(3):active) { background-image: url('assets/ui-menu-nursery-press-adventure.webp'); }
+.nursery-stage .nav:has(a:nth-child(4):active) { background-image: url('assets/ui-menu-nursery-press-shop.webp'); }
+.nursery-stage > :is(.nursery-light, .nursery-card, .nursery-dialog),
+.nursery-stage :is(.nursery-nest, .nursery-nest-front, .hatch-egg, .nursery-btn, #nursery-home, #pet-reveal .home-sprite, .nursery-sparkles i) {
+  position: absolute;
+  left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u));
+  width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u));
+  margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none;
+  background: var(--img) 0 0 / 100% 100% no-repeat;
+  min-width: 0; min-height: 0; transform: none; filter: none; animation: none;
+}
+.nursery-light { --x: 0; --y: 0; --w: 512; --h: 384; --img: url('assets/nursery-light.webp'); z-index: 0; }
+.nursery-stage :is(#hatch-offer, #egg-status, #new-pet, #hatch-form, #hatch-nest) { display: contents; }
+.nursery-stage :is(#hatch-offer, #egg-status, #new-pet, #hatch-nest)[hidden] { display: none; }
+.nursery-stage #hatch-form[hidden] { display: none; }
+.nursery-stage .nursery-nest { --x: 184; --y: 238; --w: 112; --h: 34; --img: url('assets/nursery-nest.webp'); z-index: 2; }
+.nursery-stage .nursery-nest-front { --x: 184; --y: 238; --w: 112; --h: 34; --img: url('assets/nursery-nest-front.webp'); z-index: 4; }
+.nursery-stage .hatch-egg { --x: 176; --y: 122; --w: 128; --h: 128; --img: url('assets/nursery-egg-a.webp'); z-index: 3; }
+.nursery-stage #hatch-nest[data-taps='2'] .hatch-egg { --img: url('assets/nursery-egg-b.webp'); animation: px-egg-wobble 1.2s steps(2) infinite; transform-origin: 50% 100%; }
+.nursery-stage #hatch-nest[data-taps='3'] .hatch-egg { --img: url('assets/nursery-egg-c.webp'); animation: px-egg-wobble .6s steps(2) infinite; transform-origin: 50% 100%; }
+.nursery-stage .egg-crack { display: none; }
+@keyframes px-egg-wobble { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(var(--u)); } }
+
+/* 左上卡片：A–C 孵化紀錄、D–E 夥伴資料 */
+.nursery-card { --x: 14; --y: 48; --w: 150; --h: 73; --img: url('assets/nursery-card-log.webp'); z-index: 2; }
+.nursery-stage:has(#new-pet:not([hidden])) .nursery-card { --y: 30; --w: 124; --h: 111; --img: url('assets/nursery-card-pet.webp'); }
+.nursery-stage :is(#egg-name, #egg-time, #incubation-note, #pet-reveal p) {
+  position: absolute; z-index: 3; margin: 0; padding: 0;
+  left: calc(22 * var(--u)); width: calc(134 * var(--u));
+  font: inherit; font-size: calc(10 * var(--u)); line-height: calc(13 * var(--u)); letter-spacing: var(--u);
+  color: #2e1c18; background: none; border: 0;
+}
+.nursery-stage #egg-name { top: calc(70 * var(--u)); color: #7a2430; }
+.nursery-stage #egg-time { top: calc(83 * var(--u)); }
+.nursery-stage #incubation-note { top: calc(70 * var(--u)); height: calc(39 * var(--u)); overflow: hidden; }
+.nursery-stage:has(#egg-status:not([hidden])) #incubation-note { top: calc(96 * var(--u)); height: calc(13 * var(--u)); white-space: nowrap; text-overflow: ellipsis; }
+.nursery-stage:has(#new-pet:not([hidden])) #incubation-note { display: none; }
+
+/* 下方對話框：A 標題＋價格、B/C 階段句＋進度條、D/E 破殼句＋取名欄 */
+.nursery-dialog { --x: 132; --y: 313; --w: 366; --h: 57; --img: url('assets/nursery-dialog.webp'); z-index: 3; }
+.nursery-stage :is(#hatch-title, #hatch-cost, #hatch-stage, #pet-reveal h2) {
+  position: absolute; z-index: 4; margin: 0; padding: 0;
+  left: calc(147 * var(--u)); width: calc(336 * var(--u)); height: calc(9 * var(--u));
+  font: inherit; font-size: calc(10 * var(--u)); line-height: calc(9 * var(--u)); letter-spacing: var(--u);
+  color: #2e1c18; white-space: nowrap; overflow: hidden; background: none; border: 0;
+}
+.nursery-stage :is(#hatch-title, #hatch-stage, #pet-reveal h2) { top: calc(330 * var(--u)); }
+.nursery-stage #hatch-cost { top: calc(342 * var(--u)); }
+.nursery-stage #egg-progress {
+  position: absolute; z-index: 4; margin: 0; border: 0; padding: 0;
+  left: calc(147 * var(--u)); top: calc(343 * var(--u)); width: calc(336 * var(--u)); height: calc(7 * var(--u));
+  appearance: none; -webkit-appearance: none;
+  background: url('assets/nursery-bar-empty.webp') 0 0 / 100% 100%;
+}
+.nursery-stage #egg-progress::-webkit-progress-bar { background: transparent; }
+.nursery-stage #egg-progress::-webkit-progress-value { background: url('assets/nursery-bar-full.webp') 0 0 / calc(336 * var(--u)) 100% no-repeat; }
+.nursery-stage #egg-progress::-moz-progress-bar { background: url('assets/nursery-bar-full.webp') 0 0 / calc(336 * var(--u)) 100% no-repeat; }
+.nursery-stage #hatch-form label {
+  position: absolute; z-index: 4; left: calc(147 * var(--u)); top: calc(344 * var(--u));
+  font: inherit; font-size: calc(10 * var(--u)); line-height: calc(9 * var(--u)); color: #2e1c18;
+}
+.nursery-stage #pet-name {
+  position: absolute; z-index: 4; left: calc(186 * var(--u)); top: calc(342 * var(--u));
+  width: calc(120 * var(--u)); height: calc(13 * var(--u));
+  margin: 0; padding: 0 calc(4 * var(--u)); border: 0; border-radius: 0; box-shadow: none; outline: none;
+  background: url('assets/nursery-field.webp') 0 0 / 100% 100%;
+  font: inherit; font-size: calc(10 * var(--u)); line-height: calc(13 * var(--u)); letter-spacing: var(--u); color: #2e1c18;
+}
+.nursery-stage #pet-name::placeholder { color: #b9a27e; }
+
+/* 主鍵（同寵物窩探險鍵位置） */
+.nursery-stage .nursery-btn, .nursery-stage #nursery-home { --x: 14; --y: 334; --w: 110; --h: 36; z-index: 3; font-size: 0 !important; color: transparent !important; cursor: pointer; }
+.nursery-stage .nursery-btn:active, .nursery-stage #nursery-home:active { background-image: var(--img-press); }
+.nursery-stage .nursery-btn:disabled { filter: grayscale(.6) brightness(.85); cursor: default; }
+.nursery-stage #hatch-button { --img: url('assets/nursery-btn-place.webp'); --img-press: url('assets/nursery-btn-place-press.webp'); }
+.nursery-stage:has(#hatch-cost) #hatch-button:is(:not([data-x])) { }
+.nursery-stage #open-egg { --img: url('assets/nursery-btn-open.webp'); --img-press: url('assets/nursery-btn-open-press.webp'); }
+.nursery-stage #save-new-name { --img: url('assets/nursery-btn-name.webp'); --img-press: url('assets/nursery-btn-name-press.webp'); }
+.nursery-stage #nursery-home { --img: url('assets/nursery-btn-home.webp'); --img-press: url('assets/nursery-btn-home-press.webp'); }
+.nursery-stage #nursery-home.button-soft { display: none; }
+/* 第一顆蛋：nursery.js 把鍵字寫成「孵化第一顆蛋」，價格寫「免費 · 立即破殼」→ 用它換圖 */
+.nursery-stage #hatch-offer:has(#hatch-title:is(:first-child)) #hatch-button { }
+
+/* 破殼：寵物 2 倍站在籃子位置，上下浮動＋六顆四角星 */
+.nursery-stage #pet-reveal { display: contents; }
+.nursery-stage #pet-reveal .home-sprite { --y: 146; --w: 128; --h: 128; --x: 176; --img: var(--stand); z-index: 3; animation: px-bob .68s steps(1) infinite; }
+.nursery-stage #pet-reveal .sprite-fox { --x: 185; }
+.nursery-stage #pet-reveal .sprite-rabbit { --x: 177; }
+@keyframes px-bob { 0% { transform: none; } 28% { transform: translateY(calc(-2 * var(--u))); } 50% { transform: translateY(calc(-4 * var(--u))); } 78% { transform: translateY(calc(-2 * var(--u))); } }
+.nursery-stage #pet-reveal p { top: calc(52 * var(--u)); width: calc(108 * var(--u)); }
+.nursery-stage #pet-reveal p.reveal-personality { top: calc(52 * var(--u)); height: calc(26 * var(--u)); overflow: hidden; }
+.nursery-stage #pet-reveal p.reveal-ability { top: calc(80 * var(--u)); height: calc(26 * var(--u)); overflow: hidden; }
+.nursery-stage #pet-reveal p.muted { top: calc(108 * var(--u)); height: calc(26 * var(--u)); overflow: hidden; color: #6b4a2e; }
+.nursery-stage #pet-reveal .pill { padding: 0; border: 0; background: none; color: #7a2430; font: inherit; }
+.nursery-stage #pet-reveal strong { color: #7a2430; font: inherit; }
+.nursery-stage .nursery-sparkles i { --w: 18; --h: 18; --img: url('assets/nursery-sparkle-big.webp'); z-index: 5; background-size: 800% 100% !important; animation: px-strip-sparkle 1.36s steps(8) var(--dl) infinite !important; }
+@keyframes px-strip-sparkle { to { background-position-x: calc(-144 * var(--u)); } }
+.nursery-stage .nursery-sparkles i:nth-child(1) { --x: 149; --y: 223; --dl: 0s; }
+.nursery-stage .nursery-sparkles i:nth-child(2) { --x: 313; --y: 131; --dl: -.51s; --img: url('assets/nursery-sparkle-small.webp'); }
+.nursery-stage .nursery-sparkles i:nth-child(3) { --x: 321; --y: 221; --dl: -.85s; }
+.nursery-stage .nursery-sparkles i:nth-child(4) { --x: 159; --y: 253; --dl: -.34s; --img: url('assets/nursery-sparkle-small.webp'); }
+.nursery-stage .nursery-sparkles i:nth-child(5) { --x: 309; --y: 177; --dl: -1.02s; --img: url('assets/nursery-sparkle-small.webp'); }
+.nursery-stage .nursery-sparkles i:nth-child(6) { --x: 181; --y: 119; --dl: -.17s; --img: url('assets/nursery-sparkle-small.webp'); }
+.nursery-stage:has(#incubation-note[hidden]):has(#egg-status[hidden]):not(:has(#new-pet:not([hidden]))) .nursery-card { display: none; }
+.nursery-stage:has(#hatch-offer:not([hidden])):has(#incubation-note[hidden]) #hatch-button { --img: url('assets/nursery-btn-first.webp'); --img-press: url('assets/nursery-btn-first-press.webp'); }
+
+.nursery-stage :is(.nursery-btn, #nursery-home) { border: 0 !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; outline: none; }
+.nursery-stage :is(.nursery-btn, #nursery-home):focus-visible { outline: calc(1 * var(--u)) dashed #ffe9a8; outline-offset: calc(1 * var(--u)); }
