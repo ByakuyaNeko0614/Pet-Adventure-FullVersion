@@ -6,7 +6,9 @@
   <meta name="theme-color" content="#000000">
   <title>寵物窩｜寵物尋寶</title>
   <link rel="stylesheet" href="web/style.css">
+  <!-- 美術組｜像素介面：畫面縮放、換頁、提示條等（開始；放在 head、不加 defer，畫面出來前先算好大小） -->
   <script src="web/pixel-ui.js"></script>
+  <!-- 美術組｜像素介面（結束） -->
 </head>
 <body data-page="hatch">
   <main class="stage" id="stage">
@@ -88,6 +90,7 @@
       </section>
     </details>
   </main>
+  <!-- 美術組｜像素介面：這頁自己的小程式（開始） -->
   <script>
     // 從選單頁按「開始冒險」過來：全黑 → 中間光點暈開 → 按鍵從兩邊滑進來
     try {
@@ -97,19 +100,28 @@
       }
     } catch {}
   </script>
+  <!-- 美術組｜像素介面：這頁自己的小程式（結束） -->
   <script defer src="web/pages-bridge.js"></script>
   <script defer src="web/account.js"></script>
   <script defer src="core/rules.js"></script>
   <script defer src="core/maze.js"></script>
+  <!-- 美術組｜像素介面：迷宮找路相容（開始） -->
+  <script defer src="web/pixel-maze-compat.js"></script>
+  <!-- 美術組｜像素介面：迷宮找路相容（結束） -->
   <script defer src="core/decision.js"></script>
   <script defer src="core/adventure.js"></script>
   <script defer src="core/store.js"></script>
   <script defer src="web/repository.js"></script>
   <script defer src="web/ui.js"></script>
   <script defer src="core/home.js"></script>
+  <!-- 美術組｜像素介面：寵物窩新房間座標，要在 core/home.js 之後、web/home.js 之前（開始） -->
+  <script defer src="web/pixel-home.js"></script>
+  <!-- 美術組｜像素介面：寵物窩新房間座標（結束） -->
   <script defer src="web/audio.js"></script>
   <script defer src="web/home.js"></script>
   <script defer src="web/hatch.js"></script>
+  <!-- 美術組｜像素介面：夥伴手札（開始） -->
   <script defer src="web/journal.js"></script>
+  <!-- 美術組｜像素介面（結束） -->
 </body>
 </html>

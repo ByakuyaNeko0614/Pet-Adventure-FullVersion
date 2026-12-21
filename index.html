@@ -7,7 +7,9 @@
   <meta name="theme-color" content="#000000">
   <title>寵物尋寶｜Pet Adventure</title>
   <link rel="stylesheet" href="web/style.css">
+  <!-- 美術組｜像素介面：畫面縮放、換頁、提示條等（開始；放在 head、不加 defer，畫面出來前先算好大小） -->
   <script src="web/pixel-ui.js"></script>
+  <!-- 美術組｜像素介面（結束） -->
 </head>
 <body data-page="index">
   <main class="stage menu-stage" id="stage">
@@ -40,6 +42,7 @@
   <script defer src="web/pages-bridge.js"></script>
   <script defer src="web/account.js"></script>
   <script defer src="web/audio.js"></script>
+  <!-- 美術組｜像素介面：這頁自己的小程式（開始） -->
   <script>
     // 選單頁自己的小程式：只呼叫 Account 和 GameSound 原本就有的功能，不改它們。
     document.addEventListener('DOMContentLoaded', () => {
@@ -77,5 +80,6 @@
       });
     });
   </script>
+  <!-- 美術組｜像素介面：這頁自己的小程式（結束） -->
 </body>
 </html>

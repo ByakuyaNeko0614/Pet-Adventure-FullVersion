@@ -6,7 +6,9 @@
   <meta name="theme-color" content="#000000">
   <title>迷宮探索｜寵物尋寶</title>
   <link rel="stylesheet" href="web/style.css">
+  <!-- 美術組｜像素介面：畫面縮放、換頁、提示條等（開始；放在 head、不加 defer，畫面出來前先算好大小） -->
   <script src="web/pixel-ui.js"></script>
+  <!-- 美術組｜像素介面（結束） -->
 </head>
 <body data-page="adventure">
   <main class="stage explore-stage" id="stage">
@@ -112,6 +114,7 @@
     </details>
   </main>
   <div class="page-iris" aria-hidden="true"></div>
+  <!-- 美術組｜像素介面：這頁自己的小程式（開始） -->
   <script>
     // 迷宮結束後按「回寵物窩」：先收黑，再進寵物窩播光點暈開（hatch.html 讀 pet-adventure-intro）
     document.addEventListener('click', (event) => {
@@ -124,10 +127,14 @@
       setTimeout(() => { location.href = link.href; }, 900);
     });
   </script>
+  <!-- 美術組｜像素介面：這頁自己的小程式（結束） -->
   <script defer src="web/pages-bridge.js"></script>
   <script defer src="web/account.js"></script>
   <script defer src="core/rules.js"></script>
   <script defer src="core/maze.js"></script>
+  <!-- 美術組｜像素介面：迷宮找路相容（開始） -->
+  <script defer src="web/pixel-maze-compat.js"></script>
+  <!-- 美術組｜像素介面：迷宮找路相容（結束） -->
   <script defer src="core/decision.js"></script>
   <script defer src="core/adventure.js"></script>
   <script defer src="core/store.js"></script>
@@ -136,6 +143,8 @@
   <script defer src="web/clock.js"></script>
   <script defer src="web/audio.js"></script>
   <script defer src="web/explore.js"></script>
+  <!-- 美術組｜像素介面：探索頁、佈告板（開始） -->
   <script defer src="web/explore-ui.js"></script>
+  <!-- 美術組｜像素介面（結束） -->
 </body>
 </html>

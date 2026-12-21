@@ -1,5 +1,5 @@
 'use strict';
-/*
+/* ===== 美術組｜像素介面：共用畫面小程式（開始）=====
   What does pixel-ui.js do?（李宇哲：像素介面的畫面小程式，只接組員程式畫好的畫面，不改組員的檔案）
     - 畫面縮放：512×384 美術格放大到貼滿視窗（上下貼邊；視窗比 4:3 窄時左右貼邊），位置對齊實際像素。
     - 提示條、像素確認視窗（接 #notice 和 confirm()）、名字太長補「...」、金幣只留數字、數值條對齊整數格。
@@ -140,12 +140,15 @@
   addEventListener('load', () => requestAnimationFrame(() => preloadStateImages()));
 
   // 其他頁的圖先在背景載（只載介面的小圖，一次 1 MB 多），第一次進小舖、孵化室、探險時就不用等
+  // 只抓這個網站自己 web/assets/ 裡的圖（清單 web/pixel-ui-assets.json），不碰遊戲、帳號、存檔的連線。
+  // Apps Script 直開的舊模式（data-mode="sheets"）網址會指到 Apps Script，不抓。
   function prefetchOtherPages() {
-    if (/[?&]board=1\b/.test(location.search)) return;
-    try { if (sessionStorage.getItem('trial-prefetched')) return; sessionStorage.setItem('trial-prefetched', '1'); } catch {}
+    if (/[?&]board=1\b/.test(location.search) || document.documentElement.dataset.mode === 'sheets') return;
+    try { if (sessionStorage.getItem('pixel-ui-prefetched')) return; sessionStorage.setItem('pixel-ui-prefetched', '1'); } catch {}
     setTimeout(() => {
-      fetch('web/pixel-ui-assets.json').then(r => r.json()).then(list => {
-        for (const f of list) { const l = document.createElement('link'); l.rel = 'prefetch'; l.as = 'image'; l.href = 'web/assets/' + f; document.head.append(l); }
+      fetch('web/pixel-ui-assets.json', { credentials: 'same-origin' }).then(r => r.json()).then(list => {
+        for (const f of list) {
+          if (typeof f !== 'string' || !/^[a-z0-9-]+\.(?:webp|png|jpg)$/.test(f)) continue; const l = document.createElement('link'); l.rel = 'prefetch'; l.as = 'image'; l.href = 'web/assets/' + f; document.head.append(l); }
       }).catch(() => {});
     }, 1500);
   }
@@ -462,6 +465,67 @@
     };
   }
 
+  // 雲端登入框（account.js 的 #account-gate）比照試玩版：
+  //   空欄位按登入 → 像素紙條「請輸入帳號／請輸入密碼」（不跳瀏覽器的英文泡泡）；驗證規則照 account.js 欄位上寫的（必填、密碼至少 minlength 個字）
+  //   登出 → 直接回到登入框，紙條寫「已登出」；訊息太長時紙條左右各加長一樣多（同試玩版 fitMsg）
+  //   帳號、密碼、伺服器驗證都還是 account.js 和後端在做，這裡只管顯示。
+  function cloudLoginBox() {
+    const gate = document.getElementById('account-gate');
+    const form = document.getElementById('account-form');
+    const user = document.getElementById('account-username');
+    const pass = document.getElementById('account-password');
+    const msg = document.getElementById('account-message');
+    const back = document.getElementById('account-return');
+    const primary = document.getElementById('account-submit');
+    const mode = document.getElementById('account-mode');
+    if (!gate || !form || !user || !pass || !msg) return;
+    form.noValidate = true;
+    // 切換鍵的字照試玩版（account.js 寫「已有帳號，回到登入」；切換本身還是 account.js 在做，這裡只換顯示的字）
+    if (mode) {
+      const relabel = () => { if (mode.textContent === '已有帳號，回到登入') mode.textContent = '已經有帳號？回到登入'; };
+      new MutationObserver(relabel).observe(mode, { childList: true, characterData: true, subtree: true });
+      relabel();
+    }
+    document.addEventListener('submit', event => {
+      if (event.target !== form) return;
+      const min = Number(pass.getAttribute('minlength')) || 3;
+      const max = Number(pass.getAttribute('maxlength')) || 128;
+      let text = '', focus = null;
+      if (!user.value.trim()) { text = '請輸入帳號'; focus = user; }
+      else if (!pass.value) { text = '請輸入密碼'; focus = pass; }
+      else if (pass.value.length < min) { text = `密碼要 ${min}～128 個字`; focus = pass; }
+      else if (pass.value.length > max) { text = `密碼要 ${min}～128 個字`; focus = pass; }
+      if (!text) { msg.classList.remove('is-info'); return; }
+      event.preventDefault(); event.stopImmediatePropagation();          // 不送到 account.js（它會直接連後端）
+      msg.classList.remove('is-info'); msg.textContent = text; focus.focus();
+    }, true);
+    // 伺服器回來的字（「帳號或密碼錯誤。」）照試玩版不加句號
+    const tidy = () => { if (/。$/.test(msg.textContent)) msg.textContent = msg.textContent.replace(/。$/, ''); };
+    const fitMsg = () => {
+      msg.style.removeProperty('width'); msg.style.removeProperty('left');
+      if (!msg.textContent) return;
+      const u = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u')) || 1;
+      const range = document.createRange(); range.selectNodeContents(msg);
+      const tw = range.getBoundingClientRect().width / u;
+      let w = Math.max(123, Math.ceil(tw) + 20);
+      if ((w - 123) % 2) w += 1;
+      if (w > 123) { msg.style.width = 'calc(' + w + ' * var(--u))'; msg.style.left = 'calc(' + (55 - (w - 123) / 2) + ' * var(--u))'; }
+    };
+    new MutationObserver(() => { tidy(); fitMsg(); }).observe(msg, { childList: true, characterData: true, subtree: true });
+    document.fonts?.ready.then(fitMsg);
+    for (const el of [user, pass]) el.addEventListener('input', () => { if (msg.classList.contains('is-info')) { msg.classList.remove('is-info'); msg.textContent = ''; } });
+    // 登出（或登入失效）：account.js 會藏起登入框、顯示「回登入畫面」；選單頁本來就是登入畫面 → 直接把登入框拿回來
+    // account.js 先發 account-locked 事件、之後才藏登入框和寫字 → 等它做完（下一個 task）再接手
+    document.addEventListener('account-locked', () => setTimeout(() => {
+      const out = /^已登出/.test(msg.textContent);
+      if (primary?.textContent === '建立帳號') mode?.click();             // 回到「登入」（account.js 自己切換）
+      form.hidden = false;
+      if (back) back.hidden = true;
+      user.value = ''; pass.value = '';
+      if (out) { msg.textContent = '已登出'; msg.classList.add('is-info'); }
+    }));
+  }
+
   function loginGate() {
     const stage = document.getElementById('stage');
     const start = document.getElementById('menu-start');
@@ -482,6 +546,7 @@
       };
       showName('');
       window.Account?.whenReady(() => setTimeout(() => showName(Account.player.username)));   // 等選單頁小程式先寫完名字
+      cloudLoginBox();
       document.addEventListener('account-locked', () => showName(''));
       return;
     }
@@ -1014,7 +1079,7 @@
     for (const el of w.children) centerInk(el, 191);
   }
 
-  // （試玩版的背景預載拿掉：正式版圖由 build-gas 內嵌）
+  addEventListener('load', prefetchOtherPages);
   document.addEventListener('DOMContentLoaded', () => {
     keyboardFocusOnly();
     introHome();
@@ -1027,3 +1092,4 @@
     walletDigits(); snapBars(); snapPets(); inviteFeedback(); homeText();
   });
 })();
+/* ===== 美術組｜像素介面：共用畫面小程式（結束）===== */

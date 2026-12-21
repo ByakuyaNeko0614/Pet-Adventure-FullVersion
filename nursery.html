@@ -6,7 +6,9 @@
   <meta name="theme-color" content="#000000">
   <title>孵化室｜寵物尋寶</title>
   <link rel="stylesheet" href="web/style.css">
+  <!-- 美術組｜像素介面：畫面縮放、換頁、提示條等（開始；放在 head、不加 defer，畫面出來前先算好大小） -->
   <script src="web/pixel-ui.js"></script>
+  <!-- 美術組｜像素介面（結束） -->
 </head>
 <body data-page="nursery">
   <main class="stage nursery-stage" id="stage">
@@ -60,6 +62,9 @@
   <script defer src="web/account.js"></script>
   <script defer src="core/rules.js"></script>
   <script defer src="core/maze.js"></script>
+  <!-- 美術組｜像素介面：迷宮找路相容（開始） -->
+  <script defer src="web/pixel-maze-compat.js"></script>
+  <!-- 美術組｜像素介面：迷宮找路相容（結束） -->
   <script defer src="core/decision.js"></script>
   <script defer src="core/adventure.js"></script>
   <script defer src="core/store.js"></script>
@@ -67,6 +72,7 @@
   <script defer src="web/ui.js"></script>
   <script defer src="web/nursery.js"></script>
   <script defer src="web/audio.js"></script>
+  <!-- 美術組｜像素介面：這頁自己的小程式（開始） -->
   <script>
     // 聲音：跟寵物窩同一組設定（定案孵化室右邊有聲音鍵）
     addEventListener('DOMContentLoaded', () => {
@@ -81,5 +87,6 @@
       });
     });
   </script>
+  <!-- 美術組｜像素介面：這頁自己的小程式（結束） -->
 </body>
 </html>
