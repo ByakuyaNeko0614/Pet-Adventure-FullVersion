@@ -783,48 +783,104 @@
 
   // 孵化室「夥伴資料」卡：照 v6 定案排成 性格／種族／天賦 三欄（原本三段長句會被卡片切掉）
 
-  // 孵化室破殼（照 pixel-art/egg/給組員_孵蛋接法.md）：換破殼圖停 0.6 秒 → 白色光圈從裂口放大 6 格 → 全白（這時才讓原本的程式孵出寵物）→ 退白 3 格
+  // 孵化室破殼（照 pixel-art/egg/給組員_孵蛋接法.md）：光圈從裂口放大 6 格 → 全白 → 退白 3 格
+  // 美術組｜像素介面（12-21 他審 32f9ad9：以前全白之後才按原本的鍵 → 白畫面要等兩次雲端寫入，最長 5 秒多）
+  // 現在：按下去就照原本流程送出（原本的點擊照常進 nursery.js，只送一次，我們不再補按）；
+  //   這段時間破殼圖留在前景、一格一格輕輕晃＋微光；新寵物真的回來、圖也解好了，才一口氣播完
+  //   光圈 6 格 → 白約 260ms → 退白 3 格（白光長度固定，不跟網路一起拉長）。
+  //   回來之前寵物、夥伴卡、取名的字都先不露出來（只藏畫面，nursery.js 照樣更新）；全白那一刻才放開。
+  //   失敗（按鍵又能按、沒有新寵物）或等太久（20 秒）：收掉晃動和遮擋，原本的錯誤訊息照原樣顯示，不重送。
+  //   減少動態效果（prefers-reduced-motion）時完全不介入，照原本的樣子。
+  let eggHold = false, eggRedraw = null;
   function nurseryFlash() {
     const stage = document.querySelector('.nursery-stage');
     if (!stage) return;
     const egg = stage.querySelector('.hatch-egg');
+    const nest = document.getElementById('hatch-nest');
+    const reveal = document.getElementById('new-pet');
     const overlay = document.createElement('div');
     overlay.className = 'egg-flash'; overlay.hidden = true; overlay.setAttribute('aria-hidden', 'true');
     stage.append(overlay);
     const RING = [['egg-ring-1', 90], ['egg-ring-2', 80], ['egg-ring-3', 80], ['egg-ring-4', 80], ['egg-ring-5', 70], ['egg-ring-6', 70]];
     const FADE = [['egg-fade-1', 90], ['egg-fade-2', 90], ['egg-fade-3', 90]];
     const url = n => `url('web/assets/${n}.webp')`;
-    // 美術組｜像素介面（效能）：光圈、全白、退白、破殼圖一進頁就解碼好留著（以前只下載，第一次換上去那格才解，白光會頓一下）
+    // 光圈、全白、退白、破殼圖一進頁就解碼好留著
     const flashReady = window.PixelDecode([...RING, ['egg-white'], ...FADE, ['nursery-egg-d']].map(([n]) => `web/assets/${n}.webp`), 1500);
     const wait = ms => new Promise(r => setTimeout(r, ms));
-    const until = (test, max) => new Promise(r => { const t0 = Date.now(); const k = setInterval(() => { if (test() || Date.now() - t0 > max) { clearInterval(k); r(); } }, 30); });
     const save = saveView;
-    let replay = false, running = false;
-    async function run(btn) {
+    const usable = b => b && !b.disabled && !b.hidden && !b.closest('[hidden]');
+    const buttons = () => [document.getElementById('hatch-button'), document.getElementById('open-egg')];
+    let running = false;
+    // 遮擋：寵物、夥伴卡、取名欄先藏（visibility，不動 hidden／資料）；蛋窩照原本的顯示方式留著
+    let nestDisplay = '', idleAnims = [];
+    function holdOn() {
+      eggHold = true;
+      nestDisplay = getComputedStyle(nest).display;
+      if (reveal) reveal.style.setProperty('visibility', 'hidden', 'important');
+      if (nest && nestDisplay !== 'none') nest.style.setProperty('display', nestDisplay, 'important');
+      // 待機：每 0.15 秒左右移 1 美術格（逐格，不補間）＋一點點亮
+      const u = window.PixelUnit();
+      if (egg?.animate) idleAnims = [
+        egg.animate([{ translate: '0 0' }, { translate: `${u}px 0` }, { translate: '0 0' }, { translate: `${-u}px 0` }, { translate: '0 0' }],
+          { duration: 600, iterations: Infinity, easing: 'steps(1, end)' }),
+        egg.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.12)' }, { filter: 'brightness(1)' }],
+          { duration: 900, iterations: Infinity, easing: 'steps(1, end)' })
+      ];
+    }
+    function holdOff() {
+      for (const a of idleAnims) a.cancel();
+      idleAnims = [];
+      reveal?.style.removeProperty('visibility');
+      nest?.style.removeProperty('display');
+      eggHold = false;
+      eggRedraw?.();
+    }
+    // 等結果：成功＝夥伴數變多且取名畫面出來；失敗＝原本的鍵又能按了（先看到它變不能按、或過了 1.5 秒才算）
+    function outcome(before, t0) {
+      return new Promise(resolve => {
+        let sawBusy = false;
+        const k = setInterval(() => {
+          const ok = (save()?.pets || []).length > before && reveal && !reveal.hidden;
+          if (ok) { clearInterval(k); resolve('ok'); return; }
+          const anyUsable = buttons().some(usable);
+          if (!anyUsable) sawBusy = true;
+          if ((sawBusy || performance.now() - t0 > 1500) && anyUsable) { clearInterval(k); resolve('fail'); return; }
+          if (performance.now() - t0 > 20000) { clearInterval(k); resolve('timeout'); }
+        }, 50);
+      });
+    }
+    async function run() {
       running = true;
+      const t0 = performance.now();
       const before = (save()?.pets || []).length;
-      await window.PixelDecode(['web/assets/nursery-egg-d.webp'], 300);   // 破殼圖好了才換（一進頁就在解，平常不用等）
-      stage.classList.add('egg-breaking');                 // 換成破殼圖、不再搖
-      await Promise.all([wait(600), flashReady]);          // 停 0.6 秒；光圈圖這時一定已解好（最多 1.5 秒保險）
-      overlay.hidden = false;
-      for (const [n, ms] of RING) { overlay.style.backgroundImage = url(n); await wait(ms); }
-      overlay.style.backgroundImage = url('egg-white');
-      replay = true; btn.click(); replay = false;            // 全白底下：原本的程式孵蛋、換成取名畫面
-      await Promise.all([wait(260), until(() => (save()?.pets || []).length > before && !document.getElementById('new-pet')?.hidden, 5000)]);
-      // 美術組｜像素介面（效能）：白光退掉前，取名畫面和夥伴資料卡的圖（寵物、框）先解碼好，退白時寵物就在，不會晚一下才冒出來（最多等 1.2 秒）
-      await window.PixelDecode([document.getElementById('new-pet'), document.getElementById('pet-reveal'), egg], 1200);
-      stage.classList.remove('egg-breaking');
-      for (const [n, ms] of FADE) { overlay.style.backgroundImage = url(n); await wait(ms); }
-      overlay.hidden = true; overlay.style.backgroundImage = '';
-      running = false;
+      const result = outcome(before, t0);                      // 原本的流程已經在送了；這裡只看結果
+      try {
+        await window.PixelDecode(['web/assets/nursery-egg-d.webp'], 300);
+        stage.classList.add('egg-breaking');                  // 破殼圖在前景、不再搖
+        holdOn();
+        const r = await result;
+        if (r !== 'ok') return;                               // 失敗／太久：收掉，原本的錯誤照常顯示
+        // 回來了：寵物、夥伴卡的圖先解好；跟按下去至少隔 0.6 秒（原本破殼圖停 0.6 秒的節奏）
+        await Promise.all([flashReady, window.PixelDecode([reveal, document.getElementById('pet-reveal')], 1200), wait(Math.max(0, 600 - (performance.now() - t0)))]);
+        overlay.hidden = false;
+        for (const [n, ms] of RING) { overlay.style.backgroundImage = url(n); await wait(ms); }
+        overlay.style.backgroundImage = url('egg-white');
+        holdOff();                                            // 全白底下才放開：寵物、卡片、取名出來
+        stage.classList.remove('egg-breaking');
+        await wait(260);
+        for (const [n, ms] of FADE) { overlay.style.backgroundImage = url(n); await wait(ms); }
+      } finally {
+        if (eggHold) holdOff();
+        stage.classList.remove('egg-breaking');
+        overlay.hidden = true; overlay.style.backgroundImage = '';
+        running = false;
+      }
     }
     document.addEventListener('click', event => {
-      if (replay) return;
       const btn = event.target.closest?.('#hatch-button, #open-egg');
-      if (!btn || btn.disabled || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (!btn || btn.disabled || running || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       if (btn.id === 'hatch-button' && (save()?.hatched || 0) > 0) return;   // 之後的蛋：這顆鍵只是把蛋放進窩，還不會破殼
-      event.preventDefault(); event.stopImmediatePropagation();
-      if (!running) run(btn);
+      run();                                                  // 不攔點擊：nursery.js 照常收到這一下、照常送出
     }, true);
   }
 
@@ -896,8 +952,10 @@
       Promise.resolve(Repository.read()).then(r => { if (r?.data) data = r.data; }).catch(() => {}).finally(() => { pulling = false; schedule(); });
     };
     const schedule = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
+    eggRedraw = schedule;                          // 破殼等結果時先不換字（美術組｜像素介面），放開後再排一次
     function draw() {
       queued = false;
+      if (eggHold) return;
       if (!document.fonts.check(F9, '孵')) return;
       const offer = $('hatch-offer'), status = $('egg-status'), reveal = $('new-pet'), form = $('hatch-form');
       const titleT = $('hatch-title')?.textContent || '';
