@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-Hant" data-mode="demo" class="pixel-page">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="在暖陽小屋孵化你的第一位夥伴，陪牠生活、養成，再走進霧谷尋寶。">
+  <meta name="theme-color" content="#000000">
+  <title>寵物尋寶｜Pet Adventure</title>
+  <link rel="stylesheet" href="web/style.css">
+  <!-- 美術組｜像素介面：畫面縮放、換頁、提示條等（開始；放在 head、不加 defer，畫面出來前先算好大小） -->
+  <script src="web/pixel-ui.js"></script>
+  <!-- 美術組｜像素介面（結束） -->
+</head>
+<body data-page="index">
+  <main class="stage menu-stage" id="stage">
+    <div class="menu-bg" aria-hidden="true"></div>
+    <div class="menu-rays" aria-hidden="true"></div>
+    <div class="menu-cloud2" aria-hidden="true"></div>
+    <div class="menu-cloud3" aria-hidden="true"></div>
+    <div class="menu-pets" aria-hidden="true"></div>
+    <div class="menu-motes" aria-hidden="true"></div>
+    <div class="menu-spark-large" aria-hidden="true"></div>
+    <div class="menu-spark-small" aria-hidden="true"></div>
+    <h1 class="menu-title">寵物尋寶 Pet Adventure</h1>
+    <div class="menu-panel" aria-hidden="true"></div>
+
+    <!-- 雲端模式時 account.js 會插入登入表單（#account-gate），下面的程式把它搬進畫面裡 -->
+    <a class="menu-start" id="menu-start" href="hatch.html">開始冒險</a>
+
+    <div class="menu-account" id="menu-account" hidden>
+      <span class="menu-account-name" id="menu-account-name"></span>
+      <button type="button" class="menu-logout" id="menu-logout">登出</button>
+    </div>
+
+    <div class="menu-hint" aria-hidden="true"></div>
+    <div class="menu-version">Ver 1.0.0</div>
+    <button type="button" class="ui-sound menu-sound" id="menu-sound" aria-pressed="false">聲音</button>
+    <p class="menu-credits">Music: "grassland" by Yanni Ziangos a.k.a. YannZ (CC BY 4.0) · "Relaxed Village" by jocolloman (CC BY 4.0) · "The Old Tower Inn" by RandomMind (CC0)</p>
+    <div class="menu-frame" aria-hidden="true"></div>
+    <div class="menu-iris" aria-hidden="true"></div>
+  </main>
+  <script defer src="web/pages-bridge.js"></script>
+  <script defer src="web/account.js"></script>
+  <script defer src="web/audio.js"></script>
+  <!-- 美術組｜像素介面：這頁自己的小程式（開始） -->
+  <script>
+    // 選單頁自己的小程式：只呼叫 Account 和 GameSound 原本就有的功能，不改它們。
+    document.addEventListener('DOMContentLoaded', () => {
+      const stage = document.getElementById('stage');
+      const gate = document.getElementById('account-gate');
+      if (gate) stage.insertBefore(gate, document.getElementById('menu-start'));
+
+      // 標題音樂（跟其他頁共用同一組聲音設定）
+      const toggle = document.getElementById('menu-sound');
+      const sound = new GameSound({ theme: 'title' });
+      const status = () => toggle.setAttribute('aria-pressed', String(sound.enabled && !sound.waiting));
+      sound.start(status, toggle);
+      toggle.addEventListener('click', async () => {
+        try { if (sound.enabled && !sound.waiting) sound.disable(); else await sound.enable(); } catch {}
+        status();
+      });
+
+      // 登入後：帳號牌寫名字、登出鍵
+      const account = document.getElementById('menu-account');
+      if (window.Account) Account.whenReady(() => {
+        document.getElementById('menu-account-name').textContent = Account.player.username;
+        account.hidden = false;
+      });
+      document.addEventListener('account-locked', () => { account.hidden = true; });
+      document.getElementById('menu-logout').addEventListener('click', () => { window.Account?.logout().catch(() => {}); });
+
+      // 開始冒險：黑色從四周收到正中間，再進寵物窩（寵物窩那頁接著光點暈開）
+      document.getElementById('menu-start').addEventListener('click', event => {
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        event.preventDefault();
+        const href = event.currentTarget.href;
+        try { sessionStorage.setItem('pet-adventure-intro', 'home'); } catch {}
+        stage.classList.add('menu-leaving');
+        setTimeout(() => { location.href = href; }, 900);
+      });
+    });
+  </script>
+  <!-- 美術組｜像素介面：這頁自己的小程式（結束） -->
+</body>
+</html>

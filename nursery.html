@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-Hant" data-mode="demo" class="pixel-page">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <title>孵化室｜寵物尋寶</title>
+  <link rel="stylesheet" href="web/style.css">
+  <!-- 美術組｜像素介面：畫面縮放、換頁、提示條等（開始；放在 head、不加 defer，畫面出來前先算好大小） -->
+  <script src="web/pixel-ui.js"></script>
+  <!-- 美術組｜像素介面（結束） -->
+</head>
+<body data-page="nursery">
+  <main class="stage nursery-stage" id="stage">
+    <div class="nursery-light" aria-hidden="true"></div>
+    <div class="ui-frame" aria-hidden="true"></div>
+    <div class="ui-coins" aria-hidden="true"></div>
+    <header id="site-header"></header>
+    <div id="notice" role="status" aria-live="polite" hidden></div>
+
+    <!-- 草繩籃＋蛋（nursery.js 用 data-taps 表示裂痕：0 完整、2 小裂痕、3 孵好了） -->
+    <div id="hatch-nest" class="hatch-nest">
+      <div class="nursery-nest" aria-hidden="true"></div>
+      <div class="hatch-egg" role="img" aria-label="放在草繩籃裡的寵物蛋"><span class="egg-crack" aria-hidden="true"></span></div>
+      <div class="nursery-nest-front" aria-hidden="true"></div>
+    </div>
+
+    <div class="nursery-card" aria-hidden="true"></div>
+    <div class="nursery-dialog" aria-hidden="true"></div>
+    <button id="nursery-sound" class="ui-sound" type="button" aria-pressed="false">聲音</button>
+    <!-- 定案 hatch_v6 的字（名牌、對話框兩行、進度條、孵化紀錄卡）：web/pixel-ui.js nurseryText() 照 Demo 的資料寫 -->
+    <div class="nursery-tag" aria-hidden="true"><span></span></div>
+    <div class="nursery-lines" aria-hidden="true"><span class="n-l1"></span><span class="n-l2"></span><span class="n-pct"></span><i class="n-bar"></i></div>
+    <div class="nursery-log" aria-hidden="true"><span class="n-k0"></span><span class="n-v0"></span><span class="n-k1"></span><span class="n-v1"></span><span class="n-k2"></span><span class="n-v2"></span><i class="n-slots n-slots-1"></i><i class="n-slots n-slots-2"></i></div>
+    <i class="name-caret" aria-hidden="true"></i>
+
+    <section id="hatch-offer" hidden>
+      <h2 id="hatch-title">溫暖的孵化窩</h2>
+      <p id="hatch-cost"></p>
+      <button class="nursery-btn" type="button" id="hatch-button">把蛋放進窩</button>
+    </section>
+    <section id="egg-status" hidden>
+      <h2 id="egg-name"></h2>
+      <p id="hatch-stage"></p>
+      <progress id="egg-progress" max="100" value="0" aria-label="孵化進度"></progress>
+      <p id="egg-time"></p>
+      <button class="nursery-btn" type="button" id="open-egg" hidden>迎接破殼的夥伴</button>
+    </section>
+    <section id="new-pet" hidden>
+      <div class="nursery-sparkles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div id="pet-reveal" aria-live="polite"></div>
+      <form id="hatch-form">
+        <label for="pet-name">名字：</label>
+        <input id="pet-name" name="petName" placeholder="1–20 字" maxlength="20" required autocomplete="off">
+        <button class="nursery-btn" id="save-new-name">取好名字</button>
+      </form>
+    </section>
+    <p id="incubation-note">離開頁面或關閉視窗，蛋也會在窩裡繼續孵化。</p>
+    <a class="button-soft" id="nursery-home" href="hatch.html">← 返回寵物窩</a>
+  </main>
+  <script defer src="web/pages-bridge.js"></script>
+  <script defer src="web/account.js"></script>
+  <script defer src="core/rules.js"></script>
+  <script defer src="core/maze.js"></script>
+  <!-- 美術組｜像素介面：迷宮找路相容（開始） -->
+  <script defer src="web/pixel-maze-compat.js"></script>
+  <!-- 美術組｜像素介面：迷宮找路相容（結束） -->
+  <script defer src="core/decision.js"></script>
+  <script defer src="core/adventure.js"></script>
+  <script defer src="core/store.js"></script>
+  <script defer src="web/repository.js"></script>
+  <script defer src="web/ui.js"></script>
+  <script defer src="web/nursery.js"></script>
+  <script defer src="web/audio.js"></script>
+  <!-- 美術組｜像素介面：這頁自己的小程式（開始） -->
+  <script>
+    // 聲音：跟寵物窩同一組設定（定案孵化室右邊有聲音鍵）
+    addEventListener('DOMContentLoaded', () => {
+      const toggle = document.getElementById('nursery-sound');
+      if (!toggle || typeof GameSound !== 'function') return;
+      const sound = new GameSound({ theme: 'home' });
+      const status = () => toggle.setAttribute('aria-pressed', String(sound.enabled && !sound.waiting));
+      sound.start(status, toggle);
+      toggle.addEventListener('click', async () => {
+        try { if (sound.enabled && !sound.waiting) sound.disable(); else await sound.enable(); } catch {}
+        status();
+      });
+    });
+  </script>
+  <!-- 美術組｜像素介面：這頁自己的小程式（結束） -->
+</body>
+</html>
