@@ -111,32 +111,75 @@
   // → 掃樣式表：狀態規則拿掉狀態後這頁有那個東西、或一般規則裡放在自訂屬性的圖（--img-press 這類），先載好、解碼好，留著不放。
   const STATE_SEL = /:not\((?::disabled|\[disabled\])\)|:active|:hover|\.is-pressed|\[aria-pressed(?:="[^"]*")?\]|\[data-mood="[^"]*"\]|:disabled|\[disabled\]/g;
   const stateKept = new Map();
+  // 美術組｜像素介面（效能）：整份樣式表掃一遍要 70 多毫秒（CPU 慢 4 倍時），以前在 load 一次做完，剛好卡在棋盒轉進來那段。
+  // → 改成瀏覽器空閒時分段掃（每段不超過一格畫面的空檔），同一頁同時只跑一輪；掃到的圖照樣先載好、解碼好留著。
+  let stateRun = null, stateAgain = false;
+  const idle = (cb) => window.requestIdleCallback ? requestIdleCallback(cb, { timeout: 1500 }) : setTimeout(() => cb({ didTimeout: true, timeRemaining: () => 8 }), 50);
   function preloadStateImages() {
-    const urls = new Set();
-    const walk = (rules, base) => {
-      for (const r of rules) {
-        if (!(r instanceof CSSStyleRule)) { if (r.cssRules) walk(r.cssRules, base); continue; }
-        if (!r.style.cssText.includes('url(')) continue;
-        const plain = r.selectorText.replace(STATE_SEL, '');
-        const isState = plain !== r.selectorText;
-        let hit = false;
-        try { hit = Boolean(document.querySelector(isState ? plain : r.selectorText)); } catch {}
-        if (!hit) continue;
-        const text = isState ? r.style.cssText : [...r.style].filter(p => p.startsWith('--')).map(p => r.style.getPropertyValue(p)).join(' ');
-        for (const m of text.matchAll(/url\(["']?([^"')]+)["']?\)/g)) { try { urls.add(new URL(m[1], base).href); } catch {} }
-      }
+    if (stateRun) { stateAgain = true; return; }
+    const jobs = [];
+    const collect = (rules, base) => { for (const r of rules) { if (r instanceof CSSStyleRule) { if (r.style.cssText.includes('url(')) jobs.push([r, base]); } else if (r.cssRules) collect(r.cssRules, base); } };
+    for (const sheet of document.styleSheets) { try { collect(sheet.cssRules, sheet.href || document.baseURI); } catch {} }
+    let i = 0;
+    stateRun = true;
+    const step = dl => {
+      const t0 = performance.now();
+      const budget = dl.didTimeout ? 6 : Math.max(2, dl.timeRemaining() - 1);
+      while (i < jobs.length && performance.now() - t0 < budget) { const [r, base] = jobs[i++]; stateRule(r, base); }
+      if (i < jobs.length) { idle(step); return; }
+      stateRun = null;
+      if (stateAgain) { stateAgain = false; idle(() => preloadStateImages()); }
     };
-    for (const sheet of document.styleSheets) { try { walk(sheet.cssRules, sheet.href || document.baseURI); } catch {} }
-    for (const href of urls) {
+    idle(step);
+  }
+  function stateRule(r, base) {
+    const plain = r.selectorText.replace(STATE_SEL, '');
+    const isState = plain !== r.selectorText;
+    let hit = false;
+    try { hit = Boolean(document.querySelector(isState ? plain : r.selectorText)); } catch {}
+    if (!hit) return;
+    const text = isState ? r.style.cssText : [...r.style].filter(p => p.startsWith('--')).map(p => r.style.getPropertyValue(p)).join(' ');
+    for (const m of text.matchAll(/url\(["']?([^"')]+)["']?\)/g)) {
+      let href; try { href = new URL(m[1], base).href; } catch { continue; }
       if (stateKept.has(href)) continue;
       const im = new Image();
       im.src = href;
       im.decode?.().catch(() => {});
       stateKept.set(href, im);
     }
-    return urls.size;
   }
   window.trialPreloadStates = preloadStateImages;     // 迷宮頁棋子出來（知道是哪隻）後再叫一次
+
+  // ---------- 美術組｜像素介面（效能）：下一幕要用的圖先解碼好，再開始動 ----------
+  // （12-21 他：「很多東西都會跑一下才會出現」「開啟棋盤，以及蛋殼碎掉的白色閃光」最卡）
+  // 動畫開始前，把那一幕會出現的圖（img、背景圖、邊框圖，含 ::before/::after）都先 decode；
+  // 同一張圖只解一次、留著不放。最多等 max 毫秒（預設 1.5 秒）就照常開始，網路再慢、圖壞掉也不會卡住。
+  const decodedImgs = new Map();
+  const decodeOne = href => {
+    let e = decodedImgs.get(href);
+    if (!e) { const im = new Image(); im.src = href; e = { im, p: (im.decode ? im.decode() : Promise.resolve()).catch(() => {}) }; decodedImgs.set(href, e); }
+    return e.p;
+  };
+  function imageUrlsIn(roots) {
+    const urls = new Set();
+    const grab = v => { if (!v || v === 'none') return; for (const m of String(v).matchAll(/url\(["']?([^"')]+)["']?\)/g)) { try { urls.add(new URL(m[1], document.baseURI).href); } catch {} } };
+    for (const root of roots) {
+      if (!root) continue;
+      for (const el of [root, ...root.querySelectorAll('*')]) {
+        if (el.tagName === 'SCRIPT' || el.tagName === 'TEMPLATE') continue;
+        for (const ps of [null, '::before', '::after']) { const cs = getComputedStyle(el, ps); grab(cs.backgroundImage); grab(cs.borderImageSource); }
+        if (el.tagName === 'IMG' && (el.currentSrc || el.src)) urls.add(el.currentSrc || el.src);
+      }
+    }
+    return urls;
+  }
+  // target：網址陣列，或元素（一個或一串）；回傳的 Promise 一定會在 max 毫秒內結束
+  window.PixelDecode = (target, max = 1500) => {
+    const list = Array.isArray(target) && typeof target[0] === 'string' ? target.map(u => new URL(u, document.baseURI).href)
+      : [...imageUrlsIn(target instanceof Element ? [target] : [...(target || [])])];
+    if (!list.length) return Promise.resolve();
+    return Promise.race([Promise.all(list.map(decodeOne)), new Promise(r => setTimeout(r, max))]);
+  };
   addEventListener('load', () => requestAnimationFrame(() => preloadStateImages()));
 
   // 其他頁的圖先在背景載（只載介面的小圖，一次 1 MB 多），第一次進小舖、孵化室、探險時就不用等
@@ -195,12 +238,17 @@
   //   Mac 的字不反鋸齒（-webkit-font-smoothing: none），所以不糊，只是筆畫有的 4 點有的 5 點。
   //   （第 5 版為了筆畫一樣粗改成只用整數倍，框框不是剛好倍數時上下會留黑邊；他要的是貼邊。）
   //   位置對齊到實際像素：畫面左上角、高（或寬）都是整數個實際像素。
+  // 美術組｜像素介面（效能）：--u 只在這裡設定 → 記住數字給其他程式用（PixelUnit），
+  // 不用每次 getComputedStyle 讀回來（每讀一次都會逼瀏覽器先把整頁樣式重算一遍，迷宮每走一步都在讀）
+  let unitNow = 0;
+  window.PixelUnit = () => unitNow || parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u')) || 1;
   function fit() {
     const w = Math.min(innerWidth, document.documentElement.clientWidth || innerWidth);
     const h = innerHeight;
     const dpr = window.devicePixelRatio || 1;
     const K = Math.min(Math.round(w * dpr) / 512, Math.round(h * dpr) / 384);
     const unit = K / dpr;
+    unitNow = unit;
     const root = document.documentElement.style;
     root.setProperty('--u', unit + 'px');
     const sw = 512 * unit, sh = 384 * unit;
@@ -221,7 +269,7 @@
   // 名字放不下：一個字一個字拿掉，後面補「...」（7×7 字型的「…」在中間，所以用三個點）
   function ellipsis(el, name) {
     // 字距會在最後一個字後面多留 1 美術格，所以容許多 1 格
-    const unit = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u')) || 1;
+    const unit = window.PixelUnit();
     const fits = () => el.scrollWidth <= el.clientWidth + unit + 1;
     el.textContent = name;
     if (!el.dataset.fontWait) {        // 像素字型還沒載好時量出來的寬度不準，載好後再量一次
@@ -246,7 +294,7 @@
   // 離邊越遠的越晚走（最多晚 4 格）；12 格（24fps）ease-in-back，位置對齊美術格。
   const FRAME = 1000 / 24;
   const wait = ms => new Promise(r => setTimeout(r, ms));
-  const artUnit = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u')) || 1;
+  const artUnit = () => window.PixelUnit();
   function stageItems(stage, skip, includeHidden) {
     const out = [];
     const walk = el => {
@@ -283,16 +331,19 @@
     }
     return plan;
   }
+  // 美術組｜像素介面（效能）：以前每樣東西各自「拿掉 class → 強制重算 → 加 class」，N 樣東西就整頁重算 N 次（迷宮介面滑進來那格卡 0.27 秒）。
+  // 現在先全部設好、拿掉舊 class，要重播的才強制重算一次，再一起加上 → 同一格開始，動畫、時間、位移都跟原本一樣。
   function applyMove(plan, cls, reverseDelay) {
+    let restart = false;
     for (const p of plan) {
       const [dx, dy] = { L: [-1, 0], R: [1, 0], U: [0, -1], D: [0, 1] }[p.d];
       p.el.style.setProperty('--mvx', dx * p.dist);
       p.el.style.setProperty('--mvy', dy * p.dist);
       p.el.style.setProperty('--mvdelay', (reverseDelay ? 4 - p.delay : p.delay) * FRAME + 'ms');
-      p.el.classList.remove('px-move-out', 'px-move-in');
-      void p.el.offsetWidth;
-      p.el.classList.add(cls);
+      if (p.el.classList.contains('px-move-out') || p.el.classList.contains('px-move-in')) { restart = true; p.el.classList.remove('px-move-out', 'px-move-in'); }
     }
+    if (restart) void document.documentElement.offsetWidth;
+    for (const p of plan) p.el.classList.add(cls);
   }
   async function moveOut(stage, items) {
     applyMove(planMoves(stage, items), 'px-move-out', false);
@@ -523,7 +574,7 @@
       msg.style.removeProperty('width'); msg.style.removeProperty('left');
       for (const k of WRAP_STYLE) msg.style.removeProperty(k);
       if (!msg.textContent || !msg.getClientRects().length) return;
-      const u = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u')) || 1;
+      const u = window.PixelUnit();
       const range = document.createRange(); range.selectNodeContents(msg);
       const tw = range.getBoundingClientRect().width / u;
       const place = (w, mid) => { msg.style.width = 'calc(' + w + ' * var(--u))'; msg.style.left = 'calc(' + (mid - w / 2) + ' * var(--u))'; };
@@ -622,7 +673,7 @@
     const fitMsg = () => {
       msg.style.removeProperty('width'); msg.style.removeProperty('left');
       if (!msg.textContent) return;
-      const u = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u')) || 1;
+      const u = window.PixelUnit();
       const range = document.createRange(); range.selectNodeContents(msg);
       const tw = range.getBoundingClientRect().width / u;
       let w = Math.max(123, Math.ceil(tw) + 20);
@@ -743,7 +794,8 @@
     const RING = [['egg-ring-1', 90], ['egg-ring-2', 80], ['egg-ring-3', 80], ['egg-ring-4', 80], ['egg-ring-5', 70], ['egg-ring-6', 70]];
     const FADE = [['egg-fade-1', 90], ['egg-fade-2', 90], ['egg-fade-3', 90]];
     const url = n => `url('web/assets/${n}.webp')`;
-    [...RING, ['egg-white'], ...FADE, ['nursery-egg-d']].forEach(([n]) => { const i = new Image(); i.src = `web/assets/${n}.webp`; });
+    // 美術組｜像素介面（效能）：光圈、全白、退白、破殼圖一進頁就解碼好留著（以前只下載，第一次換上去那格才解，白光會頓一下）
+    const flashReady = window.PixelDecode([...RING, ['egg-white'], ...FADE, ['nursery-egg-d']].map(([n]) => `web/assets/${n}.webp`), 1500);
     const wait = ms => new Promise(r => setTimeout(r, ms));
     const until = (test, max) => new Promise(r => { const t0 = Date.now(); const k = setInterval(() => { if (test() || Date.now() - t0 > max) { clearInterval(k); r(); } }, 30); });
     const save = saveView;
@@ -751,13 +803,16 @@
     async function run(btn) {
       running = true;
       const before = (save()?.pets || []).length;
+      await window.PixelDecode(['web/assets/nursery-egg-d.webp'], 300);   // 破殼圖好了才換（一進頁就在解，平常不用等）
       stage.classList.add('egg-breaking');                 // 換成破殼圖、不再搖
-      await wait(600);
+      await Promise.all([wait(600), flashReady]);          // 停 0.6 秒；光圈圖這時一定已解好（最多 1.5 秒保險）
       overlay.hidden = false;
       for (const [n, ms] of RING) { overlay.style.backgroundImage = url(n); await wait(ms); }
       overlay.style.backgroundImage = url('egg-white');
       replay = true; btn.click(); replay = false;            // 全白底下：原本的程式孵蛋、換成取名畫面
       await Promise.all([wait(260), until(() => (save()?.pets || []).length > before && !document.getElementById('new-pet')?.hidden, 5000)]);
+      // 美術組｜像素介面（效能）：白光退掉前，取名畫面和夥伴資料卡的圖（寵物、框）先解碼好，退白時寵物就在，不會晚一下才冒出來（最多等 1.2 秒）
+      await window.PixelDecode([document.getElementById('new-pet'), document.getElementById('pet-reveal'), egg], 1200);
       stage.classList.remove('egg-breaking');
       for (const [n, ms] of FADE) { overlay.style.backgroundImage = url(n); await wait(ms); }
       overlay.hidden = true; overlay.style.backgroundImage = '';
@@ -996,7 +1051,7 @@
   const rndEven = v => { const f = Math.floor(v); return Math.abs(v - f - 0.5) < 1e-9 ? (f % 2 === 0 ? f : f + 1) : Math.round(v); };
   function snapBars() {
     const fit = () => {
-      const u = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u')) || 0;
+      const u = window.PixelUnit();
       if (!u) return;
       document.querySelectorAll('progress').forEach(pr => {
         if (pr.closest('.journal-book') || !pr.offsetWidth) return;
@@ -1008,8 +1063,21 @@
     };
     let queued = false;
     const later = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; fit(); }); } };
-    new MutationObserver(later).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['value', 'max', 'hidden', 'class'] });
+    // 美術組｜像素介面（效能）：以前整頁任何 class、hidden 一變就重量全部數值條（迷宮每步都在變 → 每格強制排版）。
+    // 現在只在：數值條的 value／max 變了、有新的數值條、數值條本身大小變了（ResizeObserver，收起／展開也算）才重量。
+    const sized = new WeakSet();
+    const ro = new ResizeObserver(later);
+    const track = () => { for (const pr of document.getElementsByTagName('progress')) if (!sized.has(pr)) { sized.add(pr); ro.observe(pr); } };
+    new MutationObserver(recs => {
+      let hit = false;
+      for (const r of recs) {
+        if (r.type === 'attributes') { if (r.target.tagName === 'PROGRESS') hit = true; continue; }
+        for (const n of r.addedNodes) if (n.nodeType === 1 && (n.tagName === 'PROGRESS' || n.getElementsByTagName('progress').length)) { hit = true; break; }
+      }
+      if (hit) { track(); later(); }
+    }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['value', 'max'] });
     addEventListener('resize', later);
+    track();
     fit();
   }
 
@@ -1048,8 +1116,10 @@
         const v = ((Math.round(bx) - bx) * u).toFixed(3) + 'px ' + ((Math.round(by) - by) * u).toFixed(3) + 'px';
         if (el.style.translate !== v) el.style.translate = v;
       }
+      // 美術組｜像素介面（效能）：上面自己改的 translate 也會被觀察到 → 丟掉，不然每格會再量一次（多一次強制排版）
+      mo.takeRecords();
     };
-    new MutationObserver(recs => {
+    const mo = new MutationObserver(recs => {
       if (queued || !recs.some(r => r.target.matches?.('.home-pet, #home-yarn'))) return;
       // 保險：同一格畫面裡最多補 4 次，超過就等下一格（絕不會在微任務裡一直轉）
       if (++runs > 4) {
@@ -1058,7 +1128,8 @@
       }
       if (!resetQueued) { resetQueued = true; requestAnimationFrame(() => { resetQueued = false; runs = 0; }); }
       queued = true; queueMicrotask(fix);
-    }).observe(stage, { subtree: true, attributes: true, attributeFilter: ['style'] });
+    });
+    mo.observe(stage, { subtree: true, attributes: true, attributeFilter: ['style'] });
     addEventListener('resize', () => { queued = true; requestAnimationFrame(fix); });
   }
 
