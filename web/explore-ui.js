@@ -490,12 +490,15 @@
       setVar(marker, '--mz', Math.max(fromRow, y) * 2 + 3);
       const sp = (marker.querySelector('.trail-sprite')?.className.match(/sprite-(\w+)/) || [])[1] || 'fox';
       setData(marker, 'species', sp);
+      if (marker.dataset.exPreload !== sp) { marker.dataset.exPreload = sp; window.trialPreloadStates?.(); }   // 受傷、開心棋子圖先載好，踩進沼澤那格才不會空一下
       setVar(marker, '--head', HEAD[sp] || 8);
       const here = cells[index];
       for (const t of cells) setClass(t, 'pet-here', t === here);
       let mood = 'run';
       if (here) {
-        if (here.classList.contains('swamp') && sp !== 'dragon') mood = 'hurt';
+        // 受傷圖：踩進沼澤那一步（12-20 他：「扣血量時就用這個圖」、卡片選「只算踩進沼澤」）。
+        // 小龍低空滑翔也照樣扣 2/3 沼澤體力，所以一樣換受傷圖（5.4 以前誤把小龍排除）
+        if (here.classList.contains('swamp')) mood = 'hurt';
         else if (here.classList.contains('claimed') && (here.classList.contains('chest') || here.classList.contains('spring'))) mood = 'happy';
       }
       setData(marker, 'mood', mood);

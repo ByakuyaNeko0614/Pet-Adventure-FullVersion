@@ -105,6 +105,40 @@
       reveal();
     })();
   });
+  // ---------- 按下去、切換狀態才用到的圖，這頁載好後先載進記憶體（12-21 22:03 他：「現在按了變成整個消失」）----------
+  // 選單板、按鍵按下去會換成另一張圖（:active、按下、受傷棋子…）；那張圖原本按下去才開始抓，
+  // 網路慢時抓到之前那格是空的（選單板是一整張圖，所以整塊消失）。
+  // → 掃樣式表：狀態規則拿掉狀態後這頁有那個東西、或一般規則裡放在自訂屬性的圖（--img-press 這類），先載好、解碼好，留著不放。
+  const STATE_SEL = /:not\((?::disabled|\[disabled\])\)|:active|:hover|\.is-pressed|\[aria-pressed(?:="[^"]*")?\]|\[data-mood="[^"]*"\]|:disabled|\[disabled\]/g;
+  const stateKept = new Map();
+  function preloadStateImages() {
+    const urls = new Set();
+    const walk = (rules, base) => {
+      for (const r of rules) {
+        if (!(r instanceof CSSStyleRule)) { if (r.cssRules) walk(r.cssRules, base); continue; }
+        if (!r.style.cssText.includes('url(')) continue;
+        const plain = r.selectorText.replace(STATE_SEL, '');
+        const isState = plain !== r.selectorText;
+        let hit = false;
+        try { hit = Boolean(document.querySelector(isState ? plain : r.selectorText)); } catch {}
+        if (!hit) continue;
+        const text = isState ? r.style.cssText : [...r.style].filter(p => p.startsWith('--')).map(p => r.style.getPropertyValue(p)).join(' ');
+        for (const m of text.matchAll(/url\(["']?([^"')]+)["']?\)/g)) { try { urls.add(new URL(m[1], base).href); } catch {} }
+      }
+    };
+    for (const sheet of document.styleSheets) { try { walk(sheet.cssRules, sheet.href || document.baseURI); } catch {} }
+    for (const href of urls) {
+      if (stateKept.has(href)) continue;
+      const im = new Image();
+      im.src = href;
+      im.decode?.().catch(() => {});
+      stateKept.set(href, im);
+    }
+    return urls.size;
+  }
+  window.trialPreloadStates = preloadStateImages;     // 迷宮頁棋子出來（知道是哪隻）後再叫一次
+  addEventListener('load', () => requestAnimationFrame(() => preloadStateImages()));
+
   // 其他頁的圖先在背景載（只載介面的小圖，一次 1 MB 多），第一次進小舖、孵化室、探險時就不用等
   function prefetchOtherPages() {
     if (/[?&]board=1\b/.test(location.search)) return;
