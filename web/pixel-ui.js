@@ -1037,6 +1037,38 @@
     return r;
   }
   window.trialInk = ink9;
+
+  // ---------- 美術組｜像素介面：名字太長的名牌（12-21 23:30 他：保留放得下的開頭，後面接三個半形點「...」）----------
+  // 照實際像素字型量墨寬（含「...」）：放得下就原樣；放不下就從後面一個字一個字拿掉（emoji、合字算一個字），
+  // 最少留第一個完整的字。只改畫面上那一格的字：存檔、取名欄不動；完整原名放在 title、aria-label、data-full-name。
+  // measure 預設 9×9 粗體（ink9）；探索頁的 7×7 字傳自己的量法。字型還沒載好量不了 → 回傳 null，呼叫的地方等 fonts.ready 再排。
+  const graphemes = t => { try { return [...new Intl.Segmenter('zh', { granularity: 'grapheme' }).segment(t)].map(x => x.segment); } catch { return Array.from(t); } };
+  function fitName(full, max, measure = ink9) {
+    const k = measure(full);
+    if (!k) return null;
+    if (k.w <= max) return full;
+    const g = graphemes(full);
+    for (let n = g.length - 1; n >= 1; n--) {
+      const cand = g.slice(0, n).join('').trimEnd() + '...';
+      const kk = measure(cand);
+      if (kk && kk.w <= max) return cand;
+    }
+    return g[0] + '...';
+  }
+  // 顯示用：寫上（可能截短的）名字，完整原名放 title／aria-label／data-full-name；同一格再量時從 data-full-name 拿回原名
+  function showName(el, full, shown) {
+    if (!el) return;
+    if (el.textContent !== shown) el.textContent = shown;
+    if (el.dataset.fullName !== full) el.dataset.fullName = full;
+    if (el.dataset.shownName !== shown) el.dataset.shownName = shown;
+    if (el.title !== full) el.title = full;
+    if (el.getAttribute('aria-label') !== full) el.setAttribute('aria-label', full);
+  }
+  // 這一格原本的完整名字：字還是我們上次寫的 → 用記下的原名；字被遊戲換掉了（換寵物、每秒重畫）→ 用新的字
+  const fullNameOf = el => (el && el.dataset.shownName !== undefined && el.textContent === el.dataset.shownName ? el.dataset.fullName : el?.textContent) || '';
+  window.PixelFitName = fitName;
+  window.PixelShowName = showName;
+  window.PixelFullName = fullNameOf;
   const setVarIf = (el, n, v) => { if (el && el.style.getPropertyValue(n) !== v) el.style.setProperty(n, v); };
   // 一行字在寬 boxW 的框裡「墨」置中（無條件捨去，跟定案腳本一樣）：用 margin-left 擺，框本身靠左排
   function centerInk(el, boxW) {
@@ -1165,12 +1197,17 @@
     const st = document.getElementById('home-status');
     if (!st || document.body.dataset.page !== 'hatch') return;
     const plate = document.querySelector('.ui-nameplate'), fb = document.getElementById('home-feedback');
+    // 名牌安全寬：數值面板名牌、對話框名牌都是 36 格寬的牌（內框 34），墨最多 28 格（左右各離金框 2 格以上）
+    const NAME_MAX = 28;
     const fix = () => {
-      const name = st.querySelector('h2')?.textContent || '';
+      const h2 = st.querySelector('h2');
+      const full = fullNameOf(h2);
+      const name = fitName(full, NAME_MAX) ?? full;
+      if (h2 && full) showName(h2, full, name);
       const k = ink9(name);
       if (k) setVarIf(st, '--nmx', String(Math.floor((20 - k.w) / 2) - k.l));
       if (plate) {
-        if (plate.textContent !== name) plate.textContent = name;
+        if (full) showName(plate, full, name); else if (plate.textContent) plate.textContent = '';
         if (k) setVarIf(plate, '--nmx', String(Math.floor((20 - k.w) / 2) - k.l));
       }
       for (const [sel, v] of [['.home-thought', '--l1'], ['.fine-print', '--l2']]) {

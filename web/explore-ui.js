@@ -527,7 +527,11 @@
       const name = runPet?.querySelector('h2')?.textContent;
       const av = runPet?.querySelector('.avatar');
       const species = av ? (['fox', 'cat', 'rabbit', 'dragon'].find(s => av.classList.contains(s)) || 'fox') : null;
-      if (name && runPet.querySelector('.pet-profile')) setText($('ex-pet-name'), name);
+      // 美術組｜像素介面：名牌最寬 66 格（左右框各 7，字距尾巴和小數再留 4）→ 7×7 字墨最多 48 格；放不下保留開頭接「...」，原名放 title／aria-label
+      if (name && runPet.querySelector('.pet-profile')) {
+        const shown = window.PixelFitName?.(name, 48, inkOf) ?? name;
+        if (window.PixelShowName) window.PixelShowName($('ex-pet-name'), name, shown); else setText($('ex-pet-name'), name);
+      }
       if (species) setData($('ex-portrait'), 'species', species);
       // 狀況牌（v8：三行）引導點／攜帶・送達／委託・進度
       const cargo = $('trail-cargo');
@@ -628,12 +632,16 @@
       setData(card, 'species', sp);
       const m2 = opt.textContent.match(/^\S+\s(.+?)\s·\sLv\.\s(\d+)/);
       const nm = $('db-name');
-      const key = opt.value + '|' + opt.textContent;
+      const key = opt.value + '|' + opt.textContent + '|' + (document.fonts?.status || '');
       if (nm.dataset.key !== key) {
         nm.dataset.key = key;
-        let shown = m2 ? m2[1] : opt.textContent;
-        if (shown.length > 4) shown = shown.slice(0, 3) + '...';
+        const full = m2 ? m2[1] : opt.textContent;
         const lv = document.createElement('small'); lv.textContent = 'Lv.' + (m2 ? m2[2] : '1');
+        // 美術組｜像素介面：卡內墨 2–115（114 格）放「名字＋空 6＋等級」→ 名字照實際字寬量，放不下保留開頭接「...」
+        const lk = ink9(lv.textContent);
+        let shown = lk ? window.PixelFitName?.(full, 114 - 6 - lk.w, ink9) : null;
+        if (shown == null) shown = full.length > 4 ? full.slice(0, 3) + '...' : full;   // 字型還沒好：先用舊做法，fonts.ready 會再排一次
+        nm.title = full; nm.setAttribute('aria-label', full + ' ' + lv.textContent);
         nm.replaceChildren(shown, lv);
         const ab = $('db-ability');
         const [an, at] = ABILITY[sp] || ABILITY.fox;

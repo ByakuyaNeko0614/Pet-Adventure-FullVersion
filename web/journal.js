@@ -146,6 +146,7 @@
   }
   { const c = $('pet-count'); if (c) new MutationObserver(fitCount).observe(c, { childList: true, characterData: true, subtree: true }); }
   document.fonts?.ready.then(() => { fitCount(); fitNames(); });
+  document.fonts?.ready.then(() => tagList());   // 美術組｜像素介面：字型好了再量一次名字長度
 
   // 名字太長：照片寬只放得下 3 個字，後面補 ...
   function shortName(name, max) { return [...name].length > max ? [...name].slice(0, max - 1).join('') + '...' : name; }
@@ -159,7 +160,9 @@
       if (label) {
         const full = label.dataset.full || label.textContent;
         if (label.dataset.full !== full) label.dataset.full = full;
-        const shown = shortName(full, 3);
+        // 美術組｜像素介面：照片名字框 33 格寬 → 照實際字寬量，放不下保留開頭接「...」（字型還沒好先用 3 個字的舊做法）
+        const shown = window.PixelFitName?.(full, 33) ?? shortName(full, 3);
+        if (label.getAttribute('aria-label') !== full) label.setAttribute('aria-label', full);
         if (label.textContent !== shown) label.textContent = shown;
         if (btn.title !== full) btn.title = full;
       }
