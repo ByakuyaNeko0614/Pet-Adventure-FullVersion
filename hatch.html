@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#000000">
   <title>寵物窩｜寵物尋寶</title>
   <link rel="stylesheet" href="web/style.css">
+  <script src="web/pixel-ui.js"></script>
 </head>
 <body data-page="hatch">
   <main class="stage" id="stage">
@@ -69,13 +70,21 @@
       <p id="home-feedback" role="status" aria-live="polite">在這裡，慢慢相處就好。</p>
     </aside>
 
-    <!-- 夥伴手札：按下打開（手札新版內頁之後再換） -->
+    <!-- 夥伴手札 v7 粗顆粒：相簿（第一頁）＋夥伴那頁；書、照片、零件都是像素圖，字由程式填 -->
     <details class="home-management" id="home-management">
       <summary class="ui-journal">夥伴手札</summary>
-      <section class="journal-sheet collection" aria-labelledby="collection-title">
-        <div class="section-head"><h2 id="collection-title">我的探險夥伴</h2><span id="pet-count" class="pill">0 / 24</span></div>
-        <div id="pet-list" class="pet-list"></div>
-        <div id="pet-detail"></div>
+      <section class="journal-sheet collection" id="journal" data-mode="album" aria-labelledby="collection-title">
+        <div class="journal-dim" id="journal-dim"></div>
+        <div class="journal-book" id="journal-book">
+          <div class="journal-bg"></div>
+          <button type="button" class="journal-tab" id="journal-tab">相簿</button>
+          <div class="section-head"><h2 id="collection-title">夥伴相簿</h2><span id="pet-count" class="pill">0 / 24</span></div>
+          <div id="pet-list" class="pet-list"></div>
+          <div id="pet-detail"></div>
+          <div class="journal-flip" aria-hidden="true"></div>
+          <div class="journal-cover" aria-hidden="true"></div>
+          <button type="button" class="journal-close" id="journal-close">收起手札</button>
+        </div>
       </section>
     </details>
   </main>
@@ -87,12 +96,6 @@
         document.getElementById('stage').classList.add('intro-home');
       }
     } catch {}
-    // 像素頁：1 美術格＝整數倍螢幕像素，畫面維持 512×384 美術格（1024×768 時是 2 倍）
-    (function fit() {
-      const unit = Math.max(1, Math.floor(Math.min(innerWidth / 512, innerHeight / 384)));
-      document.documentElement.style.setProperty('--u', unit + 'px');
-      addEventListener('resize', fit, { once: true });
-    })();
   </script>
   <script defer src="web/pages-bridge.js"></script>
   <script defer src="web/account.js"></script>
@@ -107,5 +110,6 @@
   <script defer src="web/audio.js"></script>
   <script defer src="web/home.js"></script>
   <script defer src="web/hatch.js"></script>
+  <script defer src="web/journal.js"></script>
 </body>
 </html>

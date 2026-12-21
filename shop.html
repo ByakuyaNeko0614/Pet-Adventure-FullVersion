@@ -1,45 +1,58 @@
 <!doctype html>
-<html lang="zh-Hant" data-mode="demo">
+<html lang="zh-Hant" data-mode="demo" class="pixel-page">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#fbf4e6">
-  <title>商店與背包｜寵物尋寶</title>
+  <meta name="theme-color" content="#000000">
+  <title>補給小舖｜寵物尋寶</title>
   <link rel="stylesheet" href="web/style.css">
+  <script src="web/pixel-ui.js"></script>
 </head>
 <body data-page="shop">
-  <header id="site-header"></header>
-  <main class="shell">
-    <div id="notice" role="status" aria-live="polite" hidden></div>
-    <div class="page-title">
-      <div>
-        <span class="eyebrow"><span class="pin"></span> 🧺 霧谷小舖</span>
-        <h1>補給小舖</h1>
-        <p>準備出發前的暖心點心與補給，也挑份禮物犒賞努力的夥伴。</p>
-      </div>
-      <span class="title-icon" aria-hidden="true">🧺</span>
-    </div>
-    <div class="shop-layout">
-      <section class="panel">
-        <div class="section-kicker">暖心貨架</div><div class="section-head"><h2>選購道具</h2><span class="pill wallet" id="shop-coins">🪙 —</span></div>
+  <main class="stage shop-stage" id="stage">
+    <!-- 貨架整組（鏈子、櫃子、分類牌、招牌）＋道具＋價格卡：進場從上面掉下來 -->
+    <div class="shop-drop">
+      <div class="shop-cab" aria-hidden="true"></div>
+      <section class="shop-shelf" aria-label="選購道具">
         <div id="catalog" class="catalog"></div>
       </section>
-      <section class="panel">
-        <div class="section-kicker">夥伴的行囊</div><h2>我的背包</h2>
-        <div id="inventory"></div>
-        <div id="bag-use" class="bag-use" hidden>
-          <h3 id="bag-use-title"></h3>
-          <label for="training-pet">選擇要使用道具的寵物</label>
-          <select id="training-pet"></select>
-          <p id="bag-use-info" class="fine-print" aria-live="polite"></p>
-          <div class="actions"><button id="confirm-use" class="button" type="button">確認使用</button><button id="cancel-use" type="button">取消</button></div>
-        </div>
-        <p id="bag-result" class="bag-result" role="status" aria-live="polite" tabindex="-1" hidden></p>
-        <p class="muted fine-print">探索補給在出發時裝入行囊，結算時扣除已使用的數量。出發後購買的補給於下一場生效。</p>
-      </section>
+    </div>
+    <div class="ui-frame" aria-hidden="true"></div>
+
+    <!-- 選單板、金幣、帳號（ui.js 產生） -->
+    <div class="ui-coins" aria-hidden="true"></div>
+    <header id="site-header"></header>
+    <span id="shop-coins" hidden></span>
+    <button id="shop-sound" class="ui-sound" type="button" aria-pressed="false">聲音</button>
+
+    <!-- 背包：從右邊滑進來 -->
+    <section class="shop-bag" aria-label="我的背包">
+      <h2 class="sr-only">我的背包</h2>
+      <div id="inventory"></div>
+    </section>
+
+    <!-- 說明框：點道具看說明；買完、用完的訊息也寫在這裡 -->
+    <div class="shop-info" id="shop-info" aria-live="polite">
+      <span class="shop-info-tag" id="shop-info-tag" hidden></span>
+      <p id="shop-info-text">準備出發前的暖心點心與補給，也挑份禮物犒賞努力的夥伴。<br>探索補給在出發時裝入行囊，結算時扣除已使用的數量。<br>出發後購買的補給於下一場生效。</p>
+      <span class="shop-info-icon" id="shop-info-icon" hidden></span>
+    </div>
+    <div id="notice" role="status" aria-live="polite" hidden></div>
+    <p id="bag-result" class="bag-result" role="status" aria-live="polite" tabindex="-1" hidden></p>
+
+    <!-- 使用小窗（按背包的「使用」） -->
+    <div class="shop-popup-dim" id="shop-popup-dim" hidden></div>
+    <div id="bag-use" class="bag-use" hidden>
+      <h3 id="bag-use-title"></h3>
+      <span class="bag-use-icon" id="bag-use-icon" aria-hidden="true"></span>
+      <label for="training-pet">給誰用</label>
+      <select id="training-pet"></select>
+      <span class="bag-use-pick" id="bag-use-pick" aria-hidden="true"></span>
+      <p id="bag-use-info" class="fine-print" aria-live="polite"></p>
+      <div class="bag-use-lines" id="bag-use-lines" aria-hidden="true"></div>
+      <div class="actions"><button id="confirm-use" class="button" type="button">確認使用</button><button id="cancel-use" type="button">取消</button></div>
     </div>
   </main>
-  <footer class="shell footer"><span>🏡 霧谷暖陽小屋 · 寵物尋寶</span><span>裝滿點心與元氣，再次安心出發</span></footer>
   <script defer src="web/pages-bridge.js"></script>
   <script defer src="web/account.js"></script>
   <script defer src="core/rules.js"></script>
@@ -49,6 +62,208 @@
   <script defer src="core/store.js"></script>
   <script defer src="web/repository.js"></script>
   <script defer src="web/ui.js"></script>
+  <script defer src="web/audio.js"></script>
   <script defer src="web/shop.js"></script>
+  <script>
+    // 小舖頁自己的小程式：只讀 shop.js 畫出來的畫面，補上像素版需要的標記（data-item、×N、說明框），不改 shop.js。
+    document.addEventListener('DOMContentLoaded', () => {
+      const byName = Object.fromEntries(Object.entries(Rules.items).map(([id, item]) => [item.name, id]));
+      const $ = id => document.getElementById(id);
+      const info = $('shop-info'), infoText = $('shop-info-text'), infoTag = $('shop-info-tag'), infoIcon = $('shop-info-icon');
+      let selected = null;
+
+      function say(id, lines) {
+        const item = Rules.items[id];
+        infoTag.hidden = !item; infoIcon.hidden = !item;
+        info.dataset.item = id || '';
+        if (item) infoTag.textContent = item.name;
+        // 定案每一行字的「墨」從 x=15 開始（第一個字左邊有空的，要往左補，例如「已」）
+        const row = line => { const e = document.createElement('span'), k = ink(line); e.textContent = line; if (k && k.l) e.style.marginLeft = `calc(${-k.l} * var(--u))`; return e; };
+        infoText.replaceChildren(...lines.flatMap((line, i) => i ? [document.createElement('br'), row(line)] : [row(line)]));
+        // 定案 dialog_box：字整塊在框裡上下置中（行距 3），有名牌時至少離框頂 6 → 第一行墨頂 ty；右端道具圖墨右緣離框右 13、上下置中
+        const ty = Math.max(18 - 6 * (lines.length - 1), item ? 6 : 0);
+        info.style.setProperty('--ity', String(ty));
+        const k = item && ICON[id];
+        if (k) { infoIcon.style.setProperty('--icx', String(352 - k[2])); infoIcon.style.setProperty('--icy', String(Math.floor((45 - (k[3] - k[1] + 1)) / 2) - k[1])); }
+      }
+
+      // 貨架：每張卡標上道具、把「背包 ×N」換成小牌的 ×N、點道具看說明
+      function tagCatalog() {
+        for (const card of document.querySelectorAll('#catalog .item-card')) {
+          const id = byName[card.querySelector('h3')?.textContent];
+          if (!id) continue;
+          card.dataset.item = id;
+          if (card.classList.contains('selected') !== (id === selected)) card.classList.toggle('selected', id === selected);
+          const owned = card.querySelector('.owned-pill');
+          const count = owned ? owned.textContent.replace(/\D/g, '') : '';
+          if (card.dataset.count !== count) card.dataset.count = count;
+          fitChip(card, count);
+          if (!card.dataset.bound) {
+            card.dataset.bound = '1';
+            card.querySelector('.item-icon').addEventListener('click', () => { selected = id; tagCatalog(); say(id, [Rules.items[id].text]); });
+            card.querySelector('button').addEventListener('click', () => { selected = id; tagCatalog(); });
+          }
+        }
+      }
+      // ×N 小牌（定案 chip）：數字的墨從小牌 x=6 開始、牌寬跟著墨寬走 → 量數字的墨寬和左邊空
+      const inkCtx = document.createElement('canvas').getContext('2d');
+      try { inkCtx.fontKerning = 'none'; } catch {}
+      const F9 = 'bold 10px "BoutiqueBitmap9x9"';
+      const setVar = (el, n, v) => { v = String(v); if (el.style.getPropertyValue(n) !== v) el.style.setProperty(n, v); };
+      function fitChip(el, digits) {
+        if (!digits || !document.fonts?.check(F9, digits)) return;
+        inkCtx.font = F9;
+        let x = 0, L = Infinity, R = -Infinity;
+        for (const ch of digits) { const m = inkCtx.measureText(ch); L = Math.min(L, x - m.actualBoundingBoxLeft); R = Math.max(R, x + m.actualBoundingBoxRight); x += m.width + 1; }
+        setVar(el, '--kw', Math.round(R - L)); setVar(el, '--kl', Math.round(L));
+      }
+      // 背包（定案 bag_panel_compact）：道具 24 圖（墨最右欄、墨最底列）＋小牌掛右下，兩欄、底線對齊、使用鍵在圖右邊 3
+      const CARE = { tonic: [21, 22], tea: [22, 19], cushion: [22, 21], staminaSeed: [20, 22], courageSeed: [20, 21], badge: [20, 23], treat: [23, 22], fireflyLamp: [21, 23] };
+      function layoutBag() {
+        const inv = $('inventory'), rows = [...inv.querySelectorAll('.bag-row[data-item]')];
+        if (!rows.length) return;
+        const size = id => { const [r, b] = CARE[id] || CARE.fireflyLamp; return [Math.max(24, r + 3), b + 5]; };
+        const cw = Math.max(...rows.map(r => size(r.dataset.item)[0]));
+        const rh = Math.max(18, ...rows.map(r => size(r.dataset.item)[1]));
+        const cellw = cw + 3 + 29, free = 130 - 2 * cellw, lm = Math.round(free * .35), gx = free - 2 * lm;
+        const gy = Math.floor((74 - 2 * rh) / 3);
+        setVar(inv, '--lm', lm); setVar(inv, '--gx', gx); setVar(inv, '--cellw', cellw); setVar(inv, '--rh', rh); setVar(inv, '--gy', gy); setVar(inv, '--cw', cw); setVar(inv, '--bby', Math.floor((rh - 18) / 2));
+        for (const row of rows) {
+          const [w, h] = size(row.dataset.item), [r, b] = CARE[row.dataset.item] || CARE.fireflyLamp;
+          const ix = Math.floor((cw - w) / 2), iy = rh - h;
+          setVar(row, '--bix', ix); setVar(row, '--biy', iy); setVar(row, '--bcr', ix + r + 3); setVar(row, '--bcb', iy + b + 4);
+        }
+      }
+      // 背包：每列標上道具、只留數字
+      function tagBag() {
+        for (const row of document.querySelectorAll('#inventory .bag-row')) {
+          const id = byName[row.querySelector('strong')?.textContent];
+          if (!id) continue;
+          const count = (row.querySelector('.pill')?.textContent || '').replace(/\D/g, '');
+          if (row.dataset.item !== id) row.dataset.item = id;
+          if (row.dataset.count !== count) row.dataset.count = count;
+          fitChip(row, count);
+        }
+        layoutBag();
+      }
+      document.fonts?.ready.then(() => { tagCatalog(); tagBag(); });
+      new MutationObserver(tagCatalog).observe($('catalog'), { childList: true, subtree: true });
+      new MutationObserver(tagBag).observe($('inventory'), { childList: true });
+
+      // 買完、用完的訊息：寫進說明框第二行
+      const mirror = el => new MutationObserver(() => {
+        if (el.hidden || !el.textContent.trim()) return;
+        const id = selected || info.dataset.item;
+        say(id, id ? [Rules.items[id].text, el.textContent.trim()] : [el.textContent.trim()]);
+      }).observe(el, { childList: true, characterData: true, subtree: true, attributes: true });
+      mirror($('notice')); mirror($('bag-result'));
+
+      // 使用小窗：開的時候畫面變暗；標題拿掉 emoji、「使用 道具名」中間空一格（定案）；照定案 popup_parts() 排
+      const use = $('bag-use'), dim = $('shop-popup-dim'), title = $('bag-use-title');
+      const ICON = { tonic: [2, 0, 21, 22], tea: [0, 4, 22, 19], cushion: [1, 2, 22, 21], staminaSeed: [3, 0, 20, 22], courageSeed: [2, 2, 20, 21], badge: [3, 0, 20, 23], treat: [0, 1, 23, 22] };
+      const ZH = { fox: '白狐', cat: '三花貓', rabbit: '兔子', dragon: '小龍' };
+      function ink(text) {            // 字距 1 的一行字：墨左邊空 l、墨寬 w、字頂到墨頂 t（行高 11）、墨高 h
+        if (window.trialInk) return window.trialInk(text, 1);       // pixel-ui.js：畫出來掃像素（最準）
+        if (!text || !document.fonts?.check(F9, text)) return null;
+        inkCtx.font = F9;
+        let x = 0, L = Infinity, R = -Infinity, A = 0, D = 0;
+        for (const ch of text) {
+          const m = inkCtx.measureText(ch);
+          if (ch.trim()) { L = Math.min(L, x - m.actualBoundingBoxLeft); R = Math.max(R, x + m.actualBoundingBoxRight); A = Math.max(A, m.actualBoundingBoxAscent); D = Math.max(D, m.actualBoundingBoxDescent); }
+          x += m.width + 1;
+        }
+        return L === Infinity ? null : { l: Math.round(L), w: Math.round(R - L), t: 8 - Math.round(A), h: Math.round(A + D) };
+      }
+      const at = (el, k, x, y) => { setVar(el, '--px', x - k.l); setVar(el, '--py', y - k.t); };
+      // 說明字：在標點後面斷行（定案「培養耐心；成功時個體值 +1、／耐心上限最多 +2。」）
+      function wrap(text, maxW) {
+        const segs = text.match(/[^，、；。！？：]+[，、；。！？：]?/g) || [text];
+        const out = [];
+        for (const s of segs) { const cur = out.length ? out[out.length - 1] + s : null; if (cur && (ink(cur)?.w || 0) <= maxW) out[out.length - 1] = cur; else out.push(s); }
+        return out;
+      }
+      let laying = false;
+      function layoutUse() {
+        dim.hidden = use.hidden;
+        const t0 = title.textContent.replace(/^[^\u4e00-\u9fff\w]+\s*/u, '').replace(/^使用\s*/, '');
+        const id = byName[t0];
+        const t = id ? '使用 ' + t0 : title.textContent;
+        if (t !== title.textContent) title.textContent = t;
+        if (id && use.dataset.item !== id) { use.dataset.item = id; selected = id; tagCatalog(); }
+        if (use.hidden || !id || laying) return;
+        const item = Rules.items[id];
+        const sel = $('training-pet'), confirm = $('confirm-use'), cancel = $('cancel-use');
+        // 選到的夥伴：Demo 的選項字是「小白 · Lv. 1 狐狸」→ 定案寫「小白（白狐）」
+        const opt = sel.selectedOptions[0], otext = opt?.textContent || '';
+        const name = sel.value && otext.includes(' · Lv.') ? otext.split(' · Lv.')[0] : '';
+        const sp = Object.keys(Rules.species || {}).find(k => Rules.species[k].name === otext.split(' ').pop());
+        const pick = name ? `${name}（${ZH[sp] || otext.split(' ').pop()}）` : (otext || '請選擇一位夥伴');
+        const ok = name ? `給${name}使用` : '確認使用';
+        laying = true;
+        if (confirm.textContent !== ok) confirm.textContent = ok;
+        const kL = ink('給誰用'), kP = ink(pick), kT = ink(t), kOk = ink(ok), kNo = ink('取消');
+        if (!kL || !kP || !kT || !kOk || !kNo) { laying = false; return; }
+        // 說明行：道具說明（斷行）＋第三行（培養：某某的耐心天賦 32 / 50；其他狀況照 Demo 的提示）；最後一行留給用完的結果
+        const info = $('bag-use-info').textContent.trim();
+        const iv = info.match(/^(\S+?)個體值 (\d+) \/ (\d+)/);       // Demo：「耐心個體值 32 / 50 · 成功率…」→ 定案「小白的耐心天賦 32 / 50」
+        const stat = iv && name ? `${name}的${iv[1]}天賦 ${iv[2]} / ${iv[3]}` : (info && info !== item.text ? info : '');
+        const [i0, j0, i1, j1] = ICON[id] || [0, 0, 23, 23], iw = i1 - i0 + 1, ih = j1 - j0 + 1;
+        const sw = kP.w + 27, rowW = iw + 6 + kL.w + 6 + sw;
+        const desc = wrap(item.text, Math.max(197, rowW));
+        const lines = stat ? [...desc, stat] : desc;
+        const ks = lines.map(ink);
+        const res = $('bag-result'), rtext = !res.hidden ? res.textContent.trim() : '';
+        const colW = Math.max(197, rowW, ...ks.map(k => k?.w || 0));
+        const L = Math.floor((236 - colW) / 2);
+        const rowH = Math.max(ih, 19);
+        const Tt = rowH + 8 + ks.reduce((a, k) => a + (k?.h || 9), 0) + 3 * (ks.length - 1) + 5 + 11;
+        const Hd = 10 + 10 + Tt + 10 + 18 + 8;
+        setVar(use, '--ph', Hd + 1); setVar(use, '--py0', Math.floor((384 - (Hd + 1)) / 2) + 4);
+        // 標題牌：寬＝字墨＋20，字墨在牌 (10,4)
+        setVar(title, '--tw', kT.w + 20); setVar(title, '--tx', Math.floor((236 - (kT.w + 20)) / 2)); at(title, kT, 10, 4);
+        let y = 20; const cy = y + Math.floor(rowH / 2);
+        const icon = $('bag-use-icon'); setVar(icon, '--px', L - i0); setVar(icon, '--py', cy - Math.floor(ih / 2) - j0);
+        const lab = use.querySelector('label'); at(lab, kL, L + iw + 6, cy - 4);
+        const sx = L + iw + 6 + kL.w + 6, sy = cy - 9;
+        setVar(sel, '--px', sx); setVar(sel, '--py', sy); setVar(sel, '--sw', sw);
+        const pk = $('bag-use-pick'); if (pk.textContent !== pick) pk.textContent = pick;
+        at(pk, kP, sx + 6, sy + 2 + Math.floor((15 - kP.h) / 2));
+        y += rowH + 8;
+        const box = $('bag-use-lines');
+        const want = [...lines, rtext];
+        if (box.children.length !== want.length || [...box.children].some((c, i) => c.textContent !== want[i])) box.replaceChildren(...want.map((s, i) => { const e = document.createElement('span'); e.textContent = s; if (i === want.length - 1) e.className = 'result'; return e; }));
+        [...box.children].forEach((e, i) => {
+          if (i < ks.length) { if (ks[i]) at(e, ks[i], L, y); y += (ks[i]?.h || 9) + 3; }
+          else { y += 5 - 3; const k = ink(e.textContent); if (k) at(e, k, L, y); }
+        });
+        // 兩顆鍵：酒紅「給某某使用」（寬＝字＋20）、羊皮紙「取消」（字＋20），中間 12，置中；底下留 8
+        const b1 = kOk.w + 20, b2 = kNo.w + 20, bx = Math.floor((236 - (b1 + 12 + b2)) / 2), by = Hd - 8 - 18;
+        setVar(confirm, '--px', bx); setVar(confirm, '--py', by); setVar(confirm, '--bw', b1); setVar(confirm, '--tl', 10 - kOk.l);
+        setVar(cancel, '--px', bx + b1 + 12); setVar(cancel, '--py', by); setVar(cancel, '--bw', b2); setVar(cancel, '--tl', 10 - kNo.l);
+        laying = false;
+      }
+      new MutationObserver(layoutUse).observe(use, { attributes: true, attributeFilter: ['hidden'], childList: true, subtree: true, characterData: true });
+      new MutationObserver(layoutUse).observe($('bag-result'), { attributes: true, childList: true, characterData: true, subtree: true });
+      $('training-pet').addEventListener('change', () => queueMicrotask(layoutUse));
+      document.fonts?.ready.then(layoutUse);
+      dim.addEventListener('click', () => $('cancel-use').click());
+
+      // 聲音：跟寵物窩同一組設定；進場時響開門鈴鐺
+      const toggle = $('shop-sound');
+      const sound = new GameSound({ theme: 'home' });
+      const status = () => toggle.setAttribute('aria-pressed', String(sound.enabled && !sound.waiting));
+      sound.start(status, toggle);
+      toggle.addEventListener('click', async () => {
+        try { if (sound.enabled && !sound.waiting) sound.disable(); else await sound.enable(); } catch {}
+        status();
+      });
+      if (sound.enabled && sound.effects && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const bell = new Audio('web/assets/shop-bell.wav');
+        bell.volume = Math.min(1, sound.volume * 2);
+        // 第一次進來要等圖載好貨架才掉下來（pixel-ui.js），鈴鐺跟著那時候響
+        (window.trialStageReady || Promise.resolve()).then(() => bell.play().catch(() => {}));
+      }
+    });
+  </script>
 </body>
 </html>

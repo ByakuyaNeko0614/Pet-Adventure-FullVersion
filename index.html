@@ -7,6 +7,7 @@
   <meta name="theme-color" content="#000000">
   <title>寵物尋寶｜Pet Adventure</title>
   <link rel="stylesheet" href="web/style.css">
+  <script src="web/pixel-ui.js"></script>
 </head>
 <body data-page="index">
   <main class="stage menu-stage" id="stage">
@@ -36,13 +37,6 @@
     <div class="menu-frame" aria-hidden="true"></div>
     <div class="menu-iris" aria-hidden="true"></div>
   </main>
-  <script>
-    (function fit() {
-      const unit = Math.max(1, Math.floor(Math.min(innerWidth / 512, innerHeight / 384)));
-      document.documentElement.style.setProperty('--u', unit + 'px');
-      addEventListener('resize', fit, { once: true });
-    })();
-  </script>
   <script defer src="web/pages-bridge.js"></script>
   <script defer src="web/account.js"></script>
   <script defer src="web/audio.js"></script>

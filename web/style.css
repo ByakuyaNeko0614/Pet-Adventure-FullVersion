@@ -118,17 +118,17 @@ button, .button, .button-soft {
   box-shadow: 0 6px 14px rgba(176, 98, 48, 0.24);
 }
 
-button:not(:disabled):hover, .button-soft:not(:disabled):hover {
+:where(html:not(.pixel-page)) button:not(:disabled):hover, :where(html:not(.pixel-page)) .button-soft:not(:disabled):hover {
   background: #efe1c8;
   transform: translateY(-1px);
 }
 
-.button:not(:disabled):hover {
+:where(html:not(.pixel-page)) .button:not(:disabled):hover {
   color: #fff;
   background: linear-gradient(180deg, #5b7852, #486241);
 }
 
-.button.cta-warm:not(:disabled):hover {
+:where(html:not(.pixel-page)) .button.cta-warm:not(:disabled):hover {
   color: #fff;
   background: linear-gradient(180deg, #c77642, #a85e2f);
 }
@@ -230,7 +230,7 @@ summary { cursor: pointer; color: #5c412c; font-weight: 700; padding-block: .2re
   font-weight: 660;
   transition: background-color .15s ease, color .15s ease;
 }
-.nav a:hover { background: #f4e8d2; }
+:where(html:not(.pixel-page)) .nav a:hover { background: #f4e8d2; }
 .nav a[aria-current="page"] {
   background: #f3dec0;
   color: #5c391f;
@@ -385,7 +385,7 @@ progress::-moz-progress-bar { background: var(--fill, #67875d); border-radius: 1
 
 .edit-pet { margin-top: .85rem; }
 .text-button { background: transparent; border-color: transparent; }
-.text-button:not(:disabled):hover { background: #f8ebe4; }
+:where(html:not(.pixel-page)) .text-button:not(:disabled):hover { background: #f8ebe4; }
 .danger { color: #a14331; }
 
 .page-title {
@@ -495,9 +495,9 @@ progress::-moz-progress-bar { background: var(--fill, #67875d); border-radius: 1
   min-height: 36px;
   padding: .35rem .9rem;
 }
-.home-audio-bar button:not(:disabled):hover { background: #556a49; }
+:where(html:not(.pixel-page)) .home-audio-bar button:not(:disabled):hover { background: #556a49; }
 .home-audio-bar button[aria-pressed=true] { background: #b47345; }
-.home-audio-bar button[aria-pressed=true]:not(:disabled):hover { background: #9c6137; }
+:where(html:not(.pixel-page)) .home-audio-bar button[aria-pressed=true]:not(:disabled):hover { background: #9c6137; }
 #home-audio-status { font-size: 12.5px; }
 .home-audio-bar details { position: relative; flex-shrink: 0; }
 .home-audio-bar summary { cursor: pointer; color: #6a4d37; font-size: 13px; }
@@ -529,7 +529,7 @@ progress::-moz-progress-bar { background: var(--fill, #67875d); border-radius: 1
   border-color: #5b7553;
   color: #fff9ec;
 }
-.home-room-tab[aria-pressed=true]:not(:disabled):hover { background: #4c6445; }
+:where(html:not(.pixel-page)) .home-room-tab[aria-pressed=true]:not(:disabled):hover { background: #4c6445; }
 
 .home-layout { display: grid; grid-template-columns: minmax(0, 2.45fr) minmax(275px, 1fr); gap: 20px; align-items: start; }
 
@@ -757,7 +757,7 @@ button.home-pet:not(:disabled):hover, button.home-pet:active { background: trans
 .home-inspector .button { display: flex; width: 100%; text-align: center; margin-top: 8px; }
 .home-invitations { margin: 12px 0; gap: 6px; }
 .home-invitations button { font-size: 12.5px; min-height: 36px; padding: 6px 10px; background: #f3e6cf; border-color: #e0c9a5; color: #674b34; }
-.home-invitations button:not(:disabled):hover { background: #ead7b7; }
+:where(html:not(.pixel-page)) .home-invitations button:not(:disabled):hover { background: #ead7b7; }
 #home-care { margin: 6px 0; }
 #home-care button { font-size: 12px; min-height: 35px; padding: 5px 10px; }
 .home-move { margin: .65rem 0; }
@@ -889,14 +889,14 @@ body.exploring[data-page="adventure"] #notice:not(.error) { margin: .25rem 0; pa
   padding: .18rem .65rem;
   font-size: .8rem;
 }
-.game-toolbar button:not(:disabled):hover { background: #fff1d2; }
+:where(html:not(.pixel-page)) .game-toolbar button:not(:disabled):hover { background: #fff1d2; }
 .game-toolbar #toggle {
   background: linear-gradient(180deg, #d78a52, #bf6f3a);
   color: #fffdf8;
   border-color: #b46431;
   min-width: 72px;
 }
-.game-toolbar #toggle:not(:disabled):hover { background: linear-gradient(180deg, #c97b45, #ae6130); }
+:where(html:not(.pixel-page)) .game-toolbar #toggle:not(:disabled):hover { background: linear-gradient(180deg, #c97b45, #ae6130); }
 .game-toolbar .pill { background: rgba(255, 248, 232, 0.16); color: #fff6e3; padding: .15rem .55rem; }
 .game-toolbar .pill.live { background: #cfe3be; color: #274423; }
 .audio-settings { position: relative; }
@@ -1037,7 +1037,7 @@ body.exploring[data-page="adventure"] #notice:not(.error) { margin: .25rem 0; pa
   transition: none;
   z-index: 3;
 }
-.trail-pet { position: absolute; inset: -24% -18% 4%; transform: scaleX(var(--trail-facing, 1)); }
+.trail-pet { position: absolute; inset: -24% -18% 4%; transform: scaleX(calc(-1 * var(--trail-facing, -1))); }
 .trail-top-row .trail-pet { inset: 2% 0 3%; }
 .trail-pet .trail-sprite { animation: none; filter: drop-shadow(0 2px 2px #263a2e80) drop-shadow(0 0 1px #fff9df); }
 .stepping .trail-sprite { background-position-x: 33.333333%; }
@@ -1451,8 +1451,8 @@ body.exploring[data-page="adventure"] #notice:not(.error) { margin: .25rem 0; pa
 .pixel-page .header-status .wallet {
   --x: 47; --y: 313; --w: 22; --h: 9; --img: none;
   z-index: 3;
-  display: flex; justify-content: flex-end; align-items: flex-start;
-  overflow: hidden;
+  display: flex; justify-content: flex-start; align-items: flex-start;
+  min-width: calc(22 * var(--u)); width: auto; overflow: visible;
   background: none;
   line-height: calc(9 * var(--u));
   white-space: nowrap;
@@ -1460,9 +1460,12 @@ body.exploring[data-page="adventure"] #notice:not(.error) { margin: .25rem 0; pa
   color: #2e1c18;
 }
 /* 帳號牌：名字字框 5,24；登出鍵是圖上右上那塊 */
+/* Demo 的 .account-name 有 max-width:10rem（160px）：全螢幕 4 倍時會把 52 格寬的帳號欄壓成 40 格 */
+.pixel-page .header-status .account-name { max-width: none; }
 .pixel-page .header-status .account-name {
   --x: 434; --y: 167; --w: 64; --h: 38; --img: url('assets/ui-account.webp');
   padding: calc(23 * var(--u)) 0 0 calc(5 * var(--u));
+  line-height: calc(11 * var(--u));
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -1478,13 +1481,14 @@ body.exploring[data-page="adventure"] #notice:not(.error) { margin: .25rem 0; pa
 .pixel-page .header-status:has(.account-name + button:active) .account-name { background-image: url('assets/ui-account-press.webp'); }
 
 /* ---------- 聲音、手札 ---------- */
-.pixel-page .home-audio-bar { position: static; }
+.pixel-page .home-audio-bar { display: contents; }   /* 原本的米白圓角條會藏在房間後面，退場時露出來 → 不要外框 */
 .pixel-page .ui-sound { --x: 484; --y: 145; --w: 14; --h: 14; --img: url('assets/ui-sound-off.webp'); --img-press: url('assets/ui-sound-off-press.webp'); }
 .pixel-page .ui-sound[aria-pressed=true] { --img: url('assets/ui-sound-on.webp'); --img-press: url('assets/ui-sound-on-press.webp'); }
 .pixel-page .home-management { position: static; margin: 0; padding: 0; border: 0; background: none; }
 .pixel-page .ui-journal { --x: 434; --y: 117; --w: 64; --h: 20; --img: url('assets/ui-journal.webp'); --img-press: url('assets/ui-journal-press.webp'); list-style: none; }
 .pixel-page .ui-journal::-webkit-details-marker { display: none; }
-.pixel-page .home-management[open] .ui-journal { background-image: var(--img-press); }
+/* 手札打開時，定案示意（示意_相簿_在畫面上）裡「夥伴手札」鍵是沒按下的樣子（蓋在變暗底下） */
+.pixel-page .home-management[open] .ui-journal { background-image: var(--img); }
 /* 手札內頁：新版相簿之後再換，先用羊皮紙面板蓋在房間上 */
 .pixel-page .journal-sheet {
   position: absolute;
@@ -1571,13 +1575,12 @@ body.exploring[data-page="adventure"] #notice:not(.error) { margin: .25rem 0; pa
 .pixel-page .home-hatch-first  { --x: 14; --y: 334; --w: 110; --h: 36; --img: url('assets/home-hatch-first.webp'); --img-press: url('assets/home-hatch-first-press.webp'); display: none; }
 .pixel-page .home-adventure[hidden] + .home-hatch-first { display: block; }
 
-/* ---------- 照顧道具（右上三格；#home-care 的按鈕由 home.js 產生） ---------- */
-.pixel-page .home-care {
-  position: absolute; z-index: 2;
-  left: calc(419 * var(--u)); top: calc(14 * var(--u));
-  width: calc(79 * var(--u)); height: calc(27 * var(--u));
-  display: flex; gap: calc(3 * var(--u)); justify-content: flex-end; align-items: flex-end;
-}
+/* ---------- 照顧道具（右上三格；#home-care 的按鈕由 home.js 產生，journal.js 標上 data-item 和數量） ----------
+   照 v7 定案 說明.md：純圖示放在各自位置（活力露 419,14；勇氣茶 446,17；安心餅乾 473,15），
+   數量小牌（×0～×9，×1 寬 12、其他 14、高 11）的右下角對齊 活力露 23,25／勇氣茶 24,22／安心餅乾 24,24；
+   按下＝純圖示_按下＋數量小牌_按下（用掉後的數量），小牌一起往下 1 格。 */
+/* 外框＝三樣的範圍（419–497 × 14–40），退場／滑進時用它算離哪個邊最近；三樣各自用相對這個框的位置 */
+.pixel-page .home-care { position: absolute; z-index: 2; left: calc(419 * var(--u)); top: calc(14 * var(--u)); width: calc(79 * var(--u)); height: calc(27 * var(--u)); display: block; }
 .pixel-page .home-care button {
   margin: 0; padding: 0 var(--u);
   min-height: 0; height: calc(11 * var(--u));
@@ -1586,10 +1589,21 @@ body.exploring[data-page="adventure"] #notice:not(.error) { margin: .25rem 0; pa
   font: inherit; font-size: calc(10 * var(--u)); line-height: calc(9 * var(--u)); letter-spacing: 0;
   white-space: nowrap;
 }
-.pixel-page .home-care button[data-item] { width: calc(25 * var(--u)); height: calc(27 * var(--u)); border: 0; background: var(--img) center bottom / auto 100% no-repeat; font-size: 0; }
-.pixel-page .home-care button[data-item=tonic]  { --img: url('assets/home-care-vitality.webp'); }
-.pixel-page .home-care button[data-item=tea]    { --img: url('assets/home-care-courage.webp'); }
-.pixel-page .home-care button[data-item=cushion]{ --img: url('assets/home-care-patience.webp'); }
+.pixel-page .home-care button[data-item] {
+  position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u));
+  padding: 0; border: 0; font-size: 0; color: transparent; cursor: pointer; transform: none; filter: none;
+  background: var(--img) 0 0 / calc(24 * var(--u)) calc(var(--ih) * var(--u)) no-repeat;
+}
+.pixel-page .home-care button[data-item]::after {
+  content: ''; position: absolute; left: calc((var(--cx) - var(--cw, 14) + 1) * var(--u)); top: calc((var(--cy) - 10) * var(--u));
+  width: calc(var(--cw, 14) * var(--u)); height: calc(11 * var(--u));
+  background: var(--chip) 0 0 / 100% 100% no-repeat;
+}
+.pixel-page .home-care button[data-item=tonic]   { --x: 0; --y: 0; --w: 24; --h: 27; --ih: 24; --cx: 23; --cy: 25; --img: url('assets/home-care-vitality.webp'); --img-press: url('assets/home-care-vitality-press.webp'); }
+.pixel-page .home-care button[data-item=tea]     { --x: 27; --y: 3; --w: 25; --h: 24; --ih: 21; --cx: 24; --cy: 22; --img: url('assets/home-care-courage.webp'); --img-press: url('assets/home-care-courage-press.webp'); }
+.pixel-page .home-care button[data-item=cushion] { --x: 54; --y: 1; --w: 25; --h: 26; --ih: 23; --cx: 24; --cy: 24; --img: url('assets/home-care-patience.webp'); --img-press: url('assets/home-care-patience-press.webp'); }
+.pixel-page .home-care button[data-item]:not(:disabled):active { background-image: var(--img-press); transform: none; }
+.pixel-page .home-care button[data-item]:not(:disabled):active::after { --cw: var(--cwp, 14); background-image: var(--chip-press); top: calc((var(--cy) - 9) * var(--u)); }
 
 /* ---------- 沒有選中的夥伴（含還沒有任何寵物）：藏起對寵物用的東西，對話框寫提示 ---------- */
 .pixel-page .stage:has(#home-adventure[hidden]) :is(.ui-stats, #home-status, .home-speaker, .ui-nameplate, .home-care) { display: none; }
@@ -1703,13 +1717,17 @@ body.account-locked .menu-start { display: none; }
 .menu-stage #account-form:has(#account-password[autocomplete=new-password]) #account-mode { width: calc(124 * var(--u)); background-image: url('assets/menu-switch-login.webp'); }
 .menu-stage :is(#account-submit, #account-mode):active { transform: translateY(var(--u)); }
 .menu-stage :is(#account-submit, #account-mode):disabled { filter: brightness(.8); }
-/* 訊息紙條（錯誤、登入中…），沒字就不出現 */
-.menu-stage #account-message {
+/* 訊息紙條（錯誤、已登出），沒字就不出現：照選單頁定案的 msg 紙條（排版頁/parts/msg_err.png，字挖掉、左 8 右 6 不拉伸）
+   字在紙條第 4～12 列；左邊的小菱形不算，字在 3～122 之間置中（跟定案一樣）；字比較長時 pixel-ui.js 會把紙條左右各加長一樣多 */
+.menu-stage .account-gate #account-message {      /* 要比上面 :is(… #account-message) 那條強，border 簡寫才不會把 border-image 清掉 */
   left: calc(55 * var(--u)); top: calc(128 * var(--u)); width: calc(123 * var(--u)); height: calc(18 * var(--u));
-  background: #f6ecd6; border: var(--u) solid #2e1c18; outline: var(--u) solid #b98a4a; outline-offset: calc(-3 * var(--u));
-  text-align: center; line-height: calc(16 * var(--u)); white-space: nowrap; overflow: hidden; color: #8a2a22;
+  box-sizing: border-box; background: none; outline: 0;
+  border-image: url('assets/menu-msg.webp') 0 6 0 8 fill / 0 calc(6 * var(--u)) 0 calc(8 * var(--u)) stretch;
+  padding: calc(4 * var(--u)) 0 0 calc(4 * var(--u));   /* 左 3 格菱形＋字距多出的 1 格 → 跟定案一樣在第 25 格開始 */
+  text-align: center; line-height: calc(9 * var(--u)); white-space: nowrap; overflow: hidden; color: #702329;
 }
-.menu-stage #account-message:empty { display: none; }
+.menu-stage .account-gate #account-message.is-info { color: #2e1c18; }
+.menu-stage .account-gate #account-message:empty { display: none; }
 .menu-stage #account-return {
   left: calc(409 * var(--u)); top: calc(62 * var(--u)); width: calc(82 * var(--u)); height: calc(20 * var(--u));
   background: url('assets/menu-back.webp') 0 0 / 100% 100%; font-size: 0; color: transparent;
@@ -1747,7 +1765,7 @@ body.account-locked > main.menu-stage { display: block; }
   99%      { --ir: calc(330 * var(--u)); opacity: 1; }
   100%     { --ir: calc(330 * var(--u)); opacity: 0; }
 }
-.intro-home :is(.ui-stats, #home-status, .home-invitations button, .ui-coins, .header-status .wallet, .home-adventure, .home-hatch-first) {
+.intro-home :is(.ui-stats, #home-status h2, .home-resources progress, .home-invitations button, .ui-coins, .header-status .wallet, .home-adventure, .home-hatch-first) {
   animation: px-slide-left .42s cubic-bezier(.34,1.4,.64,1) both; animation-delay: var(--d, 2s);
 }
 .intro-home :is(.nav, .home-care, .ui-journal, .ui-sound, .header-status .account-name, .header-status .account-name + button) {
@@ -1788,8 +1806,8 @@ body.account-locked > main.menu-stage { display: block; }
 .nursery-stage .nursery-nest { --x: 184; --y: 238; --w: 112; --h: 34; --img: url('assets/nursery-nest.webp'); z-index: 2; }
 .nursery-stage .nursery-nest-front { --x: 184; --y: 238; --w: 112; --h: 34; --img: url('assets/nursery-nest-front.webp'); z-index: 4; }
 .nursery-stage .hatch-egg { --x: 176; --y: 122; --w: 128; --h: 128; --img: url('assets/nursery-egg-a.webp'); z-index: 3; }
-.nursery-stage #hatch-nest[data-taps='2'] .hatch-egg { --img: url('assets/nursery-egg-b.webp'); animation: px-egg-wobble 1.2s steps(2) infinite; transform-origin: 50% 100%; }
-.nursery-stage #hatch-nest[data-taps='3'] .hatch-egg { --img: url('assets/nursery-egg-c.webp'); animation: px-egg-wobble .6s steps(2) infinite; transform-origin: 50% 100%; }
+.nursery-stage #hatch-nest[data-taps='2'] .hatch-egg { --img: url('assets/nursery-egg-b.webp'); animation: px-egg-wobble 1.2s steps(1) infinite; transform-origin: 50% 100%; }
+.nursery-stage #hatch-nest[data-taps='3'] .hatch-egg { --img: url('assets/nursery-egg-c.webp'); animation: px-egg-wobble .6s steps(1) infinite; transform-origin: 50% 100%; }
 .nursery-stage .egg-crack { display: none; }
 @keyframes px-egg-wobble { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(var(--u)); } }
 
@@ -1884,3 +1902,1769 @@ body.account-locked > main.menu-stage { display: block; }
   background: radial-gradient(circle at 50% 50%, transparent 0 var(--r, 200vmax), #000 calc(var(--r, 200vmax) + 1px)); }
 .page-leaving .page-iris { opacity: 1; pointer-events: auto; animation: px-iris-close-vp .75s cubic-bezier(.45,0,.55,1) forwards; }
 @keyframes px-iris-close-vp { from { --r: 75vmax; } to { --r: 0px; } }
+
+/* 試玩版修正：滑鼠停在邀請鍵上時，舊版 hover 底色會蓋掉像素圖 */
+.pixel-page .home-invitations button:not(:disabled):hover { background: var(--img) 0 0 / 100% 100% no-repeat; }
+.pixel-page .home-invitations button:not(:disabled):hover:active { background-image: var(--img-press); }
+/* 名字太長由 pixel-ui.js 截字補「...」（字距讓最後多 1 格，不要讓瀏覽器自己切成「…」） */
+.menu-account-name, .pixel-page .header-status .account-name { text-overflow: clip; overflow: visible; }
+
+
+/* =====================================================================
+   補給小舖 v8（試玩版：512×384 美術格；零件由 v8 定案腳本切出來，位置照定案）
+   ===================================================================== */
+.shop-stage .ui-frame { z-index: 6; }
+.shop-stage .nav { --img: url('assets/ui-menu-shop.webp'); }
+.shop-stage .nav:has(a:nth-child(1):active) { background-image: url('assets/ui-menu-shop-press-home.webp'); }
+.shop-stage .nav:has(a:nth-child(2):active) { background-image: url('assets/ui-menu-shop-press-nursery.webp'); }
+.shop-stage .nav:has(a:nth-child(3):active) { background-image: url('assets/ui-menu-shop-press-adventure.webp'); }
+.shop-stage .nav:has(a:nth-child(4):active) { background-image: url('assets/ui-menu-shop.webp'); }
+.shop-stage .header-status .mode { display: none; }
+.shop-stage :is(#site-header, .ui-coins, #shop-sound) { z-index: 7; }
+.shop-stage #site-header .nav { z-index: 7; }       /* #site-header 是 display: contents，z-index 要寫在選單板自己身上 */
+.shop-stage .header-status .wallet, .shop-stage .header-status .account-name, .shop-stage .header-status .account-name + button { z-index: 8; }
+
+/* 貨架整組 */
+.shop-drop { position: absolute; inset: 0; z-index: 1; pointer-events: none; }   /* 整片透明的貨架層不能擋住選單板、背包的鍵 */
+.shop-drop :is(button, a, select, input, [tabindex]) { pointer-events: auto; }
+.shop-cab { position: absolute; inset: 0; background: url('assets/shop-cab.webp') 0 0 / 100% 100% no-repeat; }
+.shop-shelf, .shop-stage #catalog, .shop-stage .item-card, .shop-stage .item-card-head, .shop-stage .item-card-badges { display: contents; }
+.shop-stage .item-card :is(h3, p, .item-card-badges .pill:not(.owned-pill)) {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); margin: 0;
+}
+.shop-stage .item-card .owned-pill { display: none; }
+/* 道具圖（選中時外面描一圈金線） */
+.shop-stage .item-card .item-icon {
+  position: absolute; z-index: 1;
+  left: calc(var(--ix) * var(--u)); top: calc(var(--iy) * var(--u));
+  width: calc(52 * var(--u)); height: calc(52 * var(--u));
+  margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none;
+  font-size: 0; color: transparent; cursor: pointer;
+  background: var(--item) calc(2 * var(--u)) calc(2 * var(--u)) / calc(48 * var(--u)) calc(48 * var(--u)) no-repeat;
+}
+.shop-stage .item-card.selected .item-icon {
+  background: var(--item) calc(2 * var(--u)) calc(2 * var(--u)) / calc(48 * var(--u)) calc(48 * var(--u)) no-repeat,
+              var(--sel) 0 0 / 100% 100% no-repeat;
+}
+/* 價格卡＝購買鍵（買不起變灰） */
+.shop-stage .item-card button {
+  position: absolute; z-index: 2;
+  left: calc(var(--cx) * var(--u)); top: calc(var(--cy) * var(--u));
+  width: calc(76 * var(--u)); height: calc(42 * var(--u));
+  margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; min-height: 0;
+  background: var(--card) 0 0 / 100% 100% no-repeat;
+  font-size: 0; color: transparent; cursor: pointer; transform: none; transition: none;
+}
+.shop-stage .item-card button:hover { background: var(--card) 0 0 / 100% 100% no-repeat; transform: none; }
+.shop-stage .item-card button:active { transform: translateY(var(--u)); }
+.shop-stage .item-card button:disabled { background-image: var(--card-off); cursor: default; filter: none; transform: none; opacity: 1; }
+/* ×N 小牌（背包裡有幾個） */
+.shop-stage .item-card[data-count]:not([data-count=""])::after {
+  content: '×' attr(data-count);
+  position: absolute; z-index: 3;
+  left: calc(var(--chr) * var(--u)); top: calc(var(--chb) * var(--u));
+  transform: translate(-100%, -100%);
+  padding: 0 calc(2 * var(--u));
+  height: calc(11 * var(--u)); line-height: calc(11 * var(--u));
+  font-size: calc(10 * var(--u)); letter-spacing: 0;
+  color: #2e1c18; background: #f1e2c0;
+  box-shadow: 0 0 0 var(--u) #2b1d16, inset 0 calc(-1 * var(--u)) 0 #d9bf91;
+  pointer-events: none;
+}
+
+/* 背包（帳號底下、2 欄；多了往下捲） */
+.shop-bag {
+  position: absolute; z-index: 3;
+  left: calc(368 * var(--u)); top: calc(213 * var(--u));
+  width: calc(130 * var(--u)); height: calc(103 * var(--u));
+  background: url('assets/shop-bag.webp') 0 0 / 100% 100% no-repeat;
+}
+.shop-stage #inventory {
+  position: absolute; left: calc(6 * var(--u)); top: calc(26 * var(--u));
+  width: calc(118 * var(--u)); height: calc(70 * var(--u));
+  display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: calc(33 * var(--u)); row-gap: calc(2 * var(--u));
+  overflow-y: auto; scrollbar-width: none;
+}
+.shop-stage #inventory::-webkit-scrollbar { display: none; }
+.shop-stage .bag-row { position: relative; display: block; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+.shop-stage .bag-row .bag-name, .shop-stage .bag-row .pill { display: none; }
+.shop-stage .bag-row .bag-icon {
+  position: absolute; left: 0; top: calc(2 * var(--u));
+  width: calc(24 * var(--u)); height: calc(24 * var(--u));
+  background: var(--icon) 0 0 / 100% 100% no-repeat; font-size: 0; color: transparent;
+}
+.shop-stage .bag-row:not([data-item]) .bag-icon, .shop-stage .bag-row[data-item=fireflyLamp] .bag-icon { background: none; font-size: calc(16 * var(--u)); color: inherit; }
+.shop-stage .bag-row::after {
+  content: '×' attr(data-count);
+  position: absolute; left: calc(14 * var(--u)); top: calc(21 * var(--u));
+  padding: 0 var(--u); height: calc(10 * var(--u)); line-height: calc(10 * var(--u));
+  font-size: calc(10 * var(--u)); letter-spacing: 0; color: #2e1c18; background: #f1e2c0;
+  box-shadow: 0 0 0 var(--u) #2b1d16; pointer-events: none;
+}
+.shop-stage .bag-row button {
+  position: absolute; left: calc(28 * var(--u)); top: calc(5 * var(--u));
+  width: calc(29 * var(--u)); height: calc(18 * var(--u)); min-height: 0;
+  margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none;
+  background: url('assets/shop-use.webp') 0 0 / 100% 100% no-repeat;
+  font-size: 0; color: transparent; cursor: pointer; transform: none;
+}
+.shop-stage .bag-row button:hover { background: url('assets/shop-use.webp') 0 0 / 100% 100% no-repeat; transform: none; }
+.shop-stage .bag-row button:active { transform: translateY(var(--u)); }
+.shop-stage .bag-row button:disabled { background-image: url('assets/shop-use-off.webp'); filter: none; }
+.shop-stage #inventory .empty { grid-column: 1 / -1; margin: calc(20 * var(--u)) 0 0; text-align: center; color: #6b4a33; }
+
+/* 說明框（＝寵物窩對話框位置） */
+.shop-info {
+  position: absolute; z-index: 4;
+  left: calc(132 * var(--u)); top: calc(324 * var(--u));
+  width: calc(366 * var(--u)); height: calc(46 * var(--u));
+  background: url('assets/home-dialog.webp') 0 0 / 100% 100% no-repeat;
+}
+.shop-info p {
+  position: absolute; left: calc(15 * var(--u)); top: 0; bottom: 0; right: calc(44 * var(--u));
+  display: flex; flex-direction: column; justify-content: center;
+  margin: 0; line-height: calc(12 * var(--u)); color: #2e1c18; white-space: normal; overflow: hidden;
+}
+.shop-info[data-item]:not([data-item=""]) p { top: calc(4 * var(--u)); }
+.shop-info-tag {
+  position: absolute; left: calc(10 * var(--u)); top: calc(-13 * var(--u));
+  width: calc(var(--tw) * var(--u)); height: calc(16 * var(--u));
+  background: var(--tag) 0 0 / 100% 100% no-repeat; font-size: 0; color: transparent;
+}
+.shop-info-icon {
+  position: absolute; right: calc(13 * var(--u)); top: calc(11 * var(--u));
+  width: calc(24 * var(--u)); height: calc(24 * var(--u));
+  background: var(--icon) 0 0 / 100% 100% no-repeat;
+}
+.shop-stage #notice, .shop-stage #bag-result { display: none !important; }
+
+/* 使用小窗 */
+.shop-popup-dim { position: absolute; inset: 0; z-index: 9; background: rgba(0, 0, 0, .65); }
+.shop-stage #bag-use {
+  position: absolute; z-index: 10;
+  left: calc(138 * var(--u)); top: calc(134 * var(--u));
+  width: calc(236 * var(--u)); height: calc(121 * var(--u));
+  margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none;
+  background: url('assets/shop-popup.webp') 0 0 / 100% 100% no-repeat;
+}
+.shop-stage #bag-use[hidden] { display: none; }
+.shop-stage #bag-use h3 {
+  position: absolute; left: calc(58 * var(--u)); top: calc(-9 * var(--u));
+  width: calc(120 * var(--u)); height: calc(18 * var(--u)); margin: 0;
+  background: url('assets/ui-plate-maroon-title.webp') 0 0 / 100% 100% no-repeat;
+  color: #f6ecd6; text-align: center; line-height: calc(17 * var(--u)); font-size: calc(10 * var(--u)); white-space: nowrap;
+}
+.shop-stage #bag-use label { position: absolute; left: calc(20 * var(--u)); top: calc(22 * var(--u)); line-height: calc(19 * var(--u)); color: #2e1c18; font-weight: 700; }
+.shop-stage #training-pet {
+  position: absolute; left: calc(70 * var(--u)); top: calc(22 * var(--u));
+  width: calc(146 * var(--u)); height: calc(19 * var(--u)); min-height: 0;
+  margin: 0; padding: 0 calc(16 * var(--u)) 0 calc(5 * var(--u)); border: 0; border-radius: 0; box-shadow: none;
+  appearance: none; -webkit-appearance: none;
+  background: #f1e2c0; box-shadow: inset 0 0 0 var(--u) #2b1d16, inset 0 0 0 calc(2 * var(--u)) #c9a878;
+  font: inherit; font-size: calc(10 * var(--u)); color: #2e1c18; cursor: pointer;
+}
+.shop-stage #training-pet + p::before { content: ''; }
+.shop-stage #bag-use-info {
+  position: absolute; left: calc(20 * var(--u)); top: calc(48 * var(--u)); width: calc(196 * var(--u));
+  margin: 0; line-height: calc(12 * var(--u)); font-size: calc(10 * var(--u)); color: #4a3424; white-space: normal;
+}
+.shop-stage #bag-use .actions { position: absolute; left: 0; right: 0; bottom: calc(8 * var(--u)); display: flex; justify-content: center; gap: calc(10 * var(--u)); margin: 0; }
+.shop-stage #bag-use .actions button {
+  width: calc(86 * var(--u)); height: calc(18 * var(--u)); min-height: 0;
+  margin: 0; padding: 0 0 var(--u); border: 0; border-radius: 0; box-shadow: none;
+  font: inherit; font-size: calc(10 * var(--u)); line-height: calc(17 * var(--u)); cursor: pointer; transform: none; white-space: nowrap; overflow: hidden;
+}
+.shop-stage #confirm-use { background: url('assets/ui-plate-maroon-btn.webp') 0 0 / 100% 100% no-repeat; color: #f6ecd6; }
+.shop-stage #confirm-use:active { background-image: url('assets/ui-plate-maroon-btn-press.webp'); }
+.shop-stage #confirm-use:disabled { filter: grayscale(.7) brightness(.9); cursor: default; }
+.shop-stage #cancel-use { background: url('assets/ui-plate-parch-btn.webp') 0 0 / 100% 100% no-repeat; color: #2e1c18; }
+.shop-stage #cancel-use:active { background-image: url('assets/ui-plate-parch-btn-press.webp'); }
+
+/* 進場：貨架從上面掉下來被鏈子拉住彈幾下，背包從右邊滑進來，說明框從下面跳上來 */
+@keyframes shop-drop {
+  0% { transform: translateY(calc(-376 * var(--u))); animation-timing-function: cubic-bezier(.55, 0, 1, .45); }
+  33% { transform: translateY(calc(1 * var(--u))); animation-timing-function: steps(1); }
+  37% { transform: translate(0, calc(2 * var(--u))); }
+  41% { transform: translate(calc(-1 * var(--u)), calc(2 * var(--u))); }
+  45% { transform: translate(calc(-1 * var(--u)), calc(1 * var(--u))); }
+  49% { transform: translate(calc(-1 * var(--u)), 0); }
+  53% { transform: translate(calc(-1 * var(--u)), calc(-1 * var(--u))); }
+  57% { transform: translate(0, calc(-2 * var(--u))); }
+  61% { transform: translate(calc(1 * var(--u)), calc(-2 * var(--u))); }
+  65% { transform: translate(calc(1 * var(--u)), calc(-1 * var(--u))); }
+  69% { transform: translate(calc(1 * var(--u)), 0); }
+  73% { transform: translate(0, calc(1 * var(--u))); }
+  77% { transform: translate(calc(-1 * var(--u)), calc(1 * var(--u))); }
+  81% { transform: translate(0, 0); }
+  100% { transform: none; }
+}
+@keyframes shop-goods-hop { 0%, 40% { translate: 0 0; } 46% { translate: 0 calc(-1 * var(--u)); } 52%, 58% { translate: 0 calc(-2 * var(--u)); } 64% { translate: 0 calc(-1 * var(--u)); } 70%, 100% { translate: 0 0; } }
+@keyframes shop-bag-in { 0% { transform: translateX(calc(150 * var(--u))); } 75% { transform: translateX(calc(-3 * var(--u))); } 100% { transform: none; } }
+@keyframes shop-info-in { 0% { transform: translateY(calc(70 * var(--u))); } 70% { transform: translateY(calc(-2 * var(--u))); } 100% { transform: none; } }
+.shop-drop { animation: shop-drop .9s both; }
+.shop-stage .item-card .item-icon { animation: shop-goods-hop .9s both steps(1); }
+.shop-bag { animation: shop-bag-in .4s .3s both cubic-bezier(.2, .7, .3, 1); }
+.shop-info { animation: shop-info-in .35s .56s both cubic-bezier(.2, .7, .3, 1); }
+@media (prefers-reduced-motion: reduce) { .shop-drop, .shop-stage .item-card .item-icon, .shop-bag, .shop-info { animation: none; } }
+.shop-stage [data-item=tonic] { --ix: 81; --iy: 76; --cx: 69; --cy: 126; --chr: 128; --chb: 123; --tw: 48; --item: url('assets/shop-item-tonic.webp'); --sel: url('assets/shop-sel-tonic.webp'); --card: url('assets/shop-card-tonic.webp'); --card-off: url('assets/shop-card-tonic-off.webp'); --tag: url('assets/shop-tag-tonic.webp'); --icon: url('assets/shop-icon-tonic.webp'); }
+.shop-stage [data-item=tea] { --ix: 161; --iy: 82; --cx: 149; --cy: 126; --chr: 212; --chb: 123; --tw: 48; --item: url('assets/shop-item-tea.webp'); --sel: url('assets/shop-sel-tea.webp'); --card: url('assets/shop-card-tea.webp'); --card-off: url('assets/shop-card-tea-off.webp'); --tag: url('assets/shop-tag-tea.webp'); --icon: url('assets/shop-icon-tea.webp'); }
+.shop-stage [data-item=cushion] { --ix: 241; --iy: 79; --cx: 229; --cy: 126; --chr: 291; --chb: 123; --tw: 59; --item: url('assets/shop-item-cushion.webp'); --sel: url('assets/shop-sel-cushion.webp'); --card: url('assets/shop-card-cushion.webp'); --card-off: url('assets/shop-card-cushion-off.webp'); --tag: url('assets/shop-tag-cushion.webp'); --icon: url('assets/shop-icon-cushion.webp'); }
+.shop-stage [data-item=staminaSeed] { --ix: 41; --iy: 192; --cx: 29; --cy: 242; --chr: 86; --chb: 239; --tw: 48; --item: url('assets/shop-item-stamina-seed.webp'); --sel: url('assets/shop-sel-stamina-seed.webp'); --card: url('assets/shop-card-stamina-seed.webp'); --card-off: url('assets/shop-card-stamina-seed-off.webp'); --tag: url('assets/shop-tag-stamina-seed.webp'); --icon: url('assets/shop-icon-stamina-seed.webp'); }
+.shop-stage [data-item=courageSeed] { --ix: 121; --iy: 193; --cx: 109; --cy: 242; --chr: 167; --chb: 239; --tw: 48; --item: url('assets/shop-item-courage-seed.webp'); --sel: url('assets/shop-sel-courage-seed.webp'); --card: url('assets/shop-card-courage-seed.webp'); --card-off: url('assets/shop-card-courage-seed-off.webp'); --tag: url('assets/shop-tag-courage-seed.webp'); --icon: url('assets/shop-icon-courage-seed.webp'); }
+.shop-stage [data-item=badge] { --ix: 201; --iy: 191; --cx: 189; --cy: 242; --chr: 246; --chb: 239; --tw: 59; --item: url('assets/shop-item-badge.webp'); --sel: url('assets/shop-sel-badge.webp'); --card: url('assets/shop-card-badge.webp'); --card-off: url('assets/shop-card-badge-off.webp'); --tag: url('assets/shop-tag-badge.webp'); --icon: url('assets/shop-icon-badge.webp'); }
+.shop-stage [data-item=treat] { --ix: 281; --iy: 192; --cx: 269; --cy: 242; --chr: 332; --chb: 239; --tw: 59; --item: url('assets/shop-item-treat.webp'); --sel: url('assets/shop-sel-treat.webp'); --card: url('assets/shop-card-treat.webp'); --card-off: url('assets/shop-card-treat-off.webp'); --tag: url('assets/shop-tag-treat.webp'); --icon: url('assets/shop-icon-treat.webp'); }
+
+/* =====================================================================
+   夥伴手札 v7 粗顆粒（試玩版）：書 421×310 美術格放在 (46,47)，書背在畫面正中
+   相簿＝第一頁（24 格照片），點照片翻到那隻那頁；點書外面或吊牌收起來
+   ===================================================================== */
+.pixel-page .journal-sheet {
+  position: absolute; inset: 0; left: 0; top: 0; width: 100%; height: 100%;
+  z-index: 6; overflow: visible; padding: 0; background: none; border: 0; outline: 0; box-shadow: none;
+}
+.pixel-page .journal-sheet * { box-sizing: border-box; }
+.pixel-page .journal-dim { position: absolute; inset: 0; background: rgba(0, 0, 0, .65); cursor: pointer; }
+/* 書在 46,47（定案 示意_相簿_在畫面上）。之前寫 40 是因為 Demo 的 .collection 多了 13.6px 上邊距（≈6.8 格），兩個加起來剛好 46.8；
+   現在上邊距拿掉（它不跟美術格走，3 倍時會變 9 格、還讓變暗那層上面露出一條），書直接放 47 */
+.pixel-page .journal-book {
+  position: absolute; left: calc(46 * var(--u)); top: calc(47 * var(--u));
+  width: calc(421 * var(--u)); height: calc(310 * var(--u));
+  color: #3d302c; font-size: calc(10 * var(--u)); line-height: calc(11 * var(--u)); letter-spacing: 0;
+}
+.pixel-page .journal-book > * { position: absolute; }
+.pixel-page .journal-bg { inset: 0; background: url('assets/journal-album.webp') 0 0 / 100% 100% no-repeat; }
+.pixel-page .journal-sheet[data-mode="page"] .journal-bg { background-image: url('assets/journal-page.webp'); }
+.pixel-page .journal-tab, .pixel-page .journal-close {
+  margin: 0; padding: 0; border: 0; background: none; box-shadow: none; min-height: 0; min-width: 0;
+  font-size: 0; color: transparent; cursor: pointer; transform: none;
+}
+.pixel-page .journal-tab { left: calc(48 * var(--u)); top: calc(18 * var(--u)); width: calc(31 * var(--u)); height: calc(17 * var(--u)); }
+.pixel-page .journal-sheet[data-mode="album"] .journal-tab { cursor: default; }
+.pixel-page .journal-close { left: calc(220 * var(--u)); top: calc(264 * var(--u)); width: calc(22 * var(--u)); height: calc(42 * var(--u)); }
+.pixel-page .journal-book .section-head { inset: 0; margin: 0; display: block; pointer-events: none; }
+.pixel-page .journal-book .section-head h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); margin: 0; }
+/* 「已有 n / 24 隻」：定案是整串字的「墨」在右頁 224～383 裡置中（journal.js 量字算 --cx）、墨線色 k。
+   .pill 是 flex，前後的「已有 」「 隻」會變成各自的格子、空白被吃掉 → 改回一般一行字、空白照留 */
+.pixel-page .journal-book #pet-count {
+  position: absolute; left: calc(224 * var(--u)); top: calc(44 * var(--u)); width: calc(160 * var(--u)); height: calc(11 * var(--u));
+  display: block; padding: 0; border: 0; border-radius: 0; background: none; color: #1b1214; font: inherit; line-height: calc(11 * var(--u));
+  text-align: left; text-indent: calc(var(--cx, 38) * var(--u)); white-space: pre; letter-spacing: var(--u); overflow: visible;
+}
+.pixel-page .journal-book #pet-count::before { content: '已有 '; }
+.pixel-page .journal-book #pet-count::after { content: ' 隻'; }
+.pixel-page .journal-sheet[data-mode="page"] :is(#pet-count, #pet-list) { display: none; }
+.pixel-page .journal-sheet[data-mode="album"] #pet-detail { display: none; }
+
+/* 相簿照片：圖已含白框、背景色、寵物和相片角，名字由網頁寫在照片下緣 */
+.pixel-page .journal-book #pet-list { inset: 0; margin: 0; display: block; pointer-events: none; }
+.pixel-page .journal-book .pet-tab {
+  position: absolute; width: calc(39 * var(--u)); height: calc(55 * var(--u));
+  margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; min-height: 0; min-width: 0;
+  left: calc(var(--tx, 36) * var(--u)); top: calc(var(--ty, 69) * var(--u));
+  background: url('assets/journal-photo-fox.webp') 0 0 / 100% 100% no-repeat;
+  pointer-events: auto; cursor: pointer; transform: none; color: #3d302c; font: inherit;
+}
+/* 照片影子：定案是照片右邊、下面各 1 格，顏色是底下那張紙「深一階」（不是半透明咖啡色，相片角和紅筆圈也沒有影子）。
+   影子從定案相簿逐格取出（journal-photo-shadow，整頁大小），每張照片只露出自己那一格的範圍 */
+.pixel-page .journal-book .pet-tab::before {
+  content: ''; position: absolute; left: 0; top: 0; width: calc(39 * var(--u)); height: calc(55 * var(--u));
+  background: url('assets/journal-photo-shadow.webp') calc(var(--tx, 36) * -1 * var(--u)) calc(var(--ty, 69) * -1 * var(--u)) / calc(421 * var(--u)) calc(310 * var(--u)) no-repeat;
+  pointer-events: none;
+}
+.pixel-page .journal-book .pet-tab:active::before { display: none; }
+.pixel-page .journal-book .pet-tab[data-species="cat"] { background-image: url('assets/journal-photo-cat.webp'); }
+.pixel-page .journal-book .pet-tab[data-species="dragon"] { background-image: url('assets/journal-photo-dragon.webp'); }
+.pixel-page .journal-book .pet-tab[data-species="rabbit"] { background-image: url('assets/journal-photo-rabbit.webp'); }
+.pixel-page .journal-book .pet-tab:active { transform: translateY(var(--u)); filter: none; }
+.pixel-page .journal-book .pet-tab:disabled { cursor: default; }
+.pixel-page .journal-book .pet-tab .pet-art { display: none; }
+/* 照片名字：定案 put_c 把名字的「墨」在照片下緣 2～34（按鍵座標）裡置中、字距 1 格（journal.js 量字算 --nx） */
+.pixel-page .journal-book .pet-tab span:not(.pet-art) {
+  position: absolute; left: 0; right: 0; top: calc(38 * var(--u)); height: calc(13 * var(--u));
+  line-height: calc(13 * var(--u)); text-align: left; text-indent: calc(var(--nx, 2) * var(--u)); letter-spacing: var(--u);
+  white-space: nowrap; overflow: hidden; color: #3d302c;
+}
+
+.pixel-page .journal-book .pet-tab[aria-pressed="true"]::after {
+  content: ''; position: absolute; left: calc(-2 * var(--u)); top: calc(-3 * var(--u));
+  width: calc(41 * var(--u)); height: calc(58 * var(--u));
+  background: url('assets/journal-loop.webp') 0 0 / 100% 100% no-repeat; pointer-events: none;
+}
+.pixel-page .journal-book .pet-tab:nth-child(1) { --tx: 36; --ty: 69; }
+.pixel-page .journal-book .pet-tab:nth-child(2) { --tx: 78; --ty: 69; }
+.pixel-page .journal-book .pet-tab:nth-child(3) { --tx: 119; --ty: 69; }
+.pixel-page .journal-book .pet-tab:nth-child(4) { --tx: 161; --ty: 69; }
+.pixel-page .journal-book .pet-tab:nth-child(5) { --tx: 36; --ty: 130; }
+.pixel-page .journal-book .pet-tab:nth-child(6) { --tx: 78; --ty: 130; }
+.pixel-page .journal-book .pet-tab:nth-child(7) { --tx: 119; --ty: 130; }
+.pixel-page .journal-book .pet-tab:nth-child(8) { --tx: 161; --ty: 130; }
+.pixel-page .journal-book .pet-tab:nth-child(9) { --tx: 36; --ty: 191; }
+.pixel-page .journal-book .pet-tab:nth-child(10) { --tx: 78; --ty: 191; }
+.pixel-page .journal-book .pet-tab:nth-child(11) { --tx: 119; --ty: 191; }
+.pixel-page .journal-book .pet-tab:nth-child(12) { --tx: 161; --ty: 191; }
+.pixel-page .journal-book .pet-tab:nth-child(13) { --tx: 223; --ty: 69; }
+.pixel-page .journal-book .pet-tab:nth-child(14) { --tx: 265; --ty: 69; }
+.pixel-page .journal-book .pet-tab:nth-child(15) { --tx: 306; --ty: 69; }
+.pixel-page .journal-book .pet-tab:nth-child(16) { --tx: 348; --ty: 69; }
+.pixel-page .journal-book .pet-tab:nth-child(17) { --tx: 223; --ty: 130; }
+.pixel-page .journal-book .pet-tab:nth-child(18) { --tx: 265; --ty: 130; }
+.pixel-page .journal-book .pet-tab:nth-child(19) { --tx: 306; --ty: 130; }
+.pixel-page .journal-book .pet-tab:nth-child(20) { --tx: 348; --ty: 130; }
+.pixel-page .journal-book .pet-tab:nth-child(21) { --tx: 223; --ty: 191; }
+.pixel-page .journal-book .pet-tab:nth-child(22) { --tx: 265; --ty: 191; }
+.pixel-page .journal-book .pet-tab:nth-child(23) { --tx: 306; --ty: 191; }
+.pixel-page .journal-book .pet-tab:nth-child(24) { --tx: 348; --ty: 191; }
+
+/* 夥伴那頁：左頁 x 37–196、右頁 x 224–383（書的美術格），頁頂 y 35 */
+.pixel-page .journal-book #pet-detail { inset: 0; margin: 0; padding: 0; }
+.pixel-page .journal-book #pet-detail > * { position: absolute; margin: 0; }
+.pixel-page .journal-book #pet-detail :is(p, h3, strong, small) { font: inherit; margin: 0; letter-spacing: 0; }
+.pixel-page .journal-book #pet-detail :is(.personality-note, .actions, .individual-values > summary, .individual-values > .fine-print, .edit-pet > summary, .edit-pet > .fine-print) { display: none; }
+.pixel-page .journal-book #pet-detail .empty { left: calc(37 * var(--u)); top: calc(70 * var(--u)); width: calc(160 * var(--u)); text-align: center; }
+.pixel-page .journal-book .pet-profile { left: 0; top: 0; width: 100%; height: 0; display: block; padding: 0; border: 0; background: none; }
+.pixel-page .journal-book .pet-profile > * { position: absolute; margin: 0; }
+.pixel-page .journal-book .pet-profile .avatar {
+  left: calc(39 * var(--u)); top: calc(66 * var(--u)); width: calc(38 * var(--u)); height: calc(38 * var(--u));
+  border: 0; border-radius: 0; box-shadow: none; background: url('assets/journal-pet-fox.webp') 50% 50% / calc(29 * var(--u)) calc(31 * var(--u)) no-repeat;
+  animation: none; transform: none;
+}
+.pixel-page .journal-book #pet-detail[data-species="cat"] .avatar { background-image: url('assets/journal-pet-cat.webp'); background-size: calc(27 * var(--u)) calc(31 * var(--u)); }
+.pixel-page .journal-book #pet-detail[data-species="dragon"] .avatar { background-image: url('assets/journal-pet-dragon.webp'); background-size: calc(30 * var(--u)) calc(31 * var(--u)); }
+.pixel-page .journal-book #pet-detail[data-species="rabbit"] .avatar { background-image: url('assets/journal-pet-rabbit.webp'); background-size: calc(22 * var(--u)) calc(31 * var(--u)); }
+.pixel-page .journal-book .profile-name { left: calc(87 * var(--u)); top: calc(64 * var(--u)); width: calc(110 * var(--u)); }
+.pixel-page .journal-book .profile-name h3 { color: #3d302c; height: calc(11 * var(--u)); white-space: nowrap; overflow: hidden; }
+.pixel-page .journal-book .profile-name p { position: absolute; top: calc(12 * var(--u)); left: 0; color: #8c5a33; white-space: nowrap; }
+.pixel-page .journal-book .journal-personality { position: absolute; top: calc(24 * var(--u)); left: 0; display: flex; align-items: center; gap: calc(4 * var(--u)); }
+.pixel-page .journal-book .journal-label { color: #7a2430; }
+.pixel-page .journal-book .pet-profile > .pill {
+  left: calc(37 * var(--u)); top: calc(110 * var(--u)); padding: 0; border: 0; background: none; color: #3d302c; font: inherit; letter-spacing: 0;
+}
+.pixel-page .journal-book #pet-detail > .fine-print { left: calc(37 * var(--u)); top: calc(129 * var(--u)); width: calc(160 * var(--u)); color: #3d302c; line-height: calc(11 * var(--u)); }
+.pixel-page .journal-book #pet-detail > .fine-print strong { display: block; color: #7a2430; margin-bottom: 0; }
+.pixel-page .journal-book #pet-detail > .traits { left: calc(37 * var(--u)); top: calc(176 * var(--u)); width: calc(160 * var(--u)); display: flex; justify-content: space-between; gap: 0; }
+/* 小牌（性格、隱藏個性）：羊皮紙牌九宮格 */
+.pixel-page .journal-book .pet-tip { position: relative; display: inline-block; }
+.pixel-page .journal-book .pet-tip-label, .pixel-page .journal-book .pet-tip-label.pill, .pixel-page .journal-book .pet-tip-label.pill:hover {
+  height: calc(16 * var(--u)); padding: 0 calc(4 * var(--u)); margin: 0; min-height: 0;
+  border-style: solid; border-width: calc(4 * var(--u)) calc(4 * var(--u)) calc(5 * var(--u));
+  border-image: url('assets/journal-chip.webp') 4 4 5 fill / calc(4 * var(--u)) calc(4 * var(--u)) calc(5 * var(--u)) stretch;
+  background: none; border-radius: 0; box-shadow: none; color: #2e1c18; font: inherit; line-height: calc(7 * var(--u)); letter-spacing: 0; cursor: help;
+}
+.pixel-page .journal-book .pet-tip-label:active { transform: translateY(var(--u)); }
+/* 小牌的說明小窗（12-21 修：原本字距 0、行高 12 → 字黏成一團、基線落半格）
+   字距 1、行高 13（基線＝行頂＋9）；一行剛好 12 個字：寬 143＝框 1＋左 5＋12 字×11＋右 4＋框 1（最後一個字後面的字距算右邊那 1 格）
+   上下：框 1＋3＋行頂到墨 2 ＝ 墨離框 5，跟左右一樣。左右位置由 journal.js 算整數格（置中在小牌下、不超出左頁 37～196） */
+.pixel-page .journal-book .pet-tip-copy {
+  display: none; position: absolute; left: calc(var(--tl, 0) * var(--u)); right: auto; top: calc(18 * var(--u)); z-index: 5; width: calc(143 * var(--u)); box-sizing: border-box;
+  padding: calc(3 * var(--u)) calc(4 * var(--u)) calc(3 * var(--u)) calc(5 * var(--u)); background: #f8f3e6; color: #3d302c; border: var(--u) solid #2e1c18;
+  box-shadow: var(--u) var(--u) 0 rgba(46, 28, 24, .45); border-radius: 0; transform: none;
+  font: inherit; font-size: calc(10 * var(--u)); line-height: calc(13 * var(--u)); letter-spacing: var(--u); white-space: normal; text-align: left;
+}
+.pixel-page .journal-book .pet-tip:is(:hover, :focus-within) .pet-tip-copy { display: block; }
+/* 改名、放生 */
+.pixel-page .journal-book .edit-pet { left: 0; top: 0; width: 0; height: 0; border: 0; padding: 0; background: none; }
+.pixel-page .journal-book .edit-pet .inline { position: absolute; left: calc(60 * var(--u)); top: calc(202 * var(--u)); width: calc(137 * var(--u)); display: block; margin: 0; }
+.pixel-page .journal-book .edit-pet input {
+  position: absolute; left: 0; top: 0; width: calc(70 * var(--u)); height: calc(15 * var(--u)); margin: 0;
+  padding: 0 calc(4 * var(--u)) 0 calc(5 * var(--u)); border: 0; border-radius: 0; box-shadow: none; outline: 0;
+  background: url('assets/journal-input.webp') 0 0 / 100% 100% no-repeat; color: #3d302c; font: inherit; letter-spacing: 0; line-height: calc(15 * var(--u));
+}
+.pixel-page .journal-book .edit-pet input:focus { outline: var(--u) solid #c9a35a; outline-offset: 0; }
+.pixel-page .journal-book :is(.edit-pet button, .journal-train) {
+  position: absolute; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; min-height: 0; min-width: 0;
+  font-size: 0; color: transparent; cursor: pointer; transform: none; text-decoration: none;
+  background: url('assets/journal-btn-save.webp') 0 0 / 100% 100% no-repeat; width: calc(53 * var(--u)); height: calc(16 * var(--u));
+}
+.pixel-page .journal-book .edit-pet .inline button { left: calc(84 * var(--u)); top: 0; }
+.pixel-page .journal-book .edit-pet > button.danger { left: calc(37 * var(--u)); top: calc(221 * var(--u)); background-image: url('assets/journal-btn-release.webp'); }
+.pixel-page .journal-book #pet-detail > .journal-train { left: calc(224 * var(--u)); top: calc(213 * var(--u)); width: calc(64 * var(--u)); background-image: url('assets/journal-btn-train.webp'); }
+.pixel-page .journal-book :is(.edit-pet button, .journal-train):active { transform: translateY(var(--u)); clip-path: inset(0 0 var(--u) 0); }
+.pixel-page .journal-book .edit-pet button:disabled { filter: grayscale(.8) opacity(.55); cursor: not-allowed; transform: none; clip-path: none; }
+/* 右頁：目前數值 4 條 */
+.pixel-page .journal-book .pet-current-stats { left: calc(224 * var(--u)); top: calc(63 * var(--u)); width: calc(160 * var(--u)); display: block; gap: 0; }
+.pixel-page .journal-book .pet-current-stats > p { position: absolute; left: 0; top: calc(56 * var(--u)); color: #8c5a33; }
+.pixel-page .journal-book .meter { position: relative; height: calc(14 * var(--u)); margin: 0; padding: 0; background: none; border: 0; }
+.pixel-page .journal-book .meter-label { display: block; position: absolute; inset: 0; margin: 0; font: inherit; color: #3d302c; }
+.pixel-page .journal-book .meter-label span:first-child { position: absolute; left: 0; top: 0; }
+.pixel-page .journal-book .meter-label span:last-child { position: absolute; right: 0; top: 0; word-spacing: calc(-4 * var(--u)); letter-spacing: 0; }
+.pixel-page .journal-book .meter progress {
+  position: absolute; left: calc(25 * var(--u)); top: calc(2 * var(--u)); width: calc(95 * var(--u)); height: calc(6 * var(--u));
+  -webkit-appearance: none; appearance: none; border: 0; border-radius: 0; margin: 0; padding: 0;
+  background: url('assets/journal-bar-empty.webp') 0 0 / calc(95 * var(--u)) 100% no-repeat; --bar: url('assets/journal-bar-stamina.webp');
+}
+.pixel-page .journal-book .meter progress::-webkit-progress-bar { background: transparent; border-radius: 0; }
+.pixel-page .journal-book .meter progress::-webkit-progress-value { background: var(--bar) 0 0 / calc(95 * var(--u)) 100% no-repeat; border-radius: 0; }
+.pixel-page .journal-book .meter progress::-moz-progress-bar { background: var(--bar) 0 0 / calc(95 * var(--u)) 100% no-repeat; }
+.pixel-page .journal-book .meter progress.courage { --bar: url('assets/journal-bar-courage.webp'); }
+.pixel-page .journal-book .meter progress.patience { --bar: url('assets/journal-bar-patience.webp'); }
+.pixel-page .journal-book .meter progress.xp { --bar: url('assets/journal-bar-xp.webp'); }
+/* 右頁：天賦 3 項（每 5 點一格，10 格） */
+.pixel-page .journal-book .individual-values { left: calc(224 * var(--u)); top: calc(139 * var(--u)); width: calc(160 * var(--u)); border: 0; padding: 0; background: none; }
+.pixel-page .journal-book .individual-stat-cards { display: block; margin: 0; }
+.pixel-page .journal-book .individual-stat { position: relative; height: calc(24 * var(--u)); margin: 0; padding: 0; border: 0; background: none; }
+.pixel-page .journal-book .individual-stat strong { display: block; position: relative; height: calc(11 * var(--u)); color: #3d302c; }
+.pixel-page .journal-book .iv-name { position: absolute; left: 0; top: 0; }
+.pixel-page .journal-book .iv-value { position: absolute; right: 0; top: 0; }
+.pixel-page .journal-book .iv-bar {
+  position: absolute; left: calc(25 * var(--u)); top: calc(2 * var(--u)); width: calc(60 * var(--u)); height: calc(5 * var(--u));
+  background: url('assets/journal-iv-full.webp') 0 0 / calc(60 * var(--u)) 100% no-repeat;
+}
+.pixel-page .journal-book .iv-bar::after {
+  content: ''; position: absolute; top: 0; height: 100%; left: calc(var(--n, 0) * 6 * var(--u)); right: 0;
+  background: url('assets/journal-iv-empty.webp') calc(var(--n, 0) * -6 * var(--u)) 0 / calc(60 * var(--u)) 100% no-repeat;
+}
+.pixel-page .journal-book .individual-stat small { position: absolute; left: calc(25 * var(--u)); top: calc(11 * var(--u)); color: #8c5a33; white-space: nowrap; }
+
+/* 打開：合起來的書從下面滑上來，封面以書背為軸翻開 */
+.pixel-page .journal-cover { left: calc(210 * var(--u)); top: 0; width: calc(211 * var(--u)); height: calc(310 * var(--u)); background: url('assets/journal-cover.webp') 0 0 / 100% 100% no-repeat; transform-origin: 0 50%; display: none; backface-visibility: hidden; }
+.pixel-page .journal-flip { left: calc(210 * var(--u)); top: 0; width: calc(211 * var(--u)); height: calc(310 * var(--u)); background: url('assets/journal-album.webp') calc(-210 * var(--u)) 0 / calc(421 * var(--u)) 100% no-repeat; transform-origin: 0 50%; display: none; backface-visibility: hidden; }
+.pixel-page .journal-book.flip-from-page .journal-flip { background-image: url('assets/journal-page.webp'); }
+.pixel-page .journal-book.opening { animation: journal-up .5s steps(8, end) both; }
+.pixel-page .journal-book.opening > :not(.journal-cover) { animation: journal-left-hidden 1.1s steps(1, end) both; }
+.pixel-page .journal-book.opening .journal-cover { display: block; animation: journal-cover-open .6s .5s steps(6, end) both; }
+.pixel-page .journal-sheet:has(.journal-book.opening) .journal-dim { animation: journal-dim-in .5s steps(5, end) both; }
+.pixel-page .journal-book.flipping .journal-flip { display: block; animation: journal-page-flip .55s steps(7, end) both; }
+.pixel-page .journal-book.flip-from-album .journal-flip ~ .journal-close { }
+@keyframes journal-up { from { transform: translateY(calc(330 * var(--u))); } to { transform: none; } }
+@keyframes journal-left-hidden { 0% { clip-path: inset(0 0 0 calc(210 * var(--u))); } 72% { clip-path: none; } 100% { clip-path: none; } }
+@keyframes journal-cover-open { from { transform: perspective(calc(900 * var(--u))) rotateY(0deg); } to { transform: perspective(calc(900 * var(--u))) rotateY(-180deg); visibility: hidden; } }
+@keyframes journal-page-flip { from { transform: perspective(calc(900 * var(--u))) rotateY(0deg); } to { transform: perspective(calc(900 * var(--u))) rotateY(-180deg); } }
+@keyframes journal-dim-in { from { opacity: 0; } to { opacity: 1; } }
+
+
+/* 試玩版：照顧道具（像素圖示＋數量小牌）見上面「照顧道具」；用完（×0）時 journal.js 補一個不能按的空位，跟定案一樣顯示 ×0 */
+.pixel-page .home-care button[data-item]:disabled { cursor: default; filter: none; }
+.pixel-page .journal-book #pet-detail { pointer-events: none; }
+.pixel-page .journal-book #pet-detail > * { pointer-events: auto; }
+.pixel-page .journal-book .pet-profile { pointer-events: none; }
+.pixel-page .journal-book .pet-profile > * { pointer-events: auto; }
+.pixel-page .journal-book .edit-pet { pointer-events: none; }
+.pixel-page .journal-book .edit-pet > * { pointer-events: auto; }
+.pixel-page .journal-book .pet-tip-label, .pixel-page .journal-book .pet-tip-label.pill, .pixel-page .journal-book .pet-tip-label.pill:hover { padding: 0 var(--u); }
+.pixel-page .journal-book #pet-count::before { content: '已有 '; }
+.pixel-page .journal-book #pet-count::after { content: ' 隻'; }
+.pixel-page #home-care button[data-item] { font-size: 0; padding: 0; min-height: 0; }
+/* Demo 的 #home-care { margin: 6px 0 } 是 id 規則，會把照顧道具整排往下推 6px（不跟美術格走） */
+.pixel-page #home-care { margin: 0; }
+.pixel-page .journal-book #pet-detail > .traits { z-index: 3; }
+.pixel-page .journal-book .profile-name { z-index: 3; }
+.pixel-page .journal-flip { left: calc(211 * var(--u)); top: calc(35 * var(--u)); width: calc(180 * var(--u)); height: calc(221 * var(--u)); background-position: calc(-211 * var(--u)) calc(-35 * var(--u)); }
+.pixel-page :is(.journal-tab, .journal-close), .pixel-page :is(.journal-tab, .journal-close):is(:hover, :focus, :active) { background: none !important; box-shadow: none !important; transform: none !important; }
+.pixel-page .journal-book .pet-tip-copy { bottom: auto; max-width: none; height: auto; font-weight: 700; }
+.pixel-page .journal-book .pet-tip-copy { pointer-events: none; }
+
+/* =====================================================================
+   提示條、確認視窗 v7 粗顆粒（pixel-ui.js 接 #notice 和 confirm()）
+   ===================================================================== */
+.pixel-page .stage #notice {
+  position: absolute; z-index: 30; left: 50%; top: calc(14 * var(--u)); transform: translateX(-50%);
+  display: block; visibility: hidden; margin: 0; max-width: calc(440 * var(--u));
+  height: calc(22 * var(--u)); padding: 0 calc(12 * var(--u)) 0 calc(27 * var(--u));
+  border-style: solid; border-width: calc(5 * var(--u)) calc(5 * var(--u)) calc(6 * var(--u));
+  border-image: url('assets/ui-toast-ok.webp') 5 5 6 fill / calc(5 * var(--u)) calc(5 * var(--u)) calc(6 * var(--u)) stretch;
+  border-radius: 0; background: none; box-shadow: none;
+  color: #2e1c18; font: inherit; font-size: calc(10 * var(--u)); line-height: calc(11 * var(--u)); letter-spacing: 0;
+  white-space: nowrap; overflow: hidden; text-overflow: clip; cursor: pointer;
+}
+.pixel-page .stage #notice::before {
+  content: ''; position: absolute; left: calc(5 * var(--u)); top: calc(1 * var(--u)); width: calc(10 * var(--u)); height: calc(9 * var(--u));
+  background: url('assets/ui-toast-check.webp') 0 0 / 100% 100% no-repeat;
+}
+.pixel-page .stage #notice.error { color: #f6ecd6; border-image-source: url('assets/ui-toast-err.webp'); }
+.pixel-page .stage #notice.error::before { width: calc(9 * var(--u)); background-image: url('assets/ui-toast-bang.webp'); }
+.pixel-page .stage #notice.toast-on { visibility: visible; animation: ui-toast-in .3s steps(3, end) both; }
+.pixel-page .stage #notice[hidden] { display: none; }
+@keyframes ui-toast-in { from { transform: translate(-50%, calc(-30 * var(--u))); } to { transform: translate(-50%, 0); } }
+.shop-stage #notice { display: none !important; }
+
+.ui-confirm-dim { position: absolute; inset: 0; z-index: 40; background: rgba(0, 0, 0, .65); }
+.ui-confirm {
+  position: absolute; z-index: 41; left: 50%; top: 50%; transform: translate(-50%, calc(-50% + 4 * var(--u)));
+  min-width: calc(194 * var(--u)); padding: calc(14 * var(--u)) calc(20 * var(--u)) calc(9 * var(--u));
+  border-style: solid; border-width: calc(5 * var(--u)) calc(5 * var(--u)) calc(6 * var(--u));
+  border-image: url('assets/ui-confirm-frame.webp') 5 5 6 fill / calc(5 * var(--u)) calc(5 * var(--u)) calc(6 * var(--u)) stretch;
+  color: #2e1c18; font: inherit; font-size: calc(10 * var(--u)); line-height: calc(13 * var(--u)); letter-spacing: 0;
+  display: flex; flex-direction: column; align-items: center;
+}
+.ui-confirm[hidden], .ui-confirm-dim[hidden] { display: none; }
+.ui-confirm-title {
+  position: absolute; left: 50%; top: calc(-14 * var(--u)); transform: translateX(-50%); margin: 0;
+  height: calc(18 * var(--u)); padding: 0 calc(6 * var(--u)); white-space: nowrap;
+  border-style: solid; border-width: calc(4 * var(--u)) calc(4 * var(--u)) calc(5 * var(--u));
+  border-image: url('assets/ui-confirm-title.webp') 4 4 5 fill / calc(4 * var(--u)) calc(4 * var(--u)) calc(5 * var(--u)) stretch;
+  color: #f6ecd6; font: inherit; font-size: calc(10 * var(--u)); line-height: calc(9 * var(--u)); letter-spacing: var(--u);
+}
+.ui-confirm-row { display: flex; align-items: center; gap: calc(8 * var(--u)); margin-top: calc(6 * var(--u)); }
+.ui-confirm-pet { width: calc(30 * var(--u)); height: calc(31 * var(--u)); background: url('assets/journal-pet-fox.webp') 50% 100% / auto 100% no-repeat; }
+.ui-confirm-pet[hidden] { display: none; }
+.ui-confirm-pet[data-species="cat"] { background-image: url('assets/journal-pet-cat.webp'); }
+.ui-confirm-pet[data-species="dragon"] { background-image: url('assets/journal-pet-dragon.webp'); }
+.ui-confirm-pet[data-species="rabbit"] { background-image: url('assets/journal-pet-rabbit.webp'); }
+.ui-confirm-text { margin: 0; display: flex; flex-direction: column; gap: calc(2 * var(--u)); }
+.ui-confirm-text span:first-child { color: #2e1c18; }
+.ui-confirm-text span:not(:first-child) { color: #5c3f2a; }
+.ui-confirm-buttons { display: flex; gap: calc(12 * var(--u)); margin-top: calc(12 * var(--u)); }
+.ui-confirm-buttons button {
+  height: calc(18 * var(--u)); margin: 0; padding: 0 calc(4 * var(--u)); min-height: 0; min-width: 0; box-shadow: none; transform: none;
+  border-style: solid; border-width: calc(4 * var(--u)) calc(4 * var(--u)) calc(5 * var(--u)); border-radius: 0; background: none;
+  border-image: url('assets/ui-confirm-ok.webp') 4 4 5 fill / calc(4 * var(--u)) calc(4 * var(--u)) calc(5 * var(--u)) stretch;
+  color: #f6ecd6; font: inherit; font-size: calc(10 * var(--u)); line-height: calc(9 * var(--u)); letter-spacing: var(--u); cursor: pointer; white-space: nowrap;
+}
+.ui-confirm-buttons .ui-confirm-cancel { color: #2e1c18; border-image-source: url('assets/ui-confirm-cancel.webp'); }
+.ui-confirm-buttons .ui-confirm-ok:active { border-image-source: url('assets/ui-confirm-ok-press.webp'); padding-top: var(--u); }
+.ui-confirm-buttons .ui-confirm-cancel:active { border-image-source: url('assets/ui-confirm-cancel-press.webp'); padding-top: var(--u); }
+.ui-confirm-buttons button:hover { background: none; }
+.ui-confirm-buttons button:focus-visible { outline: var(--u) solid #f6ecd6; outline-offset: var(--u); }
+
+/* =====================================================================
+   探索頁 v8（試玩版）：全黑底、棋盤（Blender 算的 1920 原圖，美術格 480×270 放在 (16,57)）、
+   介面小件 7×7 字；出發前是任務佈告板 v2。web/explore-ui.js 負責接 explore.js 畫的 DOM。
+   ===================================================================== */
+@font-face { font-family: 'BoutiqueBitmap7x7'; src: url('assets/boutique-bitmap-7x7.ttf') format('truetype'); font-display: block; }
+.explore-stage { --f7: calc(8 * var(--u)); }
+.explore-stage :is(.exploration, .game-toolbar, .board-panel, .plan-panel, .trail-notes, .trail-hud) { display: contents; }
+.explore-stage .trail-hud[hidden] { display: none; }
+.explore-stage .terrain-details, .explore-stage .trail-settings, .explore-stage .audio-settings, .explore-stage #decision { display: none !important; }
+.explore-stage .t7, .explore-stage :is(#game-feedback, .ex-status, #step-count, #run-status, .ex-speed, #behavior-controls button, .ex-goal-title, .ex-skill-title,
+  #lantern-trail button, #run-items button, .ex-process, .ex-journal, .header-status .wallet, .header-status .account-name) {
+  font-family: 'BoutiqueBitmap7x7', 'BoutiqueBitmap9x9', sans-serif; font-weight: 400; font-size: var(--f7); line-height: calc(8 * var(--u)); letter-spacing: 0;
+}
+/* 7×7 小牌（九宮格）：羊皮紙／酒紅／不能按
+   定案 plate() 是「字的墨」置中、左右各空 3＋外框 2 → 墨離外緣左右各 5、上 3。CSS 排的是字寬（中文字右邊 1 格是空的），
+   所以左右邊框寬交給 JS 依字的墨算（--bl/--br，預設 5/4＝中文字開頭結尾）；邊框圖寬仍是 4，只是字往外貼。 */
+.explore-stage .ex-plate, .explore-stage :is(#step-count, #run-status, .ex-speed, #behavior-controls button, #lantern-trail button, .ex-process > summary, .ex-journal > summary, #run-items button.danger) {
+  position: relative; display: inline-flex; align-items: flex-start; justify-content: flex-start; box-sizing: border-box;
+  height: calc(14 * var(--u)); min-height: 0; min-width: 0; margin: 0; padding: 0;
+  border-style: solid; border-width: calc(3 * var(--u)) calc(var(--br, 4) * var(--u)) calc(3 * var(--u)) calc(var(--bl, 5) * var(--u)); border-radius: 0; box-shadow: none; background: none;
+  border-image: url('assets/ex-plate-parch.webp') 4 4 5 fill / calc(4 * var(--u)) calc(4 * var(--u)) calc(5 * var(--u)) stretch;
+  color: #2e1c18; white-space: nowrap; cursor: default; transform: none; list-style: none;
+}
+.explore-stage :is(button, summary).ex-plate, .explore-stage :is(.ex-speed, #behavior-controls button, #lantern-trail button, .ex-process > summary, .ex-journal > summary) { cursor: pointer; }
+.explore-stage :is(.ex-speed, #behavior-controls button, #lantern-trail button, .ex-process > summary, .ex-journal > summary):not(:disabled):hover { background: none; }
+.explore-stage :is(.ex-speed, #lantern-trail button, .ex-process > summary, .ex-journal > summary):not(:disabled):active { border-image-source: url('assets/ex-plate-parch-press.webp'); padding-top: var(--u); padding-bottom: 0; }
+.explore-stage summary::-webkit-details-marker { display: none; }
+
+/* ---------- 棋盤 ---------- */
+.explore-stage .ex-board-img, .explore-stage .ex-open-frames {
+  position: absolute; left: calc(16 * var(--u)); top: calc(57 * var(--u)); width: calc(480 * var(--u)); height: calc(270 * var(--u));
+  image-rendering: auto; pointer-events: none; z-index: 0;
+}
+.explore-stage .ex-open-frames { z-index: 1; }
+.explore-stage .ex-open-frames[hidden] { display: none; }
+.explore-stage.ex-opening .ex-board-img, .explore-stage.ex-opening .tiles, .explore-stage.ex-opening .marker { visibility: hidden; }
+.explore-stage:not(.ex-has-map) .ex-board-img { visibility: hidden; }
+.explore-stage .board {
+  position: absolute; inset: 0; width: auto; height: auto; aspect-ratio: auto; margin: 0; padding: 0; border: 0; border-radius: 0;
+  background: none; box-shadow: none; outline: 0; overflow: visible; display: block; z-index: 1; pointer-events: none;
+}
+.explore-stage .board-placeholder { display: none; }
+.explore-stage .tiles { display: contents; }
+.explore-stage .tile {
+  position: absolute; width: calc(32 * var(--u)); height: calc(32 * var(--u)); margin: 0; padding: 0; border: 0; border-radius: 0;
+  background: none; box-shadow: none; outline: 0; aspect-ratio: auto; min-width: 0; min-height: 0; overflow: visible; transform: none;
+  left: calc((var(--cx) - 16) * var(--u)); top: calc((var(--cy) - 26) * var(--u)); z-index: calc(var(--r) * 2 + 2);
+  filter: none; opacity: 1; pointer-events: none; animation: none;
+}
+.explore-stage .tile, .explore-stage .tile:is(.visited, .route-cell, .claimed, .target-cell) { box-shadow: none !important; background: none !important; outline: 0 !important; border: 0 !important; }
+.explore-stage .tile::before, .explore-stage .tile::after { content: none; }
+.explore-stage .tile .route-number, .explore-stage .tile .trail-landing { display: none; }
+/* 棋子：圖 128 格＝美術格 32；底座中心在圖 (64,116)＝格子中心往下 3 */
+.explore-stage .tile:is(.wall, .forest, .swamp, .spring, .chest, .start, .exit, .lantern-site, .bridge-site)::before {
+  content: ''; position: absolute; inset: 0; background: var(--piece) 0 0 / 100% 100% no-repeat; image-rendering: auto;
+  animation: var(--sway, none); box-shadow: none; border: 0; border-radius: 0; font-size: 0; margin: 0; transform: none; filter: none; opacity: 1;
+}
+.explore-stage .tile.wall { --piece: url('assets/ex-piece-rock1.webp'); }
+.explore-stage .tile.wall[data-v="1"] { --piece: url('assets/ex-piece-rock2.webp'); }
+.explore-stage .tile.wall[data-v="2"] { --piece: url('assets/ex-piece-rock3.webp'); }
+.explore-stage .tile.wall[data-v="3"] { --piece: url('assets/ex-piece-rock4.webp'); }
+.explore-stage .tile:is(.forest, .swamp, .spring, .lantern-site, .bridge-site)::before { background-size: 800% 100%; }
+.explore-stage .tile.forest { --piece: url('assets/ex-strip-pine.webp'); --sway: ex-sway 1.2s steps(8) infinite; }
+.explore-stage .tile.forest[data-v="1"], .explore-stage .tile.forest[data-v="3"] { --piece: url('assets/ex-strip-willow.webp'); }
+.explore-stage .tile.swamp { --piece: url('assets/ex-strip-swamp.webp'); --sway: ex-sway 1.4s steps(8) infinite; }
+.explore-stage .tile.spring { --piece: url('assets/ex-strip-spring.webp'); --sway: ex-sway 1.2s steps(8) infinite; }
+.explore-stage .tile.spring.claimed { --piece: url('assets/ex-piece-spring-used.webp'); --sway: none; }
+.explore-stage .tile.spring.claimed::before { background-size: 100% 100%; }
+.explore-stage .tile.chest { --piece: url('assets/ex-piece-chest.webp'); }
+.explore-stage .tile.chest.claimed { --piece: url('assets/ex-piece-chest-open.webp'); }
+.explore-stage .tile.start { --piece: url('assets/ex-piece-start.webp'); }
+.explore-stage .tile.exit { --piece: url('assets/ex-piece-exit.webp'); }
+.explore-stage .tile.lantern-site { --piece: url('assets/ex-strip-lantern.webp'); --sway: ex-sway 1s steps(8) infinite; }
+.explore-stage .tile.bridge-site { --piece: url('assets/ex-strip-bridge-broken.webp'); --sway: ex-sway 1.2s steps(8) infinite; }
+.explore-stage .tile.bridge-site.bridge-done { --piece: url('assets/ex-piece-bridge.webp'); --sway: none; }
+.explore-stage .tile.bridge-site.bridge-done::before { background-size: 100% 100%; }
+@keyframes ex-sway { from { background-position: 0 0; } to { background-position: 114.2857% 0; } }
+.explore-stage .tile.pet-here::before { visibility: hidden; }
+/* 能指路的格子：亮黃虛線框（滑鼠停著變實線） */
+.explore-stage .tile.target-cell { pointer-events: none; cursor: pointer; }
+.explore-stage .tile.target-cell::after {
+  content: ''; position: absolute; pointer-events: auto; cursor: pointer;
+  left: calc((16 - var(--cw) / 2 + .6) * var(--u)); top: calc((26 - var(--ch) / 2 + .4) * var(--u));
+  width: calc((var(--cw) - 1.2) * var(--u)); height: calc((var(--ch) - .8) * var(--u));
+  border: calc(var(--u) / 2) dashed #ffd56a; box-shadow: calc(var(--u) / 2) calc(var(--u) / 2) 0 #2a1712; box-sizing: border-box;
+}
+.explore-stage .tile.target-cell:hover::after, .explore-stage .tile.target-cell:focus-visible::after { border-style: solid; background: rgba(255, 213, 106, .18); }
+.explore-stage .tile.target-cell:focus-visible { outline: 0; }
+/* 落下（翻開之後，每顆錯開） */
+.explore-stage.ex-dropping .tile::before { animation: ex-drop .32s var(--d) cubic-bezier(.55, 0, 1, .45) both, var(--sway, none); }
+.explore-stage.ex-dropping .marker .trail-pet, .explore-stage.ex-dropping .marker::before { animation: ex-drop .34s .75s cubic-bezier(.55, 0, 1, .45) both; }
+@keyframes ex-drop { 0% { transform: translateY(calc(-90 * var(--u))); opacity: 0; } 70% { transform: translateY(0); opacity: 1; } 82% { transform: scaleY(.88); transform-origin: 50% 90%; } 100% { transform: none; } }
+
+/* 寵物棋子 */
+.explore-stage .marker {
+  position: absolute; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; pointer-events: none;
+  left: calc(var(--mx) * var(--u)); top: calc(var(--my) * var(--u)); width: calc(var(--mw) * var(--u)); height: calc(var(--mh) * var(--u));
+  z-index: var(--mz, 3); translate: none; right: auto; bottom: auto;
+}
+.explore-stage .marker::before, .explore-stage .marker .trail-pet {
+  content: ''; position: absolute; left: calc((var(--mw) / 2 - 16) * var(--u)); top: calc((var(--mh) / 2 - 26) * var(--u));
+  width: calc(32 * var(--u)); height: calc(32 * var(--u)); background: url('assets/ex-pet-base.webp') 0 0 / 100% 100% no-repeat; image-rendering: auto;
+  margin: 0; padding: 0; border: 0; transform: none; animation: none; filter: none;
+}
+.explore-stage .marker .trail-pet { background-image: var(--pet-img, url('assets/ex-pet-fox-run.webp')); transform: scaleX(calc(-1 * var(--trail-facing, -1))); }
+.explore-stage .marker .trail-pet > * { display: none; }
+.explore-stage .marker .trail-shadow {
+  position: absolute; display: none; left: calc((var(--mw) / 2 - 3.5) * var(--u)); top: calc((var(--mh) / 2 - 26 + var(--head, 8) - 6) * var(--u));
+  width: calc(7 * var(--u)); height: calc(7 * var(--u)); background: url('assets/ex-piece-star.webp') 0 0 / 100% 100% no-repeat; image-rendering: auto;
+  margin: 0; border: 0; border-radius: 0; opacity: 1; transform: none; filter: none; animation: ex-star 1s ease-in-out infinite;
+}
+.explore-stage .marker.carrying .trail-shadow { display: block; }
+@keyframes ex-star { 50% { translate: 0 calc(-1 * var(--u)); } }
+
+.explore-stage .marker[data-species="fox"] { --pet-img: url('assets/ex-pet-fox-run.webp'); }
+.explore-stage .marker[data-species="fox"][data-mood="hurt"] { --pet-img: url('assets/ex-pet-fox-hurt.webp'); }
+.explore-stage .marker[data-species="fox"][data-mood="happy"] { --pet-img: url('assets/ex-pet-fox-happy.webp'); }
+.explore-stage .marker[data-species="cat"] { --pet-img: url('assets/ex-pet-cat-run.webp'); }
+.explore-stage .marker[data-species="cat"][data-mood="hurt"] { --pet-img: url('assets/ex-pet-cat-hurt.webp'); }
+.explore-stage .marker[data-species="cat"][data-mood="happy"] { --pet-img: url('assets/ex-pet-cat-happy.webp'); }
+.explore-stage .marker[data-species="rabbit"] { --pet-img: url('assets/ex-pet-rabbit-run.webp'); }
+.explore-stage .marker[data-species="rabbit"][data-mood="hurt"] { --pet-img: url('assets/ex-pet-rabbit-hurt.webp'); }
+.explore-stage .marker[data-species="rabbit"][data-mood="happy"] { --pet-img: url('assets/ex-pet-rabbit-happy.webp'); }
+.explore-stage .marker[data-species="dragon"] { --pet-img: url('assets/ex-pet-dragon-run.webp'); }
+.explore-stage .marker[data-species="dragon"][data-mood="hurt"] { --pet-img: url('assets/ex-pet-dragon-hurt.webp'); }
+.explore-stage .marker[data-species="dragon"][data-mood="happy"] { --pet-img: url('assets/ex-pet-dragon-happy.webp'); }
+.explore-stage .tile:nth-child(1) { --cx: 83.88; --cy: 145.74; --cw: 19.97; --ch: 9.42; --r: 0; --d: 0.30s; }
+.explore-stage .tile:nth-child(2) { --cx: 103.85; --cy: 145.74; --cw: 19.97; --ch: 9.42; --r: 0; --d: 0.12s; }
+.explore-stage .tile:nth-child(3) { --cx: 123.82; --cy: 145.74; --cw: 19.97; --ch: 9.42; --r: 0; --d: 0.36s; }
+.explore-stage .tile:nth-child(4) { --cx: 143.79; --cy: 145.74; --cw: 19.97; --ch: 9.42; --r: 0; --d: 0.60s; }
+.explore-stage .tile:nth-child(5) { --cx: 163.75; --cy: 145.74; --cw: 19.97; --ch: 9.42; --r: 0; --d: 0.03s; }
+.explore-stage .tile:nth-child(6) { --cx: 183.72; --cy: 145.74; --cw: 19.97; --ch: 9.42; --r: 0; --d: 0.06s; }
+.explore-stage .tile:nth-child(7) { --cx: 203.69; --cy: 145.74; --cw: 19.97; --ch: 9.42; --r: 0; --d: 0.51s; }
+.explore-stage .tile:nth-child(8) { --cx: 223.65; --cy: 145.74; --cw: 19.97; --ch: 9.42; --r: 0; --d: 0.09s; }
+.explore-stage .tile:nth-child(9) { --cx: 243.62; --cy: 145.74; --cw: 19.97; --ch: 9.42; --r: 0; --d: 0.33s; }
+.explore-stage .tile:nth-child(10) { --cx: 268.38; --cy: 145.74; --cw: 19.97; --ch: 9.42; --r: 0; --d: 0.54s; }
+.explore-stage .tile:nth-child(11) { --cx: 288.35; --cy: 145.74; --cw: 19.97; --ch: 9.42; --r: 0; --d: 0.03s; }
+.explore-stage .tile:nth-child(12) { --cx: 308.31; --cy: 145.74; --cw: 19.97; --ch: 9.42; --r: 0; --d: 0.48s; }
+.explore-stage .tile:nth-child(13) { --cx: 328.28; --cy: 145.74; --cw: 19.97; --ch: 9.42; --r: 0; --d: 0.18s; }
+.explore-stage .tile:nth-child(14) { --cx: 348.25; --cy: 145.74; --cw: 19.97; --ch: 9.42; --r: 0; --d: 0.03s; }
+.explore-stage .tile:nth-child(15) { --cx: 368.21; --cy: 145.74; --cw: 19.97; --ch: 9.42; --r: 0; --d: 0.06s; }
+.explore-stage .tile:nth-child(16) { --cx: 388.18; --cy: 145.74; --cw: 19.97; --ch: 9.42; --r: 0; --d: 0.39s; }
+.explore-stage .tile:nth-child(17) { --cx: 408.15; --cy: 145.74; --cw: 19.97; --ch: 9.42; --r: 0; --d: 0.39s; }
+.explore-stage .tile:nth-child(18) { --cx: 428.12; --cy: 145.74; --cw: 19.97; --ch: 9.42; --r: 0; --d: 0.06s; }
+.explore-stage .tile:nth-child(19) { --cx: 81.62; --cy: 155.29; --cw: 20.23; --ch: 9.67; --r: 1; --d: 0.21s; }
+.explore-stage .tile:nth-child(20) { --cx: 101.85; --cy: 155.29; --cw: 20.23; --ch: 9.67; --r: 1; --d: 0.06s; }
+.explore-stage .tile:nth-child(21) { --cx: 122.08; --cy: 155.29; --cw: 20.23; --ch: 9.67; --r: 1; --d: 0.51s; }
+.explore-stage .tile:nth-child(22) { --cx: 142.31; --cy: 155.29; --cw: 20.23; --ch: 9.67; --r: 1; --d: 0.39s; }
+.explore-stage .tile:nth-child(23) { --cx: 162.54; --cy: 155.29; --cw: 20.23; --ch: 9.67; --r: 1; --d: 0.03s; }
+.explore-stage .tile:nth-child(24) { --cx: 182.77; --cy: 155.29; --cw: 20.23; --ch: 9.67; --r: 1; --d: 0.54s; }
+.explore-stage .tile:nth-child(25) { --cx: 203.00; --cy: 155.29; --cw: 20.23; --ch: 9.67; --r: 1; --d: 0.09s; }
+.explore-stage .tile:nth-child(26) { --cx: 223.23; --cy: 155.29; --cw: 20.23; --ch: 9.67; --r: 1; --d: 0.21s; }
+.explore-stage .tile:nth-child(27) { --cx: 243.46; --cy: 155.29; --cw: 20.23; --ch: 9.67; --r: 1; --d: 0.60s; }
+.explore-stage .tile:nth-child(28) { --cx: 268.54; --cy: 155.29; --cw: 20.23; --ch: 9.67; --r: 1; --d: 0.60s; }
+.explore-stage .tile:nth-child(29) { --cx: 288.77; --cy: 155.29; --cw: 20.23; --ch: 9.67; --r: 1; --d: 0.54s; }
+.explore-stage .tile:nth-child(30) { --cx: 309.00; --cy: 155.29; --cw: 20.23; --ch: 9.67; --r: 1; --d: 0.03s; }
+.explore-stage .tile:nth-child(31) { --cx: 329.23; --cy: 155.29; --cw: 20.23; --ch: 9.67; --r: 1; --d: 0.54s; }
+.explore-stage .tile:nth-child(32) { --cx: 349.46; --cy: 155.29; --cw: 20.23; --ch: 9.67; --r: 1; --d: 0.54s; }
+.explore-stage .tile:nth-child(33) { --cx: 369.69; --cy: 155.29; --cw: 20.23; --ch: 9.67; --r: 1; --d: 0.36s; }
+.explore-stage .tile:nth-child(34) { --cx: 389.92; --cy: 155.29; --cw: 20.23; --ch: 9.67; --r: 1; --d: 0.03s; }
+.explore-stage .tile:nth-child(35) { --cx: 410.15; --cy: 155.29; --cw: 20.23; --ch: 9.67; --r: 1; --d: 0.21s; }
+.explore-stage .tile:nth-child(36) { --cx: 430.38; --cy: 155.29; --cw: 20.23; --ch: 9.67; --r: 1; --d: 0.03s; }
+.explore-stage .tile:nth-child(37) { --cx: 79.31; --cy: 165.08; --cw: 20.50; --ch: 9.93; --r: 2; --d: 0.51s; }
+.explore-stage .tile:nth-child(38) { --cx: 99.80; --cy: 165.08; --cw: 20.50; --ch: 9.93; --r: 2; --d: 0.12s; }
+.explore-stage .tile:nth-child(39) { --cx: 120.30; --cy: 165.08; --cw: 20.50; --ch: 9.93; --r: 2; --d: 0.27s; }
+.explore-stage .tile:nth-child(40) { --cx: 140.80; --cy: 165.08; --cw: 20.50; --ch: 9.93; --r: 2; --d: 0.39s; }
+.explore-stage .tile:nth-child(41) { --cx: 161.30; --cy: 165.08; --cw: 20.50; --ch: 9.93; --r: 2; --d: 0.12s; }
+.explore-stage .tile:nth-child(42) { --cx: 181.80; --cy: 165.08; --cw: 20.50; --ch: 9.93; --r: 2; --d: 0.51s; }
+.explore-stage .tile:nth-child(43) { --cx: 202.29; --cy: 165.08; --cw: 20.50; --ch: 9.93; --r: 2; --d: 0.09s; }
+.explore-stage .tile:nth-child(44) { --cx: 222.79; --cy: 165.08; --cw: 20.50; --ch: 9.93; --r: 2; --d: 0.54s; }
+.explore-stage .tile:nth-child(45) { --cx: 243.29; --cy: 165.08; --cw: 20.50; --ch: 9.93; --r: 2; --d: 0.27s; }
+.explore-stage .tile:nth-child(46) { --cx: 268.71; --cy: 165.08; --cw: 20.50; --ch: 9.93; --r: 2; --d: 0.51s; }
+.explore-stage .tile:nth-child(47) { --cx: 289.21; --cy: 165.08; --cw: 20.50; --ch: 9.93; --r: 2; --d: 0.63s; }
+.explore-stage .tile:nth-child(48) { --cx: 309.71; --cy: 165.08; --cw: 20.50; --ch: 9.93; --r: 2; --d: 0.15s; }
+.explore-stage .tile:nth-child(49) { --cx: 330.20; --cy: 165.08; --cw: 20.50; --ch: 9.93; --r: 2; --d: 0.09s; }
+.explore-stage .tile:nth-child(50) { --cx: 350.70; --cy: 165.08; --cw: 20.50; --ch: 9.93; --r: 2; --d: 0.54s; }
+.explore-stage .tile:nth-child(51) { --cx: 371.20; --cy: 165.08; --cw: 20.50; --ch: 9.93; --r: 2; --d: 0.54s; }
+.explore-stage .tile:nth-child(52) { --cx: 391.70; --cy: 165.08; --cw: 20.50; --ch: 9.93; --r: 2; --d: 0.60s; }
+.explore-stage .tile:nth-child(53) { --cx: 412.20; --cy: 165.08; --cw: 20.50; --ch: 9.93; --r: 2; --d: 0.18s; }
+.explore-stage .tile:nth-child(54) { --cx: 432.69; --cy: 165.08; --cw: 20.50; --ch: 9.93; --r: 2; --d: 0.33s; }
+.explore-stage .tile:nth-child(55) { --cx: 76.92; --cy: 175.14; --cw: 20.77; --ch: 10.20; --r: 3; --d: 0.09s; }
+.explore-stage .tile:nth-child(56) { --cx: 97.70; --cy: 175.14; --cw: 20.77; --ch: 10.20; --r: 3; --d: 0.51s; }
+.explore-stage .tile:nth-child(57) { --cx: 118.47; --cy: 175.14; --cw: 20.77; --ch: 10.20; --r: 3; --d: 0.66s; }
+.explore-stage .tile:nth-child(58) { --cx: 139.25; --cy: 175.14; --cw: 20.77; --ch: 10.20; --r: 3; --d: 0.06s; }
+.explore-stage .tile:nth-child(59) { --cx: 160.02; --cy: 175.14; --cw: 20.77; --ch: 10.20; --r: 3; --d: 0.54s; }
+.explore-stage .tile:nth-child(60) { --cx: 180.80; --cy: 175.14; --cw: 20.77; --ch: 10.20; --r: 3; --d: 0.03s; }
+.explore-stage .tile:nth-child(61) { --cx: 201.57; --cy: 175.14; --cw: 20.77; --ch: 10.20; --r: 3; --d: 0.57s; }
+.explore-stage .tile:nth-child(62) { --cx: 222.35; --cy: 175.14; --cw: 20.77; --ch: 10.20; --r: 3; --d: 0.18s; }
+.explore-stage .tile:nth-child(63) { --cx: 243.12; --cy: 175.14; --cw: 20.77; --ch: 10.20; --r: 3; --d: 0.45s; }
+.explore-stage .tile:nth-child(64) { --cx: 268.88; --cy: 175.14; --cw: 20.77; --ch: 10.20; --r: 3; --d: 0.63s; }
+.explore-stage .tile:nth-child(65) { --cx: 289.65; --cy: 175.14; --cw: 20.77; --ch: 10.20; --r: 3; --d: 0.51s; }
+.explore-stage .tile:nth-child(66) { --cx: 310.43; --cy: 175.14; --cw: 20.77; --ch: 10.20; --r: 3; --d: 0.39s; }
+.explore-stage .tile:nth-child(67) { --cx: 331.20; --cy: 175.14; --cw: 20.77; --ch: 10.20; --r: 3; --d: 0.30s; }
+.explore-stage .tile:nth-child(68) { --cx: 351.98; --cy: 175.14; --cw: 20.77; --ch: 10.20; --r: 3; --d: 0.42s; }
+.explore-stage .tile:nth-child(69) { --cx: 372.75; --cy: 175.14; --cw: 20.77; --ch: 10.20; --r: 3; --d: 0.54s; }
+.explore-stage .tile:nth-child(70) { --cx: 393.53; --cy: 175.14; --cw: 20.77; --ch: 10.20; --r: 3; --d: 0.42s; }
+.explore-stage .tile:nth-child(71) { --cx: 414.30; --cy: 175.14; --cw: 20.77; --ch: 10.20; --r: 3; --d: 0.33s; }
+.explore-stage .tile:nth-child(72) { --cx: 435.08; --cy: 175.14; --cw: 20.77; --ch: 10.20; --r: 3; --d: 0.27s; }
+.explore-stage .tile:nth-child(73) { --cx: 74.48; --cy: 185.48; --cw: 21.06; --ch: 10.48; --r: 4; --d: 0.21s; }
+.explore-stage .tile:nth-child(74) { --cx: 95.54; --cy: 185.48; --cw: 21.06; --ch: 10.48; --r: 4; --d: 0.15s; }
+.explore-stage .tile:nth-child(75) { --cx: 116.59; --cy: 185.48; --cw: 21.06; --ch: 10.48; --r: 4; --d: 0.66s; }
+.explore-stage .tile:nth-child(76) { --cx: 137.65; --cy: 185.48; --cw: 21.06; --ch: 10.48; --r: 4; --d: 0.21s; }
+.explore-stage .tile:nth-child(77) { --cx: 158.71; --cy: 185.48; --cw: 21.06; --ch: 10.48; --r: 4; --d: 0.06s; }
+.explore-stage .tile:nth-child(78) { --cx: 179.77; --cy: 185.48; --cw: 21.06; --ch: 10.48; --r: 4; --d: 0.54s; }
+.explore-stage .tile:nth-child(79) { --cx: 200.83; --cy: 185.48; --cw: 21.06; --ch: 10.48; --r: 4; --d: 0.27s; }
+.explore-stage .tile:nth-child(80) { --cx: 221.89; --cy: 185.48; --cw: 21.06; --ch: 10.48; --r: 4; --d: 0.48s; }
+.explore-stage .tile:nth-child(81) { --cx: 242.94; --cy: 185.48; --cw: 21.06; --ch: 10.48; --r: 4; --d: 0.45s; }
+.explore-stage .tile:nth-child(82) { --cx: 269.06; --cy: 185.48; --cw: 21.06; --ch: 10.48; --r: 4; --d: 0.30s; }
+.explore-stage .tile:nth-child(83) { --cx: 290.11; --cy: 185.48; --cw: 21.06; --ch: 10.48; --r: 4; --d: 0.42s; }
+.explore-stage .tile:nth-child(84) { --cx: 311.17; --cy: 185.48; --cw: 21.06; --ch: 10.48; --r: 4; --d: 0.27s; }
+.explore-stage .tile:nth-child(85) { --cx: 332.23; --cy: 185.48; --cw: 21.06; --ch: 10.48; --r: 4; --d: 0.57s; }
+.explore-stage .tile:nth-child(86) { --cx: 353.29; --cy: 185.48; --cw: 21.06; --ch: 10.48; --r: 4; --d: 0.06s; }
+.explore-stage .tile:nth-child(87) { --cx: 374.35; --cy: 185.48; --cw: 21.06; --ch: 10.48; --r: 4; --d: 0.09s; }
+.explore-stage .tile:nth-child(88) { --cx: 395.41; --cy: 185.48; --cw: 21.06; --ch: 10.48; --r: 4; --d: 0.48s; }
+.explore-stage .tile:nth-child(89) { --cx: 416.46; --cy: 185.48; --cw: 21.06; --ch: 10.48; --r: 4; --d: 0.39s; }
+.explore-stage .tile:nth-child(90) { --cx: 437.52; --cy: 185.48; --cw: 21.06; --ch: 10.48; --r: 4; --d: 0.15s; }
+.explore-stage .tile:nth-child(91) { --cx: 71.96; --cy: 196.10; --cw: 21.35; --ch: 10.77; --r: 5; --d: 0.30s; }
+.explore-stage .tile:nth-child(92) { --cx: 93.31; --cy: 196.10; --cw: 21.35; --ch: 10.77; --r: 5; --d: 0.12s; }
+.explore-stage .tile:nth-child(93) { --cx: 114.66; --cy: 196.10; --cw: 21.35; --ch: 10.77; --r: 5; --d: 0.45s; }
+.explore-stage .tile:nth-child(94) { --cx: 136.01; --cy: 196.10; --cw: 21.35; --ch: 10.77; --r: 5; --d: 0.39s; }
+.explore-stage .tile:nth-child(95) { --cx: 157.36; --cy: 196.10; --cw: 21.35; --ch: 10.77; --r: 5; --d: 0.03s; }
+.explore-stage .tile:nth-child(96) { --cx: 178.71; --cy: 196.10; --cw: 21.35; --ch: 10.77; --r: 5; --d: 0.63s; }
+.explore-stage .tile:nth-child(97) { --cx: 200.06; --cy: 196.10; --cw: 21.35; --ch: 10.77; --r: 5; --d: 0.06s; }
+.explore-stage .tile:nth-child(98) { --cx: 221.41; --cy: 196.10; --cw: 21.35; --ch: 10.77; --r: 5; --d: 0.51s; }
+.explore-stage .tile:nth-child(99) { --cx: 242.76; --cy: 196.10; --cw: 21.35; --ch: 10.77; --r: 5; --d: 0.54s; }
+.explore-stage .tile:nth-child(100) { --cx: 269.24; --cy: 196.10; --cw: 21.35; --ch: 10.77; --r: 5; --d: 0.30s; }
+.explore-stage .tile:nth-child(101) { --cx: 290.59; --cy: 196.10; --cw: 21.35; --ch: 10.77; --r: 5; --d: 0.30s; }
+.explore-stage .tile:nth-child(102) { --cx: 311.94; --cy: 196.10; --cw: 21.35; --ch: 10.77; --r: 5; --d: 0.66s; }
+.explore-stage .tile:nth-child(103) { --cx: 333.29; --cy: 196.10; --cw: 21.35; --ch: 10.77; --r: 5; --d: 0.33s; }
+.explore-stage .tile:nth-child(104) { --cx: 354.64; --cy: 196.10; --cw: 21.35; --ch: 10.77; --r: 5; --d: 0.57s; }
+.explore-stage .tile:nth-child(105) { --cx: 375.99; --cy: 196.10; --cw: 21.35; --ch: 10.77; --r: 5; --d: 0.45s; }
+.explore-stage .tile:nth-child(106) { --cx: 397.34; --cy: 196.10; --cw: 21.35; --ch: 10.77; --r: 5; --d: 0.54s; }
+.explore-stage .tile:nth-child(107) { --cx: 418.69; --cy: 196.10; --cw: 21.35; --ch: 10.77; --r: 5; --d: 0.42s; }
+.explore-stage .tile:nth-child(108) { --cx: 440.04; --cy: 196.10; --cw: 21.35; --ch: 10.77; --r: 5; --d: 0.06s; }
+.explore-stage .tile:nth-child(109) { --cx: 69.38; --cy: 207.02; --cw: 21.65; --ch: 11.07; --r: 6; --d: 0.06s; }
+.explore-stage .tile:nth-child(110) { --cx: 91.03; --cy: 207.02; --cw: 21.65; --ch: 11.07; --r: 6; --d: 0.24s; }
+.explore-stage .tile:nth-child(111) { --cx: 112.68; --cy: 207.02; --cw: 21.65; --ch: 11.07; --r: 6; --d: 0.45s; }
+.explore-stage .tile:nth-child(112) { --cx: 134.33; --cy: 207.02; --cw: 21.65; --ch: 11.07; --r: 6; --d: 0.66s; }
+.explore-stage .tile:nth-child(113) { --cx: 155.98; --cy: 207.02; --cw: 21.65; --ch: 11.07; --r: 6; --d: 0.63s; }
+.explore-stage .tile:nth-child(114) { --cx: 177.63; --cy: 207.02; --cw: 21.65; --ch: 11.07; --r: 6; --d: 0.06s; }
+.explore-stage .tile:nth-child(115) { --cx: 199.28; --cy: 207.02; --cw: 21.65; --ch: 11.07; --r: 6; --d: 0.03s; }
+.explore-stage .tile:nth-child(116) { --cx: 220.93; --cy: 207.02; --cw: 21.65; --ch: 11.07; --r: 6; --d: 0.66s; }
+.explore-stage .tile:nth-child(117) { --cx: 242.58; --cy: 207.02; --cw: 21.65; --ch: 11.07; --r: 6; --d: 0.27s; }
+.explore-stage .tile:nth-child(118) { --cx: 269.42; --cy: 207.02; --cw: 21.65; --ch: 11.07; --r: 6; --d: 0.60s; }
+.explore-stage .tile:nth-child(119) { --cx: 291.07; --cy: 207.02; --cw: 21.65; --ch: 11.07; --r: 6; --d: 0.54s; }
+.explore-stage .tile:nth-child(120) { --cx: 312.72; --cy: 207.02; --cw: 21.65; --ch: 11.07; --r: 6; --d: 0.63s; }
+.explore-stage .tile:nth-child(121) { --cx: 334.37; --cy: 207.02; --cw: 21.65; --ch: 11.07; --r: 6; --d: 0.42s; }
+.explore-stage .tile:nth-child(122) { --cx: 356.02; --cy: 207.02; --cw: 21.65; --ch: 11.07; --r: 6; --d: 0.27s; }
+.explore-stage .tile:nth-child(123) { --cx: 377.67; --cy: 207.02; --cw: 21.65; --ch: 11.07; --r: 6; --d: 0.66s; }
+.explore-stage .tile:nth-child(124) { --cx: 399.32; --cy: 207.02; --cw: 21.65; --ch: 11.07; --r: 6; --d: 0.36s; }
+.explore-stage .tile:nth-child(125) { --cx: 420.97; --cy: 207.02; --cw: 21.65; --ch: 11.07; --r: 6; --d: 0.63s; }
+.explore-stage .tile:nth-child(126) { --cx: 442.62; --cy: 207.02; --cw: 21.65; --ch: 11.07; --r: 6; --d: 0.33s; }
+.explore-stage .tile:nth-child(127) { --cx: 66.72; --cy: 218.25; --cw: 21.96; --ch: 11.39; --r: 7; --d: 0.00s; }
+.explore-stage .tile:nth-child(128) { --cx: 88.68; --cy: 218.25; --cw: 21.96; --ch: 11.39; --r: 7; --d: 0.42s; }
+.explore-stage .tile:nth-child(129) { --cx: 110.64; --cy: 218.25; --cw: 21.96; --ch: 11.39; --r: 7; --d: 0.33s; }
+.explore-stage .tile:nth-child(130) { --cx: 132.59; --cy: 218.25; --cw: 21.96; --ch: 11.39; --r: 7; --d: 0.15s; }
+.explore-stage .tile:nth-child(131) { --cx: 154.55; --cy: 218.25; --cw: 21.96; --ch: 11.39; --r: 7; --d: 0.57s; }
+.explore-stage .tile:nth-child(132) { --cx: 176.51; --cy: 218.25; --cw: 21.96; --ch: 11.39; --r: 7; --d: 0.09s; }
+.explore-stage .tile:nth-child(133) { --cx: 198.47; --cy: 218.25; --cw: 21.96; --ch: 11.39; --r: 7; --d: 0.45s; }
+.explore-stage .tile:nth-child(134) { --cx: 220.43; --cy: 218.25; --cw: 21.96; --ch: 11.39; --r: 7; --d: 0.03s; }
+.explore-stage .tile:nth-child(135) { --cx: 242.39; --cy: 218.25; --cw: 21.96; --ch: 11.39; --r: 7; --d: 0.18s; }
+.explore-stage .tile:nth-child(136) { --cx: 269.61; --cy: 218.25; --cw: 21.96; --ch: 11.39; --r: 7; --d: 0.27s; }
+.explore-stage .tile:nth-child(137) { --cx: 291.57; --cy: 218.25; --cw: 21.96; --ch: 11.39; --r: 7; --d: 0.12s; }
+.explore-stage .tile:nth-child(138) { --cx: 313.53; --cy: 218.25; --cw: 21.96; --ch: 11.39; --r: 7; --d: 0.21s; }
+.explore-stage .tile:nth-child(139) { --cx: 335.49; --cy: 218.25; --cw: 21.96; --ch: 11.39; --r: 7; --d: 0.36s; }
+.explore-stage .tile:nth-child(140) { --cx: 357.45; --cy: 218.25; --cw: 21.96; --ch: 11.39; --r: 7; --d: 0.36s; }
+.explore-stage .tile:nth-child(141) { --cx: 379.41; --cy: 218.25; --cw: 21.96; --ch: 11.39; --r: 7; --d: 0.45s; }
+.explore-stage .tile:nth-child(142) { --cx: 401.36; --cy: 218.25; --cw: 21.96; --ch: 11.39; --r: 7; --d: 0.06s; }
+.explore-stage .tile:nth-child(143) { --cx: 423.32; --cy: 218.25; --cw: 21.96; --ch: 11.39; --r: 7; --d: 0.15s; }
+.explore-stage .tile:nth-child(144) { --cx: 445.28; --cy: 218.25; --cw: 21.96; --ch: 11.39; --r: 7; --d: 0.42s; }
+
+/* ---------- 探索中的介面（v8 位置） ---------- */
+.explore-stage .nav { --x: 396; --y: 14; --w: 102; --h: 49; --img: url('assets/ex-menu.webp'); z-index: 5; }
+.explore-stage .nav a { width: calc(41 * var(--u)); height: calc(14 * var(--u)); }
+.explore-stage .nav a:nth-child(1) { left: calc(8 * var(--u)); top: calc(8 * var(--u)); }
+.explore-stage .nav a:nth-child(2) { left: calc(53 * var(--u)); top: calc(8 * var(--u)); }
+.explore-stage .nav a:nth-child(3) { left: calc(8 * var(--u)); top: calc(25 * var(--u)); }
+.explore-stage .nav a:nth-child(4) { left: calc(53 * var(--u)); top: calc(25 * var(--u)); }
+.explore-stage .nav:has(a:nth-child(1):active) { background-image: url('assets/ex-menu-home.webp'); }
+.explore-stage .nav:has(a:nth-child(2):active) { background-image: url('assets/ex-menu-nursery.webp'); }
+.explore-stage .nav:has(a:nth-child(4):active) { background-image: url('assets/ex-menu-shop.webp'); }
+.explore-stage .header-status .account-name {
+  --x: 336; --y: 14; --w: 52; --h: 32; --img: url('assets/ex-account.webp'); z-index: 5;
+  padding: calc(20 * var(--u)) 0 0 calc(5 * var(--u)); box-sizing: border-box; color: #2e1c18; white-space: nowrap; overflow: hidden;
+}
+.explore-stage .header-status .account-name + button { left: calc(360 * var(--u)); top: calc(18 * var(--u)); width: calc(23 * var(--u)); height: calc(14 * var(--u)); z-index: 6; }
+.explore-stage .header-status:has(.account-name + button:active) .account-name { background-image: url('assets/ex-account-press.webp'); }
+.explore-stage .header-status .wallet {
+  --x: 14; --y: 275; --w: auto; --h: 14; --img: none; z-index: 5; width: auto; display: inline-flex; overflow: visible;
+  height: calc(14 * var(--u)); padding: 0; box-sizing: border-box; align-items: flex-start;
+  border-style: solid; border-width: calc(3 * var(--u)) calc(var(--br, 4) * var(--u)) calc(3 * var(--u)) calc(var(--bl, 5) * var(--u));
+  border-image: url('assets/ex-plate-parch.webp') 4 4 5 fill / calc(4 * var(--u)) calc(4 * var(--u)) calc(5 * var(--u)) stretch;
+  background: none; line-height: calc(8 * var(--u));
+}
+body:not(.exploring) .explore-stage .header-status .wallet { display: none; }
+/* 數值面板（左上）：名牌＋三條 */
+.explore-stage .ex-stats { position: absolute; left: calc(14 * var(--u)); top: calc(14 * var(--u)); width: calc(66 * var(--u)); height: calc(42 * var(--u)); z-index: 5; }
+/* 名牌：墨離外緣左右 7（定案 padx 5＋外框 2）、上 3；左右邊框寬、位置由 JS 算（--bl/--br/--nx） */
+.explore-stage .ex-pet-name {
+  position: absolute; left: calc(var(--nx, 19) * var(--u)); top: 0; transform: none; height: calc(14 * var(--u)); padding: 0; box-sizing: border-box;
+  display: inline-flex; align-items: flex-start; white-space: nowrap; color: #f6ecd6;
+  border-style: solid; border-width: calc(3 * var(--u)) calc(var(--br, 6) * var(--u)) calc(3 * var(--u)) calc(var(--bl, 7) * var(--u));
+  border-image: url('assets/ex-plate-maroon.webp') 4 4 5 fill / calc(4 * var(--u)) calc(4 * var(--u)) calc(5 * var(--u)) stretch;
+  font-family: 'BoutiqueBitmap7x7', sans-serif; font-weight: 400; font-size: var(--f7); line-height: calc(8 * var(--u));
+}
+.explore-stage .ex-stats .trail-resources { position: absolute; left: 0; top: calc(16 * var(--u)); width: 100%; display: flex; flex-direction: column; gap: var(--u); margin: 0; }
+.explore-stage .ex-stats .meter { position: relative; height: calc(8 * var(--u)); margin: 0; padding: 0; background: none; border: 0; display: block; }
+.explore-stage .ex-stats .meter:has(.patience) { order: 2; }
+.explore-stage .ex-stats .meter:has(.courage) { order: 3; }
+.explore-stage .ex-stats .meter-label { display: none; }
+.explore-stage .ex-stats .meter::before { content: ''; position: absolute; left: 0; top: 0; width: calc(8 * var(--u)); height: calc(8 * var(--u)); background: url('assets/ex-icon-hp.webp') 50% 50% / calc(8 * var(--u)) calc(6 * var(--u)) no-repeat; }
+.explore-stage .ex-stats .meter:has(.patience)::before { background-image: url('assets/ex-icon-pat.webp'); background-size: 100% 100%; }
+.explore-stage .ex-stats .meter:has(.courage)::before { background-image: url('assets/ex-icon-brave.webp'); background-size: 100% 100%; }
+.explore-stage .ex-stats progress, .explore-stage .db-bars progress {
+  position: absolute; left: calc(11 * var(--u)); top: var(--u); width: calc(55 * var(--u)); height: calc(6 * var(--u));
+  -webkit-appearance: none; appearance: none; border: 0; border-radius: 0; margin: 0; padding: 0;
+  background: url('assets/ex-bar-empty.webp') 0 0 / 100% 100% no-repeat; --bar: url('assets/ex-bar-hp.webp');
+}
+.explore-stage :is(.ex-stats, .db-bars) progress::-webkit-progress-bar { background: transparent; }
+.explore-stage :is(.ex-stats, .db-bars) progress::-webkit-progress-value { background: var(--bar) 0 0 / calc(55 * var(--u)) 100% no-repeat; }
+.explore-stage :is(.ex-stats, .db-bars) progress::-moz-progress-bar { background: var(--bar) 0 0 / calc(55 * var(--u)) 100% no-repeat; }
+.explore-stage .ex-stats progress.patience { --bar: url('assets/ex-bar-pat.webp'); }
+.explore-stage .ex-stats progress.courage { --bar: url('assets/ex-bar-brave.webp'); }
+/* 過程（左上，按了打開發生的事） */
+.explore-stage .ex-process { position: absolute; left: calc(14 * var(--u)); top: calc(64 * var(--u)); z-index: 7; margin: 0; padding: 0; border: 0; background: none; }
+body:not(.exploring) .explore-stage .ex-process { display: none; }
+/* 「過程 ▶」：定案是字型裡的 ▶（7×7 實心，前面一個半形空白 3 格），不是 CSS 小三角 */
+.explore-stage .ex-process > summary::after { content: '▶'; display: inline-block; margin-left: calc(3 * var(--u)); }
+.explore-stage .ex-process[open] > summary::after { border-left: calc(3 * var(--u)) solid transparent; border-right: calc(3 * var(--u)) solid transparent; border-top: calc(4 * var(--u)) solid #2e1c18; border-bottom: 0; }
+.explore-stage :is(.ex-process-panel, .ex-journal-panel) {
+  position: absolute; left: 0; top: calc(17 * var(--u)); width: calc(168 * var(--u)); max-height: calc(150 * var(--u)); overflow: auto; box-sizing: border-box;
+  padding: calc(4 * var(--u)) calc(5 * var(--u));
+  border-style: solid; border-width: calc(5 * var(--u)) calc(5 * var(--u)) calc(6 * var(--u));
+  border-image: url('assets/ex-panel.webp') 5 5 6 fill / calc(5 * var(--u)) calc(5 * var(--u)) calc(6 * var(--u)) stretch;
+  color: #2e1c18; scrollbar-width: thin; scrollbar-color: #bb8650 transparent;
+}
+.explore-stage :is(.ex-process-panel, .ex-journal-panel) h2 { margin: 0 0 calc(4 * var(--u)); font: inherit; color: #7a2430; }
+.explore-stage .ex-process .events { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: calc(3 * var(--u)); }
+.explore-stage .ex-process .events li { display: flex; gap: calc(4 * var(--u)); padding: 0 0 calc(3 * var(--u)); border: 0; border-bottom: var(--u) dotted #bb8650; margin: 0; background: none; font: inherit; color: #2e1c18; }
+.explore-stage .ex-process .events .event-step { flex: 0 0 auto; color: #7a2430; }
+/* 事件紙條（棋盤正上方置中） */
+/* 照定案（探索頁 v8「事件」109×14）：字在紙條第 3～9 排、字的墨離外框左右各 11 格（左右框寬由 explore-ui.js 依墨算 --bl/--br）；
+   紙條置中在 x=256（寬度單數時往左取整，explore-ui.js 算 --fbx）。外框照樣用九宮格圖，
+   但版面用的框線只留 3 格，字才不會被裁（v4 以前字框只有 4 格高，7 格的字上面兩排被切掉）。
+   選擇器多一個 .game-feedback：上面 7×7 字那條 :is(… #behavior-controls button …) 的權重比較高，不加會被它蓋掉行高。 */
+.explore-stage #game-feedback.game-feedback {
+  position: absolute; left: calc(var(--fbx, 201) * var(--u)); top: calc(102 * var(--u)); transform: none; z-index: 5; max-width: none;
+  height: calc(14 * var(--u)); padding: 0; margin: 0; box-sizing: border-box; display: block; white-space: nowrap; overflow: visible;
+  line-height: calc(8 * var(--u));
+  border-style: solid; border-width: calc(3 * var(--u)) calc(var(--br, 10) * var(--u)) calc(3 * var(--u)) calc(var(--bl, 11) * var(--u)); border-radius: 0; background: none; box-shadow: none;
+  border-image: url('assets/ex-toast.webp') 4 8 5 fill / calc(4 * var(--u)) calc(8 * var(--u)) calc(5 * var(--u)) stretch; color: #2e1c18;
+}
+body:not(.exploring) .explore-stage #game-feedback { display: none; }
+/* 頭像圓框、想法紙條 */
+.explore-stage .ex-portrait { position: absolute; left: calc(14 * var(--u)); top: calc(297 * var(--u)); width: calc(72 * var(--u)); height: calc(73 * var(--u)); z-index: 5; background: url('assets/ex-portrait-fox.webp') 0 0 / 100% 100% no-repeat; }
+.explore-stage .ex-portrait[data-species="cat"] { background-image: url('assets/ex-portrait-cat.webp'); }
+.explore-stage .ex-portrait[data-species="rabbit"] { background-image: url('assets/ex-portrait-rabbit.webp'); }
+.explore-stage .ex-portrait[data-species="dragon"] { background-image: url('assets/ex-portrait-dragon.webp'); }
+.explore-stage #trail-thought {
+  position: absolute; left: calc(89 * var(--u)); top: calc(308 * var(--u)); z-index: 5; height: calc(22 * var(--u)); min-width: calc(60 * var(--u)); max-width: calc(300 * var(--u));
+  margin: 0; padding: calc(6 * var(--u)) var(--u) 0 calc(2 * var(--u)); box-sizing: border-box; display: flex; align-items: flex-start; justify-content: flex-start; background: none; box-shadow: none; border-radius: 0;
+  border-style: solid; border-width: 0 calc(7 * var(--u)) 0 calc(19 * var(--u));
+  border-image: url('assets/ex-speech.webp') 0 7 0 19 fill / 0 calc(7 * var(--u)) 0 calc(19 * var(--u)) stretch;
+  color: #2e1c18; font-family: 'BoutiqueBitmap9x9', sans-serif; font-weight: 700; font-size: calc(10 * var(--u)); line-height: calc(9 * var(--u)); letter-spacing: var(--u); white-space: nowrap;
+}
+.explore-stage #trail-thought[hidden] { display: none; }
+.explore-stage #trail-thought .thought-portrait { display: none; }
+.explore-stage #trail-thought > span:last-child::before { content: '「'; }
+.explore-stage #trail-thought > span:last-child::after { content: '」'; }
+/* 狀況牌（想法紙條上面） */
+/* 狀況牌：定案框 89–202×262–299，字墨離外框左右 7、上 5，三行墨 267/277/287（行高 8＋間距 2）；右邊框寬由 JS 依最長那行的墨算（--br） */
+.explore-stage .ex-status {
+  position: absolute; left: calc(89 * var(--u)); bottom: calc(84 * var(--u)); z-index: 5; display: flex; flex-direction: column; gap: calc(2 * var(--u));
+  padding: 0; box-sizing: border-box; color: #2e1c18;
+  border-style: solid; border-width: calc(5 * var(--u)) calc(var(--br, 6) * var(--u)) calc(5 * var(--u)) calc(7 * var(--u));
+  border-image: url('assets/ex-panel.webp') 5 5 6 fill / calc(5 * var(--u)) calc(5 * var(--u)) calc(6 * var(--u)) stretch;
+}
+.explore-stage .ex-status:not(:has(> :not([hidden]))) { display: none; }
+.explore-stage .ex-status > * { margin: 0; padding: 0; border: 0; background: none; font: inherit; line-height: calc(8 * var(--u)); color: inherit; white-space: nowrap; display: flex; flex-direction: column; gap: calc(2 * var(--u)); }
+.explore-stage .ex-status > [hidden] { display: none; }
+body:not(.exploring) .explore-stage :is(.ex-status, .ex-portrait, #trail-thought) { display: none; }
+/* 下面控制列 */
+/* 控制列：間距 6（定案量的）；置中由 JS 算成整格（--ctlx，寬度單數時往左取整，跟定案一樣），flex 置中會落在半格 */
+.explore-stage .game-toolbar .ex-controls { display: flex; position: absolute; left: calc(var(--ctlx, 180) * var(--u)); width: max-content; top: calc(356 * var(--u)); z-index: 5; justify-content: flex-start; align-items: flex-start; gap: calc(6 * var(--u)); margin: 0; }
+.explore-stage #play-controls { display: flex; gap: calc(3 * var(--u)); margin: 0; }
+.explore-stage :is(#toggle, #step) {
+  width: calc(13 * var(--u)); height: calc(14 * var(--u)); margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; min-height: 0; min-width: 0;
+  background: url('assets/ex-ctrl-play.webp') 0 0 / 100% 100% no-repeat; font-size: 0; color: transparent; cursor: pointer; transform: none;
+}
+.explore-stage #toggle[data-running="1"] { background-image: url('assets/ex-ctrl-pause.webp'); }
+.explore-stage #step { background-image: url('assets/ex-ctrl-step.webp'); }
+.explore-stage #step:disabled { display: none; }
+.explore-stage :is(#toggle, #step):not(:disabled):active { transform: translateY(var(--u)); }
+.explore-stage :is(#toggle):disabled { filter: grayscale(.7) opacity(.5); cursor: default; }
+.explore-stage #step-count::before { content: '第 '; white-space: pre; }
+.explore-stage #step-count.pill, .explore-stage #run-status.pill { font-family: 'BoutiqueBitmap7x7', sans-serif; }
+body:not(.exploring) .explore-stage .ex-controls { display: none; }
+.explore-stage #sound-toggle {
+  position: absolute; left: calc(85 * var(--u)); top: calc(358 * var(--u)); width: calc(13 * var(--u)); height: calc(12 * var(--u)); z-index: 6;
+  margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; min-height: 0; min-width: 0; font-size: 0; color: transparent; cursor: pointer;
+  background: url('assets/ex-sound.webp') 0 0 / 100% 100% no-repeat; transform: none;
+}
+.explore-stage #sound-toggle[aria-pressed="false"] { filter: grayscale(.6) brightness(.8); }
+.explore-stage #sound-toggle:active { transform: translateY(var(--u)); }
+body:not(.exploring) .explore-stage #sound-toggle { left: calc(484 * var(--u)); top: calc(358 * var(--u)); z-index: 30; }
+/* 右下：主人技能、目標 */
+.explore-stage #behavior-controls { position: absolute; right: calc(14 * var(--u)); bottom: calc(14 * var(--u)); z-index: 5; margin: 0; padding: 0; border: 0; background: none; }
+.explore-stage #behavior-controls[hidden] { display: none; }
+.explore-stage #behavior-controls .actions { display: flex; flex-direction: column; align-items: flex-end; gap: calc(6 * var(--u)); margin: 0; }
+.explore-stage #behavior-controls .actions::before { content: '目標（換目標花 3 點）'; color: #e4c47f; margin-bottom: calc(-3 * var(--u)); margin-right: calc(-4 * var(--u)); }
+.explore-stage #behavior-controls :is(strong, .fine-print), .explore-stage .ex-goal-title, .explore-stage .ex-skill-title { display: none; }
+/* 選擇器多 .actions：小牌那條 :is() 裡有 #run-items button.danger（權重 1,2,1），不加會被它蓋成方牌（第 4 版只有選中的那顆是斜牌） */
+.explore-stage #behavior-controls .actions button {
+  width: auto; min-width: calc(49 * var(--u)); justify-content: flex-start; padding: 0 calc(2 * var(--u));
+  border-width: calc(3 * var(--u)) calc(4 * var(--u)) calc(3 * var(--u)) calc(9 * var(--u));
+  border-image: url('assets/ex-goal-parch.webp') 4 4 5 9 fill / calc(4 * var(--u)) calc(4 * var(--u)) calc(5 * var(--u)) calc(9 * var(--u)) stretch;
+}
+.explore-stage #behavior-controls button:not(:disabled):active { border-image-source: url('assets/ex-goal-parch-press.webp'); padding-top: var(--u); padding-bottom: 0; }
+.explore-stage #behavior-controls button.intent-selected { border-image-source: url('assets/ex-goal-maroon.webp'); color: #f6ecd6; opacity: 1; filter: none; }
+.explore-stage #behavior-controls button:disabled:not(.intent-selected) { border-image-source: url('assets/ex-goal-off.webp'); color: #a6855a; filter: none; opacity: 1; cursor: default; }
+.explore-stage #lantern-trail { position: absolute; right: calc(14 * var(--u)); top: calc(283 * var(--u)); z-index: 5; display: flex; align-items: center; gap: calc(4 * var(--u)); margin: 0; padding: 0; border: 0; background: none; }
+.explore-stage .plan-panel:has(#behavior-controls button:nth-of-type(4)) :is(#lantern-trail, .ex-skill-ghost), .explore-stage #stage:has(#behavior-controls button:nth-of-type(4)) :is(#lantern-trail, .ex-skill-ghost) { top: calc(263 * var(--u)); }
+/* 主人技能一直在（定案 A／B 都有這排）：遊戲只有站在螢火遺跡、還沒架橋時才給 B 鍵，其他時候放一顆不能按的「B 架便橋（1 點）」 */
+.explore-stage .ex-skill-ghost { position: absolute; right: calc(14 * var(--u)); top: calc(283 * var(--u)); z-index: 5; display: flex; align-items: center; gap: calc(4 * var(--u)); }
+.explore-stage .ex-skill-ghost::before { content: '主人技能'; color: #e4c47f; font-family: 'BoutiqueBitmap7x7', sans-serif; font-weight: 400; font-size: var(--f7); line-height: calc(8 * var(--u)); letter-spacing: 0; }
+.explore-stage .ex-skill-ghost button { pointer-events: none; }
+body:not(.exploring) .explore-stage .ex-skill-ghost, .explore-stage:has(#lantern-trail:not([hidden]) button) .ex-skill-ghost { display: none; }
+/* 不能按＝定案的「off」牌：羊皮紙暗一階、字用框線的棕色（不是整顆變灰變透明） */
+.explore-stage :is(#lantern-trail button, .ex-skill-ghost button):disabled { border-image-source: url('assets/ex-plate-off.webp'); color: #a6855a; filter: none; opacity: 1; cursor: default; }
+.explore-stage #lantern-trail[hidden] { display: none; }
+.explore-stage #lantern-trail p { display: none; }
+.explore-stage #lantern-trail:has(button)::before { content: '主人技能'; color: #e4c47f; font-family: 'BoutiqueBitmap7x7', sans-serif; font-size: var(--f7); line-height: calc(8 * var(--u)); }
+.explore-stage #lantern-trail:not(:has(button)) { display: none; }
+.explore-stage #lantern-trail button:disabled { cursor: default; }
+/* 暫停時：補給（右上選單板下面）、放棄本場（想法紙條右邊） */
+.explore-stage #run-items { display: contents; }
+.explore-stage #run-items button[data-shortcut] {
+  position: absolute; z-index: 5; width: calc(24 * var(--u)); height: calc(24 * var(--u)); margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; min-height: 0; min-width: 0;
+  background: url('assets/home-care-vitality.webp') 50% 100% / auto 100% no-repeat; font-size: 0; color: transparent; cursor: pointer; transform: none;
+}
+/* 定案 care()：圖示底在 y=93（兩個底對齊）；數量小牌（×N）掛在圖示右下：右緣＝墨最右欄＋2、底＝圖示底＋3；按鍵字（金色）在整組右邊 2 格、底對齊小牌
+   活力露圖：墨右欄 21、底 22 → 圖頂 71、小牌右 0 上 16、字 25/20；勇氣茶圖：墨右欄 22、底 19 → 圖頂 74、小牌右 -1 上 13、字 26/17 */
+.explore-stage #run-items button[data-shortcut="q"] { left: calc(430 * var(--u)); top: calc(71 * var(--u)); --chip-r: 0; --chip-t: 16; --key-x: 25; --key-y: 20; }
+.explore-stage #run-items button[data-shortcut="e"] { left: calc(468 * var(--u)); top: calc(74 * var(--u)); background-image: url('assets/home-care-courage.webp'); height: calc(21 * var(--u)); --chip-r: -1; --chip-t: 13; --key-x: 26; --key-y: 17; }
+.explore-stage #run-items button[data-shortcut]::after {
+  content: attr(data-count); position: absolute; right: calc(var(--chip-r) * var(--u)); top: calc(var(--chip-t) * var(--u)); height: calc(10 * var(--u)); box-sizing: border-box; padding: 0;
+  border-style: solid; border-width: calc(2 * var(--u)) var(--u) calc(2 * var(--u)) calc(6 * var(--u));
+  border-image: url('assets/ex-chip.webp') 2 2 2 6 fill / calc(2 * var(--u)) calc(2 * var(--u)) calc(2 * var(--u)) calc(6 * var(--u)) stretch;
+  font-family: 'BoutiqueBitmap7x7', sans-serif; font-weight: 400; font-size: var(--f7); line-height: calc(8 * var(--u)); color: #2e1c18; white-space: nowrap; text-shadow: none;
+}
+.explore-stage #run-items button[data-shortcut]::before {
+  content: attr(data-key); position: absolute; left: calc(var(--key-x) * var(--u)); top: calc(var(--key-y) * var(--u));
+  font-family: 'BoutiqueBitmap7x7', sans-serif; font-weight: 400; font-size: var(--f7); line-height: calc(8 * var(--u)); color: #e4c47f; white-space: nowrap;
+}
+.explore-stage #run-items button[data-shortcut]:not(:disabled):active { transform: translateY(var(--u)); }
+.explore-stage #run-items button[data-shortcut]:disabled { filter: grayscale(.7) opacity(.5); cursor: default; }
+.explore-stage #run-items button.danger { position: absolute; left: calc(280 * var(--u)); top: calc(311 * var(--u)); z-index: 5; border-image-source: url('assets/ex-plate-maroon.webp'); color: #f6ecd6; cursor: pointer; }
+.explore-stage #run-items button.danger:active { border-image-source: url('assets/ex-plate-maroon-press.webp'); padding-top: var(--u); padding-bottom: 0; }
+/* 「已暫停」是酒紅牌（定案 B），「探索中」羊皮紙（定案 A） */
+.explore-stage .game-toolbar #run-status[data-paused="1"] { border-image-source: url('assets/ex-plate-maroon.webp'); color: #f6ecd6; }
+/* 跳出選擇（送達出口／螢火遺跡）、結算：畫面正中的羊皮紙小窗，背後變暗 */
+.explore-stage #plan-body:not([hidden]) { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; background: rgba(0, 0, 0, .55); margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; }
+.explore-stage #result:not([hidden]) { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 20; margin: 0; box-shadow: 0 0 0 calc(600 * var(--u)) rgba(0, 0, 0, .55) !important; padding-top: calc(12 * var(--u)) !important; }
+.explore-stage :is(#plan-body .chest-choice, #result:not([hidden])) {
+  width: calc(236 * var(--u)); box-sizing: border-box; padding: calc(6 * var(--u)) calc(10 * var(--u)) calc(8 * var(--u)); display: flex; flex-direction: column; gap: calc(5 * var(--u));
+  border-style: solid; border-width: calc(5 * var(--u)) calc(5 * var(--u)) calc(6 * var(--u)); border-radius: 0; background: none; box-shadow: none;
+  border-image: url('assets/ex-panel.webp') 5 5 6 fill / calc(5 * var(--u)) calc(5 * var(--u)) calc(6 * var(--u)) stretch;
+  color: #2e1c18; font-family: 'BoutiqueBitmap7x7', sans-serif; font-weight: 400; font-size: var(--f7); line-height: calc(9 * var(--u)); letter-spacing: 0; text-align: center;
+}
+.explore-stage :is(#plan-body, #result) h3, .explore-stage #result h2 {
+  margin: calc(-14 * var(--u)) auto 0; align-self: center; height: calc(18 * var(--u)); padding: 0 calc(6 * var(--u)); white-space: nowrap; box-sizing: border-box;
+  border-style: solid; border-width: calc(4 * var(--u)) calc(4 * var(--u)) calc(5 * var(--u));
+  border-image: url('assets/ui-confirm-title.webp') 4 4 5 fill / calc(4 * var(--u)) calc(4 * var(--u)) calc(5 * var(--u)) stretch;
+  color: #f6ecd6; font-family: 'BoutiqueBitmap9x9', sans-serif; font-weight: 700; font-size: calc(10 * var(--u)); line-height: calc(9 * var(--u)); letter-spacing: var(--u);
+}
+.explore-stage :is(#plan-body, #result) p { margin: 0; font: inherit; color: #2e1c18; }
+.explore-stage :is(#plan-body, #result) .fine-print { color: #8c5a33; }
+.explore-stage #result :is(.section-kicker) { display: none; }
+.explore-stage #result .failure-reason { border: 0; background: none; color: #7a2430; padding: 0; }
+.explore-stage #result .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: calc(2 * var(--u)) calc(8 * var(--u)); margin: 0; text-align: left; }
+.explore-stage #result .result-grid div { display: flex; justify-content: space-between; gap: calc(4 * var(--u)); border-bottom: var(--u) dotted #bb8650; padding: 0 0 var(--u); }
+.explore-stage #result .result-grid dt { color: #8c5a33; } .explore-stage #result .result-grid dd { margin: 0; text-align: right; }
+.explore-stage :is(#plan-body .chest-options, #result .result-actions) { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(6 * var(--u)); margin: calc(2 * var(--u)) 0 0; }
+.explore-stage :is(#plan-body .chest-options button, #result button, #result a) {
+  height: calc(18 * var(--u)); margin: 0; padding: 0 calc(4 * var(--u)); min-height: 0; min-width: 0; box-shadow: none; transform: none; text-decoration: none;
+  display: inline-flex; align-items: center; border-style: solid; border-width: calc(4 * var(--u)) calc(4 * var(--u)) calc(5 * var(--u)); border-radius: 0; background: none;
+  border-image: url('assets/ui-confirm-cancel.webp') 4 4 5 fill / calc(4 * var(--u)) calc(4 * var(--u)) calc(5 * var(--u)) stretch;
+  color: #2e1c18; font: inherit; line-height: calc(9 * var(--u)); cursor: pointer; white-space: nowrap;
+}
+.explore-stage :is(#plan-body .chest-options button.button, #result button.button) { border-image-source: url('assets/ui-confirm-ok.webp'); color: #f6ecd6; }
+.explore-stage :is(#plan-body .chest-options button, #result button, #result a):not(:disabled):hover { background: none; }
+.explore-stage :is(#plan-body .chest-options button, #result button, #result a):not(:disabled):active { border-image-source: url('assets/ui-confirm-cancel-press.webp'); padding-top: var(--u); }
+.explore-stage :is(#plan-body .chest-options button.button, #result button.button):not(:disabled):active { border-image-source: url('assets/ui-confirm-ok-press.webp'); }
+.explore-stage :is(#plan-body .chest-options button):disabled { filter: grayscale(.6) opacity(.55); cursor: default; }
+/* 冒險紀錄（出發前，左上） */
+.explore-stage .ex-journal { position: absolute; left: calc(14 * var(--u)); top: calc(14 * var(--u)); z-index: 30; margin: 0; padding: 0; border: 0; background: none; }
+body.exploring .explore-stage .ex-journal { display: none; }
+.explore-stage .ex-journal-panel { width: calc(240 * var(--u)); max-height: calc(300 * var(--u)); }
+.explore-stage .ex-journal .journal-entry { padding: 0 0 calc(4 * var(--u)); margin: 0 0 calc(4 * var(--u)); border-bottom: var(--u) dotted #bb8650; }
+.explore-stage .ex-journal .journal-entry :is(strong, p) { display: block; margin: 0 0 calc(2 * var(--u)); font: inherit; color: #2e1c18; }
+.explore-stage .ex-journal .journal-entry .muted { color: #8c5a33; }
+.explore-stage .ex-journal .journal-entry .actions { display: flex; gap: calc(4 * var(--u)); margin: 0; }
+.explore-stage .ex-journal .journal-entry button { height: calc(14 * var(--u)); padding: 0 calc(3 * var(--u)) var(--u); border-style: solid; border-width: calc(4 * var(--u)) calc(4 * var(--u)) calc(5 * var(--u)); border-radius: 0; background: none; box-shadow: none; min-height: 0;
+  border-image: url('assets/ex-plate-parch.webp') 4 4 5 fill / calc(4 * var(--u)) calc(4 * var(--u)) calc(5 * var(--u)) stretch; font: inherit; color: #2e1c18; cursor: pointer; }
+.explore-stage .ex-journal .journal-entry button.danger { border-image-source: url('assets/ex-plate-maroon.webp'); color: #f6ecd6; }
+.explore-stage .ex-journal .empty { margin: 0; font: inherit; color: #8c5a33; }
+
+
+/* ---------- 出發前：任務佈告板 v2（從左邊滑進來，按開始探索往右滑出去） ---------- */
+.explore-stage .ex-departure { position: absolute; inset: 0; z-index: 25; }
+.explore-stage .ex-departure:not(:has(#setup-details[open])) { display: none; }
+.explore-stage .ex-departure-dim { position: absolute; inset: 0; background: rgba(0, 0, 0, .55); }
+.explore-stage .db-board { position: absolute; left: calc(60 * var(--u)); top: calc(48 * var(--u)); width: calc(392 * var(--u)); height: calc(288 * var(--u)); background: url('assets/db-board.webp') 0 0 / 100% 100% no-repeat;
+  filter: drop-shadow(calc(4 * var(--u)) calc(4 * var(--u)) 0 rgba(0, 0, 0, .5)); animation: db-in .55s cubic-bezier(.2, .9, .3, 1.15) both; }
+.explore-stage.db-leaving .db-board { animation: db-out .45s cubic-bezier(.6, -0.3, .8, .4) both; }
+.explore-stage.db-leaving .ex-departure-dim { animation: db-dim-out .45s both; }
+@keyframes db-in { from { transform: translateX(calc(-460 * var(--u))); } to { transform: none; } }
+@keyframes db-out { to { transform: translateX(calc(470 * var(--u))); } }
+@keyframes db-dim-out { to { opacity: 0; } }
+.explore-stage .db-board > * { position: absolute; }
+.explore-stage .db-board .setup, .explore-stage .db-board #setup-details, .explore-stage .db-board #adventure-form, .explore-stage .db-board .setup-row { display: contents; }
+.explore-stage .db-board :is(#setup-details > summary, .setup-row label, #departure-status, #difficulty-note, .mission-select, #seeds, .fine-print) { display: none !important; }
+.explore-stage .db-board #start {
+  position: absolute; left: calc(256 * var(--u)); top: calc(236 * var(--u)); width: calc(118 * var(--u)); height: calc(36 * var(--u)); margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none;
+  background: url('assets/db-start.webp') 0 0 / 100% 100% no-repeat; font-size: 0; color: transparent; cursor: pointer; transform: none; min-height: 0;
+}
+.explore-stage .db-board #start:not(:disabled):active { background-image: url('assets/db-start-press.webp'); }
+.explore-stage .db-board #start:disabled { filter: grayscale(.5) brightness(.85); cursor: default; }
+.explore-stage .db-close { left: calc(361 * var(--u)); top: calc(0 * var(--u)); width: calc(17 * var(--u)); height: calc(18 * var(--u)); background: url('assets/db-close.webp') 0 0 / 100% 100% no-repeat; font-size: 0; color: transparent; }
+.explore-stage .db-close:active { background-image: url('assets/db-close-press.webp'); }
+.explore-stage :is(.db-quests, .db-diffs) { inset: 0; pointer-events: none; }
+.explore-stage .db-quest, .explore-stage .db-diff, .explore-stage .db-arrow {
+  position: absolute; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; min-height: 0; min-width: 0; pointer-events: auto;
+  background: var(--img) 0 0 / 100% 100% no-repeat; font-size: 0; color: transparent; cursor: pointer; transform: none;
+}
+.explore-stage .db-quest { width: calc(112 * var(--u)); height: calc(60 * var(--u)); }
+.explore-stage .db-quest:active { transform: translateY(var(--u)); }
+.explore-stage .db-diff { width: calc(34 * var(--u)); height: calc(18 * var(--u)); }
+.explore-stage .db-diff:not([aria-pressed="true"]):active { background-image: var(--img-press); }
+
+.explore-stage .db-quest:nth-child(1) { left: calc(18 * var(--u)); top: calc(49 * var(--u)); --img: url('assets/db-quest0.webp'); }
+.explore-stage .db-quest:nth-child(1)[aria-pressed="true"] { --img: url('assets/db-quest0-on.webp'); }
+.explore-stage .db-diff:nth-child(1) { left: calc(85 * var(--u)); top: calc(172 * var(--u)); --img: url('assets/db-diff0.webp'); --img-press: url('assets/db-diff0-press.webp'); }
+.explore-stage .db-diff:nth-child(1)[aria-pressed="true"] { --img: url('assets/db-diff0-on.webp'); cursor: default; }
+.explore-stage .db-quest:nth-child(2) { left: calc(132 * var(--u)); top: calc(49 * var(--u)); --img: url('assets/db-quest1.webp'); }
+.explore-stage .db-quest:nth-child(2)[aria-pressed="true"] { --img: url('assets/db-quest1-on.webp'); }
+.explore-stage .db-diff:nth-child(2) { left: calc(123 * var(--u)); top: calc(172 * var(--u)); --img: url('assets/db-diff1.webp'); --img-press: url('assets/db-diff1-press.webp'); }
+.explore-stage .db-diff:nth-child(2)[aria-pressed="true"] { --img: url('assets/db-diff1-on.webp'); cursor: default; }
+.explore-stage .db-quest:nth-child(3) { left: calc(18 * var(--u)); top: calc(110 * var(--u)); --img: url('assets/db-quest2.webp'); }
+.explore-stage .db-quest:nth-child(3)[aria-pressed="true"] { --img: url('assets/db-quest2-on.webp'); }
+.explore-stage .db-diff:nth-child(3) { left: calc(161 * var(--u)); top: calc(172 * var(--u)); --img: url('assets/db-diff2.webp'); --img-press: url('assets/db-diff2-press.webp'); }
+.explore-stage .db-diff:nth-child(3)[aria-pressed="true"] { --img: url('assets/db-diff2-on.webp'); cursor: default; }
+.explore-stage .db-quest:nth-child(4) { left: calc(132 * var(--u)); top: calc(110 * var(--u)); --img: url('assets/db-quest3.webp'); }
+.explore-stage .db-quest:nth-child(4)[aria-pressed="true"] { --img: url('assets/db-quest3-on.webp'); }
+.explore-stage .db-diff:nth-child(4) { left: calc(199 * var(--u)); top: calc(172 * var(--u)); --img: url('assets/db-diff3.webp'); --img-press: url('assets/db-diff3-press.webp'); }
+.explore-stage .db-diff:nth-child(4)[aria-pressed="true"] { --img: url('assets/db-diff3-on.webp'); cursor: default; }
+
+.explore-stage .db-note { left: calc(26 * var(--u)); top: calc(199 * var(--u)); width: calc(202 * var(--u)); height: calc(25 * var(--u)); margin: 0; padding-top: var(--u); box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-start; gap: calc(4 * var(--u));
+  color: #2e1c18; font-size: calc(10 * var(--u)); line-height: calc(9 * var(--u)); letter-spacing: var(--u); white-space: nowrap; }
+.explore-stage .db-card { left: calc(256 * var(--u)); top: calc(49 * var(--u)); width: calc(118 * var(--u)); height: calc(177 * var(--u)); }
+.explore-stage .db-card > * { position: absolute; margin: 0; }
+.explore-stage .db-pet { --px: 26; --shx: -1; --shw: 67; --sh: url('assets/db-shadow-fox.webp');
+  left: calc(var(--px) * var(--u)); top: calc(13 * var(--u)); width: calc(64 * var(--u)); height: calc(64 * var(--u)); background: url('assets/db-stand-fox.webp') 0 0 / 100% 100% no-repeat; }
+/* 定案：寵物（實際範圍）在卡內 2–115 置中、腳底 75；腳下淡色橢圓＝寬（寵物寬＋10）×5 的像素橢圓，在寵物左邊外 5 格、腳底上 2 格 */
+.explore-stage .db-pet::before { content: ''; position: absolute; left: calc(var(--shx) * var(--u)); top: calc(60 * var(--u)); width: calc(var(--shw) * var(--u)); height: calc(5 * var(--u)); background: var(--sh) 0 0 / 100% 100% no-repeat; z-index: -1; }
+.explore-stage .db-card[data-species="cat"] .db-pet { --px: 27; --shx: 0; --shw: 64; --sh: url('assets/db-shadow-cat.webp'); }
+.explore-stage .db-card[data-species="rabbit"] .db-pet { --px: 27; --shx: 5; --shw: 53; --sh: url('assets/db-shadow-rabbit.webp'); }
+.explore-stage .db-card[data-species="dragon"] .db-pet { --px: 27; --shx: -3; --shw: 70; --sh: url('assets/db-shadow-dragon.webp'); }
+.explore-stage .db-card[data-species="cat"] .db-pet { background-image: url('assets/db-stand-cat.webp'); }
+.explore-stage .db-card[data-species="rabbit"] .db-pet { background-image: url('assets/db-stand-rabbit.webp'); }
+.explore-stage .db-card[data-species="dragon"] .db-pet { background-image: url('assets/db-stand-dragon.webp'); }
+/* 換夥伴鍵：定案 arrow_btn 在卡裡 (6, 36)、右邊那顆離卡右緣 6（量定案佈告板 A 得到；v4 以前右 1 上 1） */
+.explore-stage .db-arrow { top: calc(36 * var(--u)); width: calc(11 * var(--u)); height: calc(18 * var(--u)); }
+.explore-stage .db-prev { left: calc(6 * var(--u)); --img: url('assets/db-arrow-l.webp'); }
+.explore-stage .db-next { right: calc(6 * var(--u)); --img: url('assets/db-arrow-r.webp'); }
+.explore-stage .db-prev:active { background-image: url('assets/db-arrow-l-press.webp'); }
+.explore-stage .db-next:active { background-image: url('assets/db-arrow-r-press.webp'); }
+.explore-stage .db-arrow:disabled { visibility: hidden; }
+.explore-stage .db-name { left: 0; right: 0; top: calc(81 * var(--u)); text-align: left; padding-left: calc(var(--nx, 33) * var(--u)); font-size: calc(10 * var(--u)); line-height: calc(9 * var(--u)); letter-spacing: var(--u); color: #2e1c18; white-space: nowrap; }
+.explore-stage .db-name small { font: inherit; color: #702329; margin-left: calc(var(--lvx, 5) * var(--u)); position: relative; top: var(--u); }
+.explore-stage .db-bars { left: calc(14 * var(--u)); top: calc(97 * var(--u)); width: calc(91 * var(--u)); display: flex; flex-direction: column; gap: calc(3 * var(--u)); }
+.explore-stage .db-bars .db-row { position: relative; height: calc(6 * var(--u)); }
+.explore-stage .db-bars .db-row::before { content: ''; position: absolute; left: 0; top: calc(-1 * var(--u)); width: calc(8 * var(--u)); height: calc(8 * var(--u)); background: url('assets/db-icon-hp.webp') 50% 50% / calc(8 * var(--u)) calc(6 * var(--u)) no-repeat; }
+.explore-stage .db-bars .db-row.pat::before { background-image: url('assets/db-icon-pat.webp'); background-size: 100% 100%; }
+.explore-stage .db-bars .db-row.brave::before { background-image: url('assets/db-icon-brave.webp'); background-size: 100% 100%; }
+.explore-stage .db-bars progress { left: calc(11 * var(--u)); top: 0; width: calc(77 * var(--u)); background-image: url('assets/db-bar-empty.webp'); --bar: url('assets/db-bar-hp.webp'); }
+.explore-stage .db-bars progress::-webkit-progress-value { background-size: calc(77 * var(--u)) 100%; }
+.explore-stage .db-bars .pat progress { --bar: url('assets/db-bar-pat.webp'); }
+.explore-stage .db-bars .brave progress { --bar: url('assets/db-bar-brave.webp'); }
+.explore-stage .db-ability { left: 0; right: 0; top: calc(135 * var(--u)); padding-top: calc(6 * var(--u)); text-align: left; display: flex; flex-direction: column; gap: calc(4 * var(--u));
+  font-size: calc(10 * var(--u)); line-height: calc(9 * var(--u)); letter-spacing: var(--u); white-space: nowrap; }
+.explore-stage .db-ability b { color: #702329; font-weight: inherit; padding-left: calc(var(--ax, 37) * var(--u)); } .explore-stage .db-ability span { color: #6f522e; padding-left: calc(var(--ax, 17) * var(--u)); }
+.explore-stage .db-ability::before { content: ''; position: absolute; left: calc(10 * var(--u)); top: calc(-1 * var(--u)); width: calc(98 * var(--u)); height: var(--u); background: #cfb488; }
+
+
+/* 修正：舊樣式蓋過來的地方 */
+.explore-stage .marker::after, .explore-stage .marker.carrying::after { content: none; display: none; }
+.explore-stage .game-toolbar #toggle:not(:disabled):hover, .explore-stage .game-toolbar #step:not(:disabled):hover,
+.explore-stage .game-toolbar #toggle:focus, .explore-stage .game-toolbar #step:focus { background-color: transparent; box-shadow: none; }
+.explore-stage .game-toolbar #toggle:not(:disabled):hover { background-image: url('assets/ex-ctrl-play.webp'); }
+.explore-stage .game-toolbar #toggle[data-running="1"]:not(:disabled):hover { background-image: url('assets/ex-ctrl-pause.webp'); }
+.explore-stage .game-toolbar #toggle, .explore-stage .game-toolbar #step { background-size: 100% 100%; background-repeat: no-repeat; border: 0; }
+.explore-stage .game-toolbar .ex-speed:not(:disabled):hover { background: none; }
+.explore-stage #behavior-controls .actions::before, .explore-stage #lantern-trail:has(button)::before {
+  font-family: 'BoutiqueBitmap7x7', sans-serif; font-weight: 400; font-size: var(--f7); line-height: calc(8 * var(--u)); letter-spacing: 0;
+}
+/* 舊版「探索中」版面寬度規則（含 #notice，所以是 id 權重）在像素探索頁拿掉 */
+.explore-stage #result:not([hidden]) { width: calc(236 * var(--u)) !important; margin: 0 !important; }
+.explore-stage #result .result-grid { grid-template-columns: 1fr 1fr !important; }
+.explore-stage #result .result-grid div { background: none !important; border: 0 !important; border-bottom: var(--u) dotted #bb8650 !important; border-radius: 0 !important; padding: 0 0 var(--u) !important; }
+.explore-stage #result .result-grid :is(dt, dd) { font: inherit !important; margin: 0 !important; }
+.explore-stage #result .failure-reason { border-radius: 0; }
+body.exploring .explore-stage #notice { width: auto !important; margin: 0 !important; padding: 0 calc(12 * var(--u)) 0 calc(27 * var(--u)) !important; font-size: calc(10 * var(--u)) !important; }
+/* 換地圖（保齡球）：舊棋子先蹲一下再往上衝走，寵物一起飛走，接著新棋子落下 */
+.explore-stage .ex-old-tiles .tile::before { animation: ex-fly .5s calc(var(--d) / 2) cubic-bezier(.4, 0, .9, .3) both !important; }
+.explore-stage .ex-old-marker :is(.trail-pet), .explore-stage .ex-old-marker::before { animation: ex-fly .5s .15s cubic-bezier(.4, 0, .9, .3) both !important; }
+@keyframes ex-fly { 0% { transform: none; } 22% { transform: translateY(var(--u)) scaleY(.86); transform-origin: 50% 90%; } 100% { transform: translateY(calc(-150 * var(--u))); opacity: 0; } }
+.explore-stage.ex-flying .tiles:not(.ex-old-tiles) .tile::before, .explore-stage.ex-flying .marker:not(.ex-old-marker) { visibility: hidden; }
+.explore-stage .ex-old-tiles .tile.target-cell::after { content: none; }
+/* 孵化室「夥伴資料」卡（v6）：性格／種族／天賦 兩欄，取代被切掉的三段長句 */
+.nursery-stage #pet-reveal p:is(.reveal-personality, .reveal-ability, .muted) { display: none; }
+.nursery-stage .reveal-grid {
+  position: absolute; z-index: 3; left: calc(24 * var(--u)); top: calc(52 * var(--u)); width: calc(108 * var(--u));
+  display: grid; grid-template-columns: calc(29 * var(--u)) 1fr; row-gap: calc(3 * var(--u));
+  font-size: calc(10 * var(--u)); line-height: calc(9 * var(--u)); letter-spacing: var(--u); white-space: nowrap; color: #2e1c18;
+}
+.nursery-stage .reveal-grid .rg-label { color: #7a2430; }
+/* 佈告板開著時，右上選單板和帳號仍可按（不被變暗蓋住） */
+body:not(.exploring) .explore-stage :is(.nav, .header-status .account-name, .header-status .account-name + button) { z-index: 27; }
+/* 直接開迷宮頁時佈告板往下移到選單板底下 8 格（選單板底在第 63 格）：原本在第 48 格會被選單板蓋住右上的叉叉，按不到
+   （在寵物窩上開的佈告板沒有選單板擋，維持定案的第 48 格） */
+html:not(.db-overlay) .explore-stage .db-board { top: calc(71 * var(--u)); }
+.explore-stage .ex-journal .empty { background: none !important; border: 0 !important; padding: 0 !important; box-shadow: none !important; }
+/* 像素字只有一種粗細（9×9 粗體）：舊樣式要 800 粗時瀏覽器會再「假加粗」一次，字糊成一團 → 全部關掉 */
+.pixel-page, .pixel-page *, .pixel-page *::before, .pixel-page *::after { font-synthesis: none; }
+/* 選單頁登入鍵、切換鍵：字已經畫在圖上，HTML 字要藏起來（之前被別的規則蓋回 20px，兩層字疊成一團） */
+.menu-stage :is(#account-submit, #account-mode) { font-size: 0 !important; color: transparent !important; text-shadow: none !important; }
+/* 輸入的字離欄位左邊留 4 格；密碼用方塊遮字（點陣字型沒有圓點字，原本打了看不到） */
+.menu-stage #account-username, .menu-stage #account-password { padding: 0 calc(3 * var(--u)) 0 calc(5 * var(--u)) !important; }
+.menu-stage .account-gate::after { z-index: 0; }
+.menu-stage .account-gate :is(#account-username, #account-password) { z-index: 1; }
+/* 登入後：面板上半「歡迎回來／帳號名字」，不留一大塊空白 */
+.menu-stage > .menu-welcome {
+  --x: 21; --y: 210; --w: 191; --h: 34; --img: none; z-index: 11; margin: 0;
+  display: flex; flex-direction: column; align-items: center; gap: calc(7 * var(--u));
+  font-size: calc(10 * var(--u)); line-height: calc(9 * var(--u)); letter-spacing: var(--u); color: #f6ecd6; text-align: center;
+}
+.menu-stage > .menu-welcome[hidden] { display: none; }
+.menu-stage > .menu-welcome b { display: block; width: calc(150 * var(--u)); font-weight: inherit; color: #ecc46c; white-space: nowrap; overflow: hidden; }
+
+/* 畫面放在對齊實際像素的位置（--sx/--sy 由 pixel-ui.js 算），不用置中造成半個像素 */
+.pixel-page body > main.stage { justify-self: start; align-self: start; margin: var(--sy, 0) 0 0 var(--sx, 0) !important; }
+
+/* 修：選單頁按開始冒險的收黑圈被共用的 --img 背景蓋掉（原本完全看不到收黑） */
+.menu-stage > .menu-iris {
+  background: radial-gradient(circle at 50.1% 49.1%, transparent 0 var(--r, 700px), #000 calc(var(--r, 700px) + 1px)) !important;
+}
+
+/* 手札打開照 v7 定案（動畫_滑出翻開/_timing.json）：合起來的書在畫面正中間從下面滑上來（7 格×40ms）、停 250ms，
+   封面翻開時整本往右移，攤開後剛好置中（11 格×60ms）。原本合起來時偏在右半邊。 */
+.pixel-page .journal-book.opening { animation: journal-in-v7 1190ms both; }
+.pixel-page .journal-book.opening > :not(.journal-cover) { animation: journal-left-hidden-v7 1190ms steps(1, end) both; }
+.pixel-page .journal-book.opening .journal-cover { display: block; animation: journal-cover-open 660ms 530ms steps(11, end) both; }
+.pixel-page .journal-sheet:has(.journal-book.opening) .journal-dim { animation: journal-dim-in 280ms steps(7, end) both; }
+.pixel-page .journal-book.flipping .journal-flip { animation: journal-page-flip 660ms 100ms steps(11, end) both; }
+@keyframes journal-in-v7 {
+  0.000% { transform: translate(calc(-105 * var(--u)), calc(330 * var(--u))); animation-timing-function: steps(1, end); }
+  3.361% { transform: translate(calc(-105 * var(--u)), calc(224 * var(--u))); animation-timing-function: steps(1, end); }
+  6.723% { transform: translate(calc(-105 * var(--u)), calc(142 * var(--u))); animation-timing-function: steps(1, end); }
+  10.084% { transform: translate(calc(-105 * var(--u)), calc(81 * var(--u))); animation-timing-function: steps(1, end); }
+  13.445% { transform: translate(calc(-105 * var(--u)), calc(40 * var(--u))); animation-timing-function: steps(1, end); }
+  16.807% { transform: translate(calc(-105 * var(--u)), calc(14 * var(--u))); animation-timing-function: steps(1, end); }
+  20.168% { transform: translate(calc(-105 * var(--u)), calc(3 * var(--u))); animation-timing-function: steps(1, end); }
+  23.529% { transform: translate(calc(-105 * var(--u)), calc(0 * var(--u))); animation-timing-function: steps(1, end); }
+  44.538% { transform: translate(calc(-105 * var(--u)), 0); animation-timing-function: steps(11, end); }
+  100% { transform: none; }
+}
+@keyframes journal-left-hidden-v7 { 0% { clip-path: inset(0 0 0 calc(210 * var(--u))); } 72.269% { clip-path: inset(0 0 0 calc(210 * var(--u))); } 100% { clip-path: none; } }
+
+/* 孵化室破殼：破殼圖停 0.6 秒，白光圈疊在整個畫面最上層（pixel-ui.js 依序換圖） */
+.nursery-stage.egg-breaking .hatch-egg { --img: url('assets/nursery-egg-d.webp') !important; animation: none !important; }
+.nursery-stage > .egg-flash { position: absolute; inset: 0; z-index: 200; pointer-events: auto; background: 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
+.nursery-stage > .egg-flash[hidden] { display: none; }
+
+/* ---------- 共用：往最近的邊退場／滑進來（pixel-ui.js 算方向、距離、先後；位置對齊美術格） ---------- */
+@property --mk { syntax: '<number>'; inherits: false; initial-value: 0; }
+.pixel-page .px-move-out, .pixel-page .px-move-in { translate: calc(var(--mvx, 0) * var(--mk) * var(--u)) calc(var(--mvy, 0) * var(--mk) * var(--u)) !important; }
+@supports (width: round(1.5px, 1px)) {
+  .pixel-page .px-move-out, .pixel-page .px-move-in { translate: calc(round(var(--mvx, 0) * var(--mk), 1) * var(--u)) calc(round(var(--mvy, 0) * var(--mk), 1) * var(--u)) !important; }
+}
+.pixel-page .px-move-out { animation: px-move-out 500ms var(--mvdelay, 0ms) both !important; }
+.pixel-page .px-move-in { animation: px-move-in 500ms var(--mvdelay, 0ms) both !important; }
+@keyframes px-move-out {
+  0.000% { --mk: 0.0000; animation-timing-function: steps(1, end); }
+  8.333% { --mk: -0.0032; animation-timing-function: steps(1, end); }
+  16.667% { --mk: -0.0093; animation-timing-function: steps(1, end); }
+  25.000% { --mk: -0.0125; animation-timing-function: steps(1, end); }
+  33.333% { --mk: -0.0074; animation-timing-function: steps(1, end); }
+  41.667% { --mk: 0.0116; animation-timing-function: steps(1, end); }
+  50.000% { --mk: 0.0500; animation-timing-function: steps(1, end); }
+  58.333% { --mk: 0.1134; animation-timing-function: steps(1, end); }
+  66.667% { --mk: 0.2074; animation-timing-function: steps(1, end); }
+  75.000% { --mk: 0.3375; animation-timing-function: steps(1, end); }
+  83.333% { --mk: 0.5093; animation-timing-function: steps(1, end); }
+  91.667% { --mk: 0.7282; animation-timing-function: steps(1, end); }
+  100.000% { --mk: 1.0000; animation-timing-function: steps(1, end); }
+}
+@keyframes px-move-in {
+  0.000% { --mk: 1.0000; animation-timing-function: steps(1, end); }
+  8.333% { --mk: 0.7072; animation-timing-function: steps(1, end); }
+  16.667% { --mk: 0.4745; animation-timing-function: steps(1, end); }
+  25.000% { --mk: 0.2953; animation-timing-function: steps(1, end); }
+  33.333% { --mk: 0.1630; animation-timing-function: steps(1, end); }
+  41.667% { --mk: 0.0709; animation-timing-function: steps(1, end); }
+  50.000% { --mk: 0.0125; animation-timing-function: steps(1, end); }
+  58.333% { --mk: -0.0188; animation-timing-function: steps(1, end); }
+  66.667% { --mk: -0.0296; animation-timing-function: steps(1, end); }
+  75.000% { --mk: -0.0266; animation-timing-function: steps(1, end); }
+  83.333% { --mk: -0.0162; animation-timing-function: steps(1, end); }
+  91.667% { --mk: -0.0052; animation-timing-function: steps(1, end); }
+  100.000% { --mk: 0.0000; animation-timing-function: steps(1, end); }
+}
+
+/* ---------- 寵物窩：任務佈告板疊上來（iframe 裝 adventure.html?board=1），按開始後寵物窩退場、全黑 ---------- */
+.pixel-page iframe.db-frame { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; margin: 0; padding: 0; z-index: 900;
+  background: transparent; color-scheme: normal; visibility: hidden; pointer-events: none; }
+.pixel-page iframe.db-frame.shown { visibility: visible; pointer-events: auto; }
+.pixel-page .home-adventure.is-pressed { background-image: var(--img-press) !important; }
+.pixel-page .stage.home-leaving { pointer-events: none; }
+.pixel-page .stage.home-black > * { visibility: hidden !important; }
+.pixel-page .ui-frame-part { pointer-events: none; }
+
+/* ---------- 任務佈告板進退場（照 v2 定案，24fps 逐格）：從左滑進來 14 格、往右出去 12 格；背後暗 55% 跟著淡入淡出 ---------- */
+.explore-stage .db-board { animation: none; }
+.explore-stage.db-entering .db-board { animation: db-in-v2 583ms both; }
+.explore-stage.db-entering .ex-departure-dim { animation: db-dim-in-v2 583ms both; }
+.explore-stage.db-leaving .db-board { animation: db-out-v2 500ms both; }
+.explore-stage.db-leaving .ex-departure-dim, .explore-stage.db-leaving-left .ex-departure-dim { animation: db-dim-out-v2 500ms both; }
+.explore-stage.db-leaving-left .db-board { animation: db-out-left-v2 500ms both; }
+.explore-stage.db-gone .ex-departure { visibility: hidden; }
+.explore-stage.db-gone .ex-departure * { visibility: hidden; }
+@keyframes db-in-v2 {
+  0.000% { transform: translateX(calc(-456 * var(--u))); animation-timing-function: steps(1, end); }
+  7.143% { transform: translateX(calc(-340 * var(--u))); animation-timing-function: steps(1, end); }
+  14.286% { transform: translateX(calc(-244 * var(--u))); animation-timing-function: steps(1, end); }
+  21.429% { transform: translateX(calc(-167 * var(--u))); animation-timing-function: steps(1, end); }
+  28.571% { transform: translateX(calc(-106 * var(--u))); animation-timing-function: steps(1, end); }
+  35.714% { transform: translateX(calc(-61 * var(--u))); animation-timing-function: steps(1, end); }
+  42.857% { transform: translateX(calc(-28 * var(--u))); animation-timing-function: steps(1, end); }
+  50.000% { transform: translateX(calc(-6 * var(--u))); animation-timing-function: steps(1, end); }
+  57.143% { transform: translateX(calc(7 * var(--u))); animation-timing-function: steps(1, end); }
+  64.286% { transform: translateX(calc(13 * var(--u))); animation-timing-function: steps(1, end); }
+  71.429% { transform: translateX(calc(13 * var(--u))); animation-timing-function: steps(1, end); }
+  78.571% { transform: translateX(calc(10 * var(--u))); animation-timing-function: steps(1, end); }
+  85.714% { transform: translateX(calc(6 * var(--u))); animation-timing-function: steps(1, end); }
+  92.857% { transform: translateX(calc(2 * var(--u))); animation-timing-function: steps(1, end); }
+  100.000% { transform: translateX(calc(0 * var(--u))); animation-timing-function: steps(1, end); }
+}
+@keyframes db-dim-in-v2 {
+  0.000% { opacity: 0.0000; animation-timing-function: steps(1, end); }
+  7.143% { opacity: 0.1667; animation-timing-function: steps(1, end); }
+  14.286% { opacity: 0.3333; animation-timing-function: steps(1, end); }
+  21.429% { opacity: 0.5000; animation-timing-function: steps(1, end); }
+  28.571% { opacity: 0.6667; animation-timing-function: steps(1, end); }
+  35.714% { opacity: 0.8333; animation-timing-function: steps(1, end); }
+  42.857% { opacity: 1.0000; animation-timing-function: steps(1, end); }
+  50.000% { opacity: 1.0000; animation-timing-function: steps(1, end); }
+  57.143% { opacity: 1.0000; animation-timing-function: steps(1, end); }
+  64.286% { opacity: 1.0000; animation-timing-function: steps(1, end); }
+  71.429% { opacity: 1.0000; animation-timing-function: steps(1, end); }
+  78.571% { opacity: 1.0000; animation-timing-function: steps(1, end); }
+  85.714% { opacity: 1.0000; animation-timing-function: steps(1, end); }
+  92.857% { opacity: 1.0000; animation-timing-function: steps(1, end); }
+  100.000% { opacity: 1.0000; animation-timing-function: steps(1, end); }
+}
+@keyframes db-out-v2 {
+  0.000% { transform: translateX(calc(0 * var(--u))); animation-timing-function: steps(1, end); }
+  8.333% { transform: translateX(calc(-1 * var(--u))); animation-timing-function: steps(1, end); }
+  16.667% { transform: translateX(calc(-4 * var(--u))); animation-timing-function: steps(1, end); }
+  25.000% { transform: translateX(calc(-6 * var(--u))); animation-timing-function: steps(1, end); }
+  33.333% { transform: translateX(calc(-3 * var(--u))); animation-timing-function: steps(1, end); }
+  41.667% { transform: translateX(calc(5 * var(--u))); animation-timing-function: steps(1, end); }
+  50.000% { transform: translateX(calc(23 * var(--u))); animation-timing-function: steps(1, end); }
+  58.333% { transform: translateX(calc(52 * var(--u))); animation-timing-function: steps(1, end); }
+  66.667% { transform: translateX(calc(95 * var(--u))); animation-timing-function: steps(1, end); }
+  75.000% { transform: translateX(calc(154 * var(--u))); animation-timing-function: steps(1, end); }
+  83.333% { transform: translateX(calc(232 * var(--u))); animation-timing-function: steps(1, end); }
+  91.667% { transform: translateX(calc(332 * var(--u))); animation-timing-function: steps(1, end); }
+  100.000% { transform: translateX(calc(456 * var(--u))); animation-timing-function: steps(1, end); }
+}
+@keyframes db-out-left-v2 {
+  0.000% { transform: translateX(calc(0 * var(--u))); animation-timing-function: steps(1, end); }
+  8.333% { transform: translateX(calc(1 * var(--u))); animation-timing-function: steps(1, end); }
+  16.667% { transform: translateX(calc(4 * var(--u))); animation-timing-function: steps(1, end); }
+  25.000% { transform: translateX(calc(6 * var(--u))); animation-timing-function: steps(1, end); }
+  33.333% { transform: translateX(calc(3 * var(--u))); animation-timing-function: steps(1, end); }
+  41.667% { transform: translateX(calc(-5 * var(--u))); animation-timing-function: steps(1, end); }
+  50.000% { transform: translateX(calc(-23 * var(--u))); animation-timing-function: steps(1, end); }
+  58.333% { transform: translateX(calc(-52 * var(--u))); animation-timing-function: steps(1, end); }
+  66.667% { transform: translateX(calc(-95 * var(--u))); animation-timing-function: steps(1, end); }
+  75.000% { transform: translateX(calc(-154 * var(--u))); animation-timing-function: steps(1, end); }
+  83.333% { transform: translateX(calc(-232 * var(--u))); animation-timing-function: steps(1, end); }
+  91.667% { transform: translateX(calc(-332 * var(--u))); animation-timing-function: steps(1, end); }
+  100.000% { transform: translateX(calc(-456 * var(--u))); animation-timing-function: steps(1, end); }
+}
+@keyframes db-dim-out-v2 {
+  0.000% { opacity: 1.0000; animation-timing-function: steps(1, end); }
+  8.333% { opacity: 1.0000; animation-timing-function: steps(1, end); }
+  16.667% { opacity: 1.0000; animation-timing-function: steps(1, end); }
+  25.000% { opacity: 1.0000; animation-timing-function: steps(1, end); }
+  33.333% { opacity: 1.0000; animation-timing-function: steps(1, end); }
+  41.667% { opacity: 1.0000; animation-timing-function: steps(1, end); }
+  50.000% { opacity: 1.0000; animation-timing-function: steps(1, end); }
+  58.333% { opacity: 0.8333; animation-timing-function: steps(1, end); }
+  66.667% { opacity: 0.6667; animation-timing-function: steps(1, end); }
+  75.000% { opacity: 0.5000; animation-timing-function: steps(1, end); }
+  83.333% { opacity: 0.3333; animation-timing-function: steps(1, end); }
+  91.667% { opacity: 0.1667; animation-timing-function: steps(1, end); }
+  100.000% { opacity: 0.0000; animation-timing-function: steps(1, end); }
+}
+
+/* 寵物窩上的佈告板（adventure.html?board=1 放在 iframe 裡）：只留佈告板和變暗那層，其他透明 */
+html.db-overlay, html.db-overlay body, html.db-overlay .stage { background: transparent !important; }
+html.db-overlay .explore-stage > :not(.ex-departure) { visibility: hidden !important; }
+html.db-overlay .explore-stage > :not(.ex-departure) * { visibility: hidden !important; }
+
+/* 從寵物窩出發過來：第一個畫面就全黑 */
+html.ex-go .explore-stage > * { visibility: hidden !important; }
+
+/* 開局前後：介面先藏起來（之後從四邊滑進來），只留棋盤那層 */
+.explore-stage.ex-intro :not(#board):not(#board *):not(.ex-spin):not(.ex-open-frames):not(.ex-board-img) { visibility: hidden; }
+.explore-stage.ex-intro #board { visibility: visible; }
+.explore-stage.ex-spinning :is(.ex-board-img, #board) { visibility: hidden !important; }
+.explore-stage > .ex-spin { position: absolute; left: 0; top: 0; width: calc(512 * var(--u)); height: calc(384 * var(--u)); z-index: 30; pointer-events: none; image-rendering: auto; }
+.explore-stage > .ex-spin[hidden] { display: none; }
+/* 動畫播放時遊戲先停住：停住時才會出現的補給、放棄本場先不要跳出來 */
+.explore-stage.ex-holding #run-items { visibility: hidden !important; }
+
+/* ---------- 棋子落下（folding-board v3 定案）：從 150 格高快速落下（5 格、越落越快、拉長一點）→ 壓扁 2 格 → 回彈 1 格；
+   地上的影子由淡變深；每顆錯開 0～20 格；寵物在最後一顆落完後 2 格才落（v4） ---------- */
+.explore-stage.ex-dropping .tile:is(.wall, .forest, .swamp, .spring, .chest, .start, .exit, .lantern-site, .bridge-site)::before {
+  transform-origin: 50% 90.6%;
+  animation: ex-drop-v3 333ms var(--d, 0ms) both, ex-show 1ms var(--d, 0ms) both, var(--sway, none) !important;
+}
+.explore-stage.ex-dropping .tile:is(.wall, .forest, .swamp, .spring, .chest, .start, .exit, .lantern-site, .bridge-site):not(.target-cell)::after {
+  content: ''; position: absolute; left: calc(9.75 * var(--u)); top: calc(22.9 * var(--u)); width: calc(12.5 * var(--u)); height: calc(6.25 * var(--u));
+  border-radius: 50%; background: rgba(0, 0, 0, .43); box-shadow: none; border: 0;
+  animation: ex-drop-shadow 333ms var(--d, 0ms) both, ex-show 1ms var(--d, 0ms) both;
+}
+.explore-stage.ex-dropping .marker {
+  transform-origin: 50% calc(50% + 3 * var(--u));
+  animation: ex-drop-v3 333ms 1292ms both, ex-show 1ms 1292ms both !important;
+}
+.explore-stage.ex-dropping .marker .trail-pet, .explore-stage.ex-dropping .marker::before { animation: none !important; }
+@keyframes ex-show { from { visibility: hidden; } to { visibility: visible; } }
+@keyframes ex-drop-v3 {
+  0.000% { transform: translateY(calc(-150.00 * var(--u))) scale(1, 1.08); animation-timing-function: steps(1, end); }
+  12.500% { transform: translateY(calc(-144.00 * var(--u))) scale(1, 1.08); animation-timing-function: steps(1, end); }
+  25.000% { transform: translateY(calc(-126.00 * var(--u))) scale(1, 1.08); animation-timing-function: steps(1, end); }
+  37.500% { transform: translateY(calc(-96.00 * var(--u))) scale(1, 1.08); animation-timing-function: steps(1, end); }
+  50.000% { transform: translateY(calc(-54.00 * var(--u))) scale(1, 1.08); animation-timing-function: steps(1, end); }
+  62.500% { transform: translateY(calc(0.00 * var(--u))) scale(1.12, 0.84); animation-timing-function: steps(1, end); }
+  75.000% { transform: translateY(calc(0.00 * var(--u))) scale(1.12, 0.84); animation-timing-function: steps(1, end); }
+  87.500% { transform: translateY(calc(-1.25 * var(--u))) scale(0.96, 1.04); animation-timing-function: steps(1, end); }
+  100.000% { transform: translateY(calc(0.00 * var(--u))) scale(1, 1); animation-timing-function: steps(1, end); }
+}
+@keyframes ex-drop-shadow {
+  0.000% { opacity: 0.20; animation-timing-function: steps(1, end); }
+  12.500% { opacity: 0.40; animation-timing-function: steps(1, end); }
+  25.000% { opacity: 0.60; animation-timing-function: steps(1, end); }
+  37.500% { opacity: 0.80; animation-timing-function: steps(1, end); }
+  50.000% { opacity: 1.00; animation-timing-function: steps(1, end); }
+  62.500% { opacity: 1.00; animation-timing-function: steps(1, end); }
+  75.000% { opacity: 1.00; animation-timing-function: steps(1, end); }
+  87.500% { opacity: 1.00; animation-timing-function: steps(1, end); }
+  100.000% { opacity: 1.00; animation-timing-function: steps(1, end); }
+}
+
+/* 寵物換方向：只有紙片寵物翻面（底座不動），4 格（v4 定案）→ 由 explore-ui.js 先翻面再走，這裡不用 transition */
+.explore-stage .marker .trail-pet { transition: none; }
+
+/* 退場時 #home-status 換成不會再變的複本，原本那份（home.js 每秒重畫）藏起來 */
+.pixel-page .frozen-src, .pixel-page .frozen-src * { visibility: hidden !important; animation: none !important; }
+/* 手札：按下去到 toggle 事件之間那一格先不要畫出打開好的樣子 */
+.pixel-page details[open]:not(.j-on) > .journal-sheet { visibility: hidden !important; }
+
+/* 手札打開、翻頁改由 journal.js 逐格畫（照 v7 定案的 21 格／15 格：封面、翻動那張紙寬 = 211·|cos θ|、離書背越遠越高 10%、
+   過 90 度看到背面＝新的左頁往下翻；書右移照 ease）。舊的 CSS 動畫都關掉。 */
+.pixel-page .journal-book.opening, .pixel-page .journal-book.opening > *, .pixel-page .journal-book .journal-cover,
+.pixel-page .journal-sheet .journal-dim, .pixel-page .journal-book .journal-flip { animation: none !important; }
+.pixel-page .journal-book .journal-flip { display: none !important; }
+.pixel-page .journal-book:is(.opening, .turning) > :not(.journal-cover):not(.journal-turn) { clip-path: inset(0 0 0 calc(210 * var(--u))); }
+.pixel-page .journal-book.opening .journal-cover { display: block; transform-origin: 0 0; backface-visibility: visible; }
+.pixel-page .journal-turn { position: absolute; inset: 0; pointer-events: none; transform-origin: 0 0; }
+.pixel-page .journal-turn > * { position: absolute; pointer-events: none; }
+.pixel-page .journal-sheet .journal-turn[data-mode="album"] .journal-bg { background-image: url('assets/journal-album.webp'); }
+.pixel-page .journal-sheet .journal-turn[data-mode="page"] .journal-bg { background-image: url('assets/journal-page.webp'); }
+.pixel-page .journal-sheet .journal-turn[data-mode="album"] :is(#pet-count, #pet-list) { display: block; }
+.pixel-page .journal-sheet .journal-turn[data-mode="album"] #pet-detail { display: none; }
+.pixel-page .journal-sheet .journal-turn[data-mode="page"] :is(#pet-count, #pet-list) { display: none; }
+.pixel-page .journal-sheet .journal-turn[data-mode="page"] #pet-detail { display: block; }
+/* 按「準備下一場」後佈告板滑進來、滑出去時，上一場的結算卡先藏起來（新的一場開始才恢復） */
+.explore-stage.ex-hide-result #result { visibility: hidden !important; }
+
+/* 進寵物窩那段：#home-status（display: contents，本身的動畫沒有作用）裡的名字、數值條要自己跟著數值面板滑進來；
+   home.js 每秒重畫它 → 進場期間看的是 pixel-ui.js 放的複本（.intro-snap），原本那份先藏起來 */
+.intro-hold #home-status:not(.intro-snap) { visibility: hidden !important; }
+
+/* 字關掉反鋸齒：點陣字在小數倍、或格線沒對齊時也維持一格一格的硬邊，不會被抹成灰邊（Mac 的 Chrome、Safari 有作用） */
+html.pixel-page { -webkit-font-smoothing: none; -moz-osx-font-smoothing: grayscale; font-smooth: never; }
+
+/* ---------- 試玩版 v5：字對格、照定案 ---------- */
+/* 定案圖的字都是一個字一個字畫的；字型內建的字距微調（數字後面接空格、標點前後會縮 0.99 格）會讓後面的字整排偏 1 格，所以關掉 */
+html.pixel-page { font-kerning: none; }
+/* Demo 舊樣式 .home-management .collection 有 margin-top:.85rem（固定 13.6px，不跟美術格走），手札整本因此往下偏 6.8 格 */
+.pixel-page .home-management .collection { margin: 0; }
+/* 寵物頭上的對話泡泡：睡覺圖本身已經畫了 zZ，不再多一個字泡泡；愛心用 7×7 字型的 ♥（9×9 粗體沒有 ♥，會換成別的字型） */
+.pixel-page .home-pet[data-state="sleep"]:not(.walking) .pet-bubble { display: none; }
+.pixel-page .pet-bubble { left: calc(15 * var(--u)); }
+.pixel-page .home-pet[data-state="love"] .pet-bubble { font-family: 'BoutiqueBitmap7x7', sans-serif; font-weight: 400; font-size: calc(8 * var(--u)); line-height: calc(8 * var(--u)); padding: calc(2 * var(--u)) calc(3 * var(--u)) var(--u); color: #b6626a; }
+/* 選單頁「歡迎回來／帳號名字」：位置由 pixel-ui.js 照字的墨置中（margin-left） */
+.menu-stage > .menu-welcome { align-items: flex-start; }
+.menu-stage > .menu-welcome b { text-align: left; }
+/* 寵物窩說明字：每次按照顧／邀請都重新跳出來（兩格），看得出有按到 */
+@keyframes fb-pop { 0% { opacity: 0; } 100% { opacity: 1; } }
+.pixel-page #home-feedback.fb-pop { animation: fb-pop .16s steps(2, jump-none) both; }
+/* 鍵盤焦點框只在用鍵盤操作時出現（pixel-ui.js 在按 Tab／方向鍵時加 html.kb，滑鼠按下時拿掉） */
+html.pixel-page:not(.kb) :focus-visible { outline: none !important; }
+/* 帳號名字：定案字墨上緣在 191（英文 player01 的 l 和中文都一樣）→ 行高 9，上空 17＋（字墨從基線往上幾格，由 pixel-ui.js 量：英文 6、中文 7） */
+.pixel-page .header-status .account-name { line-height: calc(9 * var(--u)); padding-top: calc((17 + var(--asc, 6)) * var(--u)); }
+.explore-stage .header-status .account-name { padding-top: calc(20 * var(--u)); }
+/* 金幣數字：墨 47,313（數字墨從字框頂往下 2 格 → 行高 7；「1」左邊空 1 格 → 往左縮，pixel-ui.js 量） */
+.pixel-page .header-status .wallet { line-height: calc(7 * var(--u)); text-indent: calc(var(--wl, 0) * var(--u)); }
+.explore-stage .header-status .wallet { line-height: calc(8 * var(--u)); text-indent: 0; }
+/* 數值面板名字、對話框名牌：墨在 20 格寬字框置中（pixel-ui.js 量出 --nmx）；對話框三行墨從 147 開始 */
+.pixel-page #home-status h2 { text-align: left; text-indent: calc(var(--nmx, 0) * var(--u)); }
+.pixel-page #home-status .home-thought { text-indent: calc(var(--l1, 0) * var(--u)); }
+.pixel-page #home-status .fine-print { text-indent: calc(var(--l2, 0) * var(--u)); }
+.pixel-page #home-feedback { text-indent: calc(var(--l3, 0) * var(--u)); }
+.pixel-page .ui-nameplate:not(:empty) {
+  display: block; padding: calc(3 * var(--u)) 0 0 0; box-sizing: border-box;
+  font-family: 'BoutiqueBitmap9x9', sans-serif; font-weight: 700; font-size: calc(10 * var(--u)); line-height: calc(9 * var(--u)); letter-spacing: var(--u);
+  color: #f6ecd6; text-align: left; text-indent: calc((8 + var(--nmx, 0)) * var(--u)); white-space: nowrap; overflow: visible;
+}
+
+/* ===== 手札夥伴那頁：照定案 pet_page 擺 =====
+   定案每行字都是字距 1 格；字的墨位置由 journal.js 量了推到定案座標（placeInk）。
+   種族能力的說明是 Demo 的長句子（定案只示範一行短句），字距 1 會變三行塞不下 → 只有說明那段維持字距 0、兩行。 */
+.pixel-page .journal-book #pet-detail :is(.profile-name h3, .profile-name p, .journal-label, .pet-profile > .pill, .fine-print strong, .iv-name, .iv-value, .individual-stat small) { letter-spacing: var(--u); }
+.pixel-page .journal-book #pet-detail .meter-label span { letter-spacing: var(--u); }
+/* 「58 / 58」：定案寫成「58/58」→ 空白（4 格＋字距 1）用 word-spacing 吃掉 */
+.pixel-page .journal-book #pet-detail .meter-label span:last-child { word-spacing: calc(-5 * var(--u)); }
+/* 頭像：定案是寵物圖在頭像框裡（38×38）置中、無條件捨去（50% 會落在半格上，畫面糊） */
+.pixel-page .journal-book .pet-profile .avatar { background-position: calc(var(--ax, 4) * var(--u)) calc(3 * var(--u)); }
+.pixel-page .journal-book #pet-detail[data-species="cat"] .avatar { --ax: 5; }
+.pixel-page .journal-book #pet-detail[data-species="dragon"] .avatar { --ax: 4; }
+.pixel-page .journal-book #pet-detail[data-species="rabbit"] .avatar { --ax: 8; }
+/* 性格那行：定案「性格」墨在 (87, 92)、性格牌在 (111, 89)；原本 flex 置中會落在半格上 */
+.pixel-page .journal-book .journal-personality { display: block; width: calc(110 * var(--u)); height: calc(16 * var(--u)); }
+.pixel-page .journal-book .journal-personality .journal-label { position: absolute; left: 0; top: calc(3 * var(--u)); }
+.pixel-page .journal-book .journal-personality .pet-tip { position: absolute; left: calc(24 * var(--u)); top: var(--u); }
+/* 種族能力：標題墨 y 131、說明第一行墨 y 143（定案 y(96)、y(108)） */
+.pixel-page .journal-book #pet-detail > .fine-print { top: calc(130 * var(--u)); }
+.pixel-page .journal-book #pet-detail > .fine-print strong { margin-bottom: var(--u); }
+/* 小牌：定案 chip 的寬＝字的墨寬＋pad（性格 10、隱藏個性 8），字的墨在牌裡左 2+(pad-4)/2、上 3 */
+.pixel-page .journal-book .pet-tip-label, .pixel-page .journal-book .pet-tip-label.pill, .pixel-page .journal-book .pet-tip-label.pill:hover {
+  box-sizing: border-box; width: calc(var(--cw, 40) * var(--u)); padding: 0; text-align: left; text-indent: calc(var(--ci, 0) * var(--u));
+  letter-spacing: var(--u); white-space: nowrap; overflow: visible; text-decoration: none;
+}
+.pixel-page .journal-book #pet-detail > .traits { justify-content: flex-start; }
+.pixel-page .journal-book #pet-detail > .traits .pet-tip { flex: none; margin-left: calc(var(--cm, 0) * var(--u)); }
+/* 改名框：字距 1 */
+.pixel-page .journal-book .edit-pet input { letter-spacing: var(--u); }
+/* 放生：定案在第一排塗鴉線上面 9 格（這頁底圖的塗鴉線在 232） */
+.pixel-page .journal-book .edit-pet > button.danger { top: calc(223 * var(--u)); }
+/* 數值條：定案 stat_bar 寬＝131 − 最寬數字的墨寬（journal.js 算 --bw），兩端金帽、管子每 7 格刻度；
+   填滿幾格＝round(比例 × 管子長)（--nf，整數格，不會有半格） */
+.pixel-page .journal-book .meter progress { opacity: 0; }
+.pixel-page .journal-book .meter::before, .pixel-page .journal-book .meter::after {
+  content: ''; position: absolute; top: calc(3 * var(--u)); height: calc(6 * var(--u)); pointer-events: none;
+}
+.pixel-page .journal-book .meter::before {
+  left: calc(25 * var(--u)); width: calc(var(--bw, 95) * var(--u));
+  background: url('assets/jbar-cap-l.webp') 0 0 / calc(3 * var(--u)) calc(6 * var(--u)) no-repeat,
+              url('assets/jbar-cap-r.webp') 100% 0 / calc(3 * var(--u)) calc(6 * var(--u)) no-repeat,
+              url('assets/jbar-tube.webp') calc(3 * var(--u)) 0 / calc(154 * var(--u)) calc(6 * var(--u)) no-repeat;
+}
+.pixel-page .journal-book .meter::after { left: calc(28 * var(--u)); width: calc(var(--nf, 0) * var(--u)); background: var(--fill) 0 0 / calc(154 * var(--u)) calc(6 * var(--u)) no-repeat; }
+.pixel-page .journal-book .meter:has(progress.stamina) { --fill: url('assets/jbar-fill-stamina.webp'); }
+.pixel-page .journal-book .meter:has(progress.courage) { --fill: url('assets/jbar-fill-courage.webp'); }
+.pixel-page .journal-book .meter:has(progress.patience) { --fill: url('assets/jbar-fill-patience.webp'); }
+.pixel-page .journal-book .meter:has(progress.xp) { --fill: url('assets/jbar-fill-xp.webp'); }
+
+/* 數值條填色：Demo 的填色有 1rem 圓角，兩端會糊；填的長度由 pixel-ui.js 換成整數格（--fw） */
+html.pixel-page progress { border-radius: 0; }
+html.pixel-page progress::-webkit-progress-value { border-radius: 0; }
+html.pixel-page progress::-moz-progress-bar { border-radius: 0; }
+html.pixel-page progress.fw::-webkit-progress-value { width: calc(var(--fw, 0) * var(--u)) !important; }
+
+/* ===== 補給小舖：照定案 v8 逐格 =====
+   ×N 小牌＝定案 chip()：一圈墨線＋羊皮紙、左邊 3×3 小叉、數字 9×9（字距 1），數字的墨從牌 x=6 開始、牌寬＝6＋數字墨寬＋2。
+   shop.html 量數字墨寬（--kw）和左邊空（--kl）。 */
+.shop-stage .item-card[data-count]:not([data-count=""])::after,
+.shop-stage .bag-row[data-count]:not([data-count=""])::after {
+  content: attr(data-count);
+  box-sizing: content-box;
+  width: calc(var(--kw, 6) * var(--u)); height: calc(7 * var(--u));
+  padding: 0; overflow: hidden;
+  border-style: solid; border-color: transparent;
+  border-width: calc(2 * var(--u)) calc(2 * var(--u)) calc(2 * var(--u)) calc(6 * var(--u));
+  border-image: url('assets/ui-chip.webp') 2 2 2 6 fill / calc(2 * var(--u)) calc(2 * var(--u)) calc(2 * var(--u)) calc(6 * var(--u)) stretch;
+  background: none; box-shadow: none;
+  font-family: 'BoutiqueBitmap9x9', sans-serif; font-size: calc(10 * var(--u)); line-height: calc(7 * var(--u));
+  letter-spacing: var(--u); text-indent: calc(var(--kl, 0) * -1 * var(--u)); text-align: left;
+  white-space: nowrap; color: #2e1c18;
+}
+/* 背包（定案 bag_panel_compact）：兩欄、每格＝道具（底線對齊）＋使用鍵；欄寬、列高跟著背包裡的道具算（shop.html） */
+.shop-stage #inventory {
+  left: calc(var(--lm, 6) * var(--u)); top: calc((24 + var(--gy, 6)) * var(--u));
+  width: calc((2 * var(--cellw, 57) + var(--gx, 4)) * var(--u));
+  height: calc((2 * var(--rh, 28) + var(--gy, 6)) * var(--u));
+  grid-template-columns: calc(var(--cellw, 57) * var(--u)) calc(var(--cellw, 57) * var(--u));
+  column-gap: calc(var(--gx, 4) * var(--u));
+  grid-auto-rows: calc(var(--rh, 28) * var(--u)); row-gap: calc(var(--gy, 6) * var(--u));
+}
+.shop-stage .bag-row .bag-icon { left: calc(var(--bix, 0) * var(--u)); top: calc(var(--biy, 0) * var(--u)); }
+.shop-stage .bag-row[data-count]:not([data-count=""])::after { left: calc(var(--bcr, 24) * var(--u)); top: calc(var(--bcb, 27) * var(--u)); transform: translate(-100%, -100%); }
+.shop-stage .bag-row button { left: calc((var(--cw, 25) + 3) * var(--u)); top: calc(var(--bby, 5) * var(--u)); }
+/* 背包的順序跟貨架一樣（定案：活力露、勇氣茶、安心餅乾、橡果徽章…；Demo 是照道具表的順序） */
+.shop-stage .bag-row[data-item=tonic] { order: 1; }
+.shop-stage .bag-row[data-item=tea] { order: 2; }
+.shop-stage .bag-row[data-item=cushion] { order: 3; }
+.shop-stage .bag-row[data-item=staminaSeed] { order: 4; }
+.shop-stage .bag-row[data-item=courageSeed] { order: 5; }
+.shop-stage .bag-row[data-item=badge] { order: 6; }
+.shop-stage .bag-row[data-item=treat] { order: 7; }
+.shop-stage .bag-row[data-item=fireflyLamp] { order: 8; }
+/* 金幣數字：定案 gold_plate() 牌寬照「金幣 120」、數字照字型的筆位靠左（筆位 x=46，「1」的墨在 47、「4」的墨在 46） */
+html.pixel-page body:not(:has(.explore-stage)) .header-status .wallet { --x: 46; text-indent: 0; }
+/* 貨架上的小牌：--chr／--chb 是舊字牌（外圈墨線用 box-shadow 畫在框外）的內框邊；新小牌墨線在框內 → 各加 1（定案：牌右緣＝道具墨最右欄＋3、牌底＝貨架線＋1） */
+.shop-stage .item-card[data-count]:not([data-count=""])::after { left: calc((var(--chr) + 1) * var(--u)); top: calc((var(--chb) + 1) * var(--u)); }
+/* 使用小窗（試玩版 v5，照定案 popup_parts）：寬 236、高跟著說明行數（shop.html 算 --ph、--py0）；框用 9 宮格畫在 ::before，
+   裡面每樣東西的座標（--px、--py）都是「墨的左上角」換算回來的整數美術格 */
+.shop-stage #bag-use {
+  left: calc(138 * var(--u)); top: calc(var(--py0, 127) * var(--u));
+  width: calc(236 * var(--u)); height: calc(var(--ph, 138) * var(--u));
+  background: none; overflow: visible;
+}
+.shop-stage #bag-use::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  border-style: solid; border-color: transparent;
+  border-width: calc(6 * var(--u)) calc(6 * var(--u)) calc(7 * var(--u)) calc(6 * var(--u));
+  border-image: url('assets/shop-pop-frame.webp') 6 6 7 6 fill / calc(6 * var(--u)) calc(6 * var(--u)) calc(7 * var(--u)) calc(6 * var(--u)) stretch;
+}
+.shop-stage #bag-use :where(h3, label, .bag-use-icon, #training-pet, .bag-use-pick, .bag-use-lines > span, .actions button) {
+  position: absolute; left: calc(var(--px, 0) * var(--u)); top: calc(var(--py, 0) * var(--u)); margin: 0;
+  font-family: 'BoutiqueBitmap9x9', sans-serif; font-size: calc(10 * var(--u)); line-height: calc(11 * var(--u));
+  letter-spacing: var(--u); white-space: nowrap; text-align: left; font-weight: 700;
+}
+.shop-stage #bag-use h3 {
+  left: calc(var(--tx, 73) * var(--u)); top: calc(-9 * var(--u));
+  width: calc(var(--tw, 90) * var(--u)); height: calc(18 * var(--u)); box-sizing: border-box;
+  padding: calc(var(--py, 3) * var(--u)) 0 0 calc(var(--px, 10) * var(--u));
+  background: none; color: #f6ecd6;
+  border-style: solid; border-color: transparent; border-width: 0;
+  border-image: url('assets/shop-pop-title.webp') 5 4 5 4 fill / calc(5 * var(--u)) calc(4 * var(--u)) calc(5 * var(--u)) calc(4 * var(--u)) stretch;
+}
+.shop-stage #bag-use label { color: #2e1c18; padding: 0; }
+.shop-stage .bag-use-icon { width: calc(24 * var(--u)); height: calc(24 * var(--u)); background: var(--icon) 0 0 / 100% 100% no-repeat; }
+.shop-stage #bag-use #training-pet {
+  width: calc(var(--sw, 87) * var(--u)); height: calc(19 * var(--u)); min-height: 0; box-sizing: border-box;
+  padding: 0; border: 0; border-radius: 0; box-shadow: none; appearance: none; -webkit-appearance: none;
+  background: none; color: transparent; cursor: pointer;
+  border-style: solid; border-color: transparent; border-width: 0;
+  border-image: url('assets/shop-pop-select.webp') 4 21 4 4 fill / calc(4 * var(--u)) calc(21 * var(--u)) calc(4 * var(--u)) calc(4 * var(--u)) stretch;
+}
+.shop-stage #bag-use #training-pet option { color: #2e1c18; background: #f6ecd6; font-size: 14px; letter-spacing: 0; }
+.shop-stage #bag-use #training-pet:disabled { cursor: default; }
+.shop-stage .bag-use-pick { color: #2e1c18; pointer-events: none; }
+.shop-stage #bag-use-info { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; padding: 0; }
+.shop-stage .bag-use-lines { display: contents; }
+.shop-stage .bag-use-lines > span { color: #46302a; }
+.shop-stage .bag-use-lines > span.result { color: #a6855a; }
+.shop-stage #bag-use .actions { display: contents; }
+.shop-stage #bag-use .actions button {
+  width: calc(var(--bw, 60) * var(--u)); height: calc(18 * var(--u)); min-height: 0; box-sizing: border-box;
+  padding: calc(3 * var(--u)) 0 0 calc(var(--tl, 10) * var(--u)); border-radius: 0; box-shadow: none; transform: none; overflow: visible;
+  background: none; cursor: pointer;
+  border-style: solid; border-color: transparent; border-width: 0;
+  border-image: var(--bimg) 5 4 5 4 fill / calc(5 * var(--u)) calc(4 * var(--u)) calc(5 * var(--u)) calc(4 * var(--u)) stretch;
+}
+.shop-stage #bag-use .actions button:active:not(:disabled) { padding-top: calc(4 * var(--u)); }
+.shop-stage #confirm-use { --bimg: url('assets/shop-pop-btn-maroon.webp'); color: #f6ecd6; }
+.shop-stage #confirm-use:active:not(:disabled) { --bimg: url('assets/shop-pop-btn-maroon-press.webp'); }
+.shop-stage #confirm-use:disabled { --bimg: url('assets/shop-pop-btn-off.webp'); color: #a6855a; filter: none; cursor: default; }
+.shop-stage #cancel-use { --bimg: url('assets/shop-pop-btn-parch.webp'); color: #2e1c18; }
+.shop-stage #cancel-use:active { --bimg: url('assets/shop-pop-btn-parch-press.webp'); }
+/* 舊的小窗規則（字置中、行高 17／19、label 固定在 20,22）比上面通用那條優先 → 這幾個再寫一次 */
+.shop-stage #bag-use h3, .shop-stage #bag-use label, .shop-stage #bag-use .actions button {
+  font-family: 'BoutiqueBitmap9x9', sans-serif; font-size: calc(10 * var(--u)); line-height: calc(11 * var(--u));
+  letter-spacing: var(--u); text-align: left; white-space: nowrap; font-weight: 700;
+}
+.shop-stage #bag-use label { left: calc(var(--px, 0) * var(--u)); top: calc(var(--py, 0) * var(--u)); }
+.shop-stage #bag-use .actions button { display: block; padding-bottom: calc(4 * var(--u)); }
+.shop-stage #bag-use .actions button:active:not(:disabled) { padding-bottom: calc(3 * var(--u)); }
+/* 說明框的字：第一行墨頂＝--ity（shop.html 照定案算）；行高 12 的字墨比行頂低 1.5 → 行頂放在 --ity − 1.5，墨就剛好落在整數格 */
+.shop-stage .shop-info p, .shop-stage .shop-info[data-item]:not([data-item=""]) p { top: calc((var(--ity, 6) - 1.5) * var(--u)); bottom: auto; display: block; }
+.shop-stage .shop-info-icon { left: calc(var(--icx, 331) * var(--u)); top: calc(var(--icy, 11) * var(--u)); right: auto; }
+/* 選中的金框畫在 ×N 小牌上面（定案先畫小牌、再畫金框） */
+.shop-stage .item-card.selected::before {
+  content: ''; position: absolute; z-index: 4; pointer-events: none;
+  left: calc(var(--ix) * var(--u)); top: calc(var(--iy) * var(--u)); width: calc(52 * var(--u)); height: calc(52 * var(--u));
+  background: var(--sel) 0 0 / 100% 100% no-repeat;
+}
+
+/* ===== 孵化室：照定案 hatch_v6 逐格 =====
+   Demo 的字（標題、價格、階段句、時間、提示、破殼句、「名字：」、進度條）留給讀屏，畫面上改由 nurseryText() 照定案寫 */
+.nursery-stage :is(#hatch-title, #hatch-cost, #egg-name, #hatch-stage, #egg-time, #incubation-note, #pet-reveal h2, #hatch-form label, #egg-progress) {
+  position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important;
+  clip-path: inset(50%) !important; margin: 0 !important; padding: 0 !important; border: 0 !important; white-space: nowrap !important;
+}
+/* 孵化紀錄卡＝定案 info_card（150×110＋厚度 1）：框、標題、橫線、24 個空格是圖，三列字和有蛋的格子另外畫 */
+.nursery-card { --h: 111; --img: url('assets/nursery-log.webp'); }
+.nursery-stage:has(#new-pet:not([hidden])) .nursery-card { --h: 104; --img: url('assets/nursery-card-pet.webp'); }
+/* 夥伴資料卡＝定案 info_card（124×103＋厚度 1、行距 13）：每格字照墨位置放（nurseryCard 的 place()） */
+.nursery-stage .reveal-grid { display: block; left: 0; top: 0; width: 0; height: 0; }
+.nursery-stage .reveal-grid > span {
+  position: absolute; left: calc(var(--px, 0) * var(--u)); top: calc(var(--py, 0) * var(--u));
+  font-family: 'BoutiqueBitmap9x9', sans-serif; font-size: calc(10 * var(--u)); line-height: calc(11 * var(--u));
+  letter-spacing: var(--u); white-space: nowrap;
+}
+.nursery-stage .reveal-grid > .rg-label { color: #702329; }
+.nursery-stage :is(.nursery-tag, .nursery-lines > *, .nursery-log > *, .name-caret) { position: absolute; margin: 0; padding: 0; }
+.nursery-stage :is(.nursery-tag span, .nursery-lines span, .nursery-log span) {
+  position: absolute; left: calc(var(--px, 0) * var(--u)); top: calc(var(--py, 0) * var(--u));
+  font-family: 'BoutiqueBitmap9x9', sans-serif; font-size: calc(10 * var(--u)); line-height: calc(11 * var(--u));
+  letter-spacing: var(--u); white-space: nowrap; color: #2e1c18; pointer-events: none;
+}
+.nursery-stage :is(.nursery-tag, .nursery-lines span, .nursery-log span, .n-bar)[hidden] { display: none; }
+.nursery-stage .nursery-lines, .nursery-stage .nursery-log { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.nursery-stage .nursery-log[hidden] { display: none; }
+.nursery-stage:has(#new-pet:not([hidden])) .nursery-log { display: none; }
+.nursery-stage .nursery-log :is(.n-k0, .n-k1, .n-k2) { color: #702329; }
+.nursery-stage .n-slots { left: calc(24 * var(--u)); top: calc(119 * var(--u)); height: calc(8 * var(--u)); width: calc(var(--s1, 0) * 11 * var(--u)); background: url('assets/nursery-slots.webp') 0 0 / calc(129 * var(--u)) calc(8 * var(--u)) no-repeat; }
+.nursery-stage .n-slots-2 { top: calc(130 * var(--u)); width: calc(var(--s2, 0) * 11 * var(--u)); }
+/* 名牌（酒紅，高 15＋厚 1）：寬＝字墨＋16，左上 (142, 300) */
+.nursery-stage .nursery-tag {
+  z-index: 5; left: calc(142 * var(--u)); top: calc(300 * var(--u));
+  width: calc(var(--tw, 40) * var(--u)); height: calc(16 * var(--u)); box-sizing: border-box;
+  border-style: solid; border-color: transparent; border-width: 0;
+  border-image: url('assets/nursery-tag.webp') 5 4 5 4 fill / calc(5 * var(--u)) calc(4 * var(--u)) calc(5 * var(--u)) calc(4 * var(--u)) stretch;
+}
+.nursery-stage .nursery-tag span { color: #f6ecd6; }
+/* 進度條（定案 bar()）：墨線框、深底、每 1/4 一條刻度、金色（上亮一列、下暗一列） */
+.nursery-stage .n-bar {
+  left: calc(147 * var(--u)); top: calc(347 * var(--u)); width: calc(var(--bw, 300) * var(--u)); height: calc(7 * var(--u));
+  background:
+    linear-gradient(#f4d688, #f4d688) var(--u) var(--u) / calc(var(--fw, 0) * var(--u)) var(--u) no-repeat,
+    linear-gradient(#cc9d4c, #cc9d4c) var(--u) calc(2 * var(--u)) / calc(var(--fw, 0) * var(--u)) calc(3 * var(--u)) no-repeat,
+    linear-gradient(#8d6531, #8d6531) var(--u) calc(5 * var(--u)) / calc(var(--fw, 0) * var(--u)) var(--u) no-repeat,
+    linear-gradient(#46302a, #46302a) calc(var(--t1, -9) * var(--u)) var(--u) / var(--u) calc(5 * var(--u)) no-repeat,
+    linear-gradient(#46302a, #46302a) calc(var(--t2, -9) * var(--u)) var(--u) / var(--u) calc(5 * var(--u)) no-repeat,
+    linear-gradient(#46302a, #46302a) calc(var(--t3, -9) * var(--u)) var(--u) / var(--u) calc(5 * var(--u)) no-repeat,
+    linear-gradient(#46302a, #46302a) calc(var(--t4, -9) * var(--u)) var(--u) / var(--u) calc(5 * var(--u)) no-repeat,
+    linear-gradient(#2e1c18, #2e1c18) var(--u) var(--u) / calc((var(--bw, 300) - 2) * var(--u)) calc(5 * var(--u)) no-repeat,
+    #1b1214;
+}
+/* 取名欄（定案 field 120×13）：「名字：」右邊 3、頂 340；字墨在欄 (4,2)；不顯示提示字，游標是一格寬的像素直線 */
+.nursery-stage #pet-name {
+  left: calc(var(--fx, 177) * var(--u)); top: calc(340 * var(--u)); width: calc(120 * var(--u)); height: calc(13 * var(--u));
+  box-sizing: border-box; padding: 0 0 0 calc(4 * var(--u));
+  background: url('assets/nursery-field-empty.webp') 0 0 / 100% 100% no-repeat;
+  font-family: 'BoutiqueBitmap9x9', sans-serif; font-size: calc(10 * var(--u)); line-height: calc(11 * var(--u));
+  caret-color: transparent;
+}
+.nursery-stage #pet-name::placeholder { color: transparent; }
+.nursery-stage .name-caret { display: none; z-index: 5; left: calc((var(--fx, 177) + var(--cx, 4)) * var(--u)); top: calc(343 * var(--u)); width: var(--u); height: calc(7 * var(--u)); background: #2e1c18; pointer-events: none; }
+.nursery-stage[data-nstate="D"] .name-caret.on { display: block; animation: px-caret 1s steps(1) infinite; }
+@keyframes px-caret { 50% { opacity: 0; } }
+/* 孵化中＝小裂痕的蛋（定案 B），孵好了＝定案 C */
+.nursery-stage:has(#egg-status:not([hidden])) #hatch-nest:not([data-taps='3']) .hatch-egg { --img: url('assets/nursery-egg-b.webp'); }
+/* 定案 v6：第一顆蛋（A）也有孵化紀錄卡（夥伴 0 / 24、這一顆 免費、要等 馬上破殼） */
+.nursery-stage[data-nstate] .nursery-card { display: block !important; }
+/* 選單頁帳號牌的名字：墨頂＝牌頂 19＋24（定案 player01 的 l 在第 43 列）；行高 9 時基線＝行頂＋7，墨頂＝行頂＋7－asc
+   → 行頂＝17＋asc（跟寵物窩帳號欄同一條算法） */
+.menu-account-name { top: calc((17 + var(--asc, 6)) * var(--u)); }
+/* 選單頁帳號／密碼欄打的字：欄內淺色是第 193–203 列（上下框線 192、204），字的基線放第 202 列，
+   小寫字母下緣剛好到 203、中文字 195–203（輸入框行高 11：基線＝內容頂＋9，實測；原本行高 14 會落在半格上） */
+.menu-stage .account-gate #account-username, .menu-stage .account-gate #account-password {
+  height: calc(14 * var(--u)); box-sizing: border-box;
+  padding: var(--u) calc(3 * var(--u)) calc(2 * var(--u)) calc(5 * var(--u)) !important; line-height: calc(11 * var(--u));
+}
+
+/* =====================================================================
+   12-21 試玩版修（他 17:15「鼠標移到板子上面居然變全白」）
+   Demo 的按鍵「滑過換一塊底色、往上浮 1px」會把像素鍵的圖蓋掉（佈告板紙條、難度鍵、箭頭、寵物窩聲音鍵滑過變成一塊色），
+   浮 1px＝半格會糊 → 上面已把 Demo 的滑過規則限定在非像素頁；像素頁的鍵滑過跟平常一樣（定案沒有滑過的樣子），
+   定案有「按下」圖的照定案換圖。按鍵的漸變動畫也不要（中間會停在半格）。
+   ===================================================================== */
+.pixel-page :is(button, .button, .button-soft, .nav a) { transition: none; }
+
+/* 第一次進小舖：圖還沒載好時進場動畫先停在第一格（pixel-ui.js 載好、解碼好才拿掉 px-wait），不會一邊掉一邊冒出道具 */
+html.px-wait .shop-stage :is(.shop-drop, .item-card .item-icon, .shop-bag, .shop-info) { animation-play-state: paused !important; }
+
+/* 「放棄本場」：12-21 他說「放在最底下那一排的右邊」→ 接在暫停時控制鍵那排的右邊、空 6 格（控制鍵之間也空 6）
+   那排的寬度跟著字變，位置由 explore-ui.js 量那排的右緣算（--abx、--aby，美術格） */
+.explore-stage #run-items button.danger { left: calc(var(--abx, 346) * var(--u)); top: calc(var(--aby, 356) * var(--u)); }
+
+/* 下棋時滾輪縮放（12-21 他：「用滾輪可以做縮放，然後是往角色位置縮」）：
+   棋盤圖、翻開影格、#board（格子、棋子、寵物）一起放大，原點都對齊畫面左上（棋盤圖本身在 16,57）；
+   倍數和位移由 explore-ui.js 算成整數個螢幕像素。放大時棋子、棋盤的細像素用最近點放大（不糊） */
+.explore-stage.ex-zoomed :is(.ex-board-img, .ex-open-frames, #board) { transform: translate(var(--ztx, 0px), var(--zty, 0px)) scale(var(--zs, 1)); }
+.explore-stage.ex-zoomed #board { transform-origin: 0 0; }
+.explore-stage.ex-zoomed :is(.ex-board-img, .ex-open-frames) { transform-origin: calc(-16 * var(--u)) calc(-57 * var(--u)); }
+.explore-stage.ex-zoomed :is(.ex-board-img, .ex-open-frames, #board *) { image-rendering: pixelated; }
+.explore-stage.ex-zoomed #board *::before, .explore-stage.ex-zoomed #board *::after { image-rendering: pixelated; }
+
+/* 目標牌改 9×9 粗體（12-21 18:27–18:28 台北：他說「字還是有點糊」，看了 7×7／9×9 對照後在卡片選「只有目標牌改 9×9 粗體」＋「第 4 塊改『前往遺跡』」）
+   牌圖用定案製作腳本同一套畫法重畫成 16 高（gen/gen_goal9.py：臉高 15、斜邊每 3 列斜 1 格、左邊菱形釘、外圈 2、字上下各空 1、厚度 1），
+   寬照定案規則「字左右剛好各空 3（菱形右邊算起）」＝ 4 個字 62；圖不拉高（上 4＋中 7＋下 5＝16），橫向只拉中間那段一樣的欄（左 9、右 6）。
+   整組底邊跟最底下那排對齊不動，所以往上長：4 塊時主人技能那排 263→255、3 塊時 283→277（跟「目標」標題一樣空 8） */
+.explore-stage #behavior-controls .actions button {
+  font-family: 'BoutiqueBitmap9x9', sans-serif; font-weight: 700; font-size: calc(10 * var(--u)); line-height: calc(9 * var(--u)); letter-spacing: var(--u);
+  height: calc(16 * var(--u)); min-width: calc(62 * var(--u)); padding: 0 calc(2 * var(--u)) 0 var(--u);
+  border-width: calc(3 * var(--u)) calc(6 * var(--u)) calc(3 * var(--u)) calc(9 * var(--u));
+  border-image: url('assets/ex-goal9-parch.webp') 4 6 5 9 fill / calc(4 * var(--u)) calc(6 * var(--u)) calc(5 * var(--u)) calc(9 * var(--u)) stretch;
+}
+.explore-stage #behavior-controls button:not(:disabled):active { border-image-source: url('assets/ex-goal9-parch-press.webp'); }
+.explore-stage #behavior-controls button.intent-selected { border-image-source: url('assets/ex-goal9-maroon.webp'); }
+.explore-stage #behavior-controls button:disabled:not(.intent-selected) { border-image-source: url('assets/ex-goal9-off.webp'); }
+.explore-stage :is(#lantern-trail, .ex-skill-ghost) { top: calc(277 * var(--u)); }
+.explore-stage .plan-panel:has(#behavior-controls button:nth-of-type(4)) :is(#lantern-trail, .ex-skill-ghost), .explore-stage #stage:has(#behavior-controls button:nth-of-type(4)) :is(#lantern-trail, .ex-skill-ghost) { top: calc(255 * var(--u)); }
+
+/* ---------- 寵物窩毛線球換像素版（12-21 19:16 他：「這顆球感覺很格格不入」）----------
+   Demo 那顆是平滑的高解析圖。換成 pixel-art/room/毛線球_v1（他 12-20 給的紅色毛線球圖轉的像素版，美術格 30×35：
+   球身 30×30、中心 (15,15)，線尾在右下）。assets/home-yarn.webp 是原圖四周各補 1 格透明（32×37）：
+   寵物窩的對齊程式用 translate 補零點幾個螢幕點，圖框邊緣會被反鋸齒成一條淡線，邊上留透明就看不到。
+   home.js 照舊用 left/top 百分比擺球、--ball-spin 轉球：
+   - 擺的點＝球身底部正中（Demo 的 translate(-50%,-88%) 也是球底），球框剛好 32×37 格，對齊程式會把它放在整數格上。
+   - 轉的角度取最近的 90 度：像素圖轉 90 度格子剛好對回格子，不會走樣；任意角度會變鋸齒。
+   - 不加 Demo 的模糊影子（像素版本來就沒有影子）。 */
+.pixel-page .home-play-ball {
+  width: calc(32 * var(--u)); height: calc(37 * var(--u)); min-width: 0; aspect-ratio: auto; border-radius: 0;
+  transform: translate(calc(-16 * var(--u)), calc(-31 * var(--u)));
+}
+.pixel-page .home-play-ball:not(:disabled):hover, .pixel-page .home-play-ball:active { transform: translate(calc(-16 * var(--u)), calc(-31 * var(--u))); }
+.pixel-page .home-play-ball > span {
+  background: url('assets/home-yarn.webp') 0 0 / 100% 100% no-repeat;
+  transform-origin: calc(16 * var(--u)) calc(16 * var(--u));
+  transform: rotate(round(var(--ball-spin, 0deg), 90deg));
+  filter: none;
+}

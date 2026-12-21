@@ -1,97 +1,116 @@
 <!doctype html>
-<html lang="zh-Hant" data-mode="demo">
+<html lang="zh-Hant" data-mode="demo" class="pixel-page">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#fbf4e6">
+  <meta name="theme-color" content="#000000">
   <title>迷宮探索｜寵物尋寶</title>
   <link rel="stylesheet" href="web/style.css">
+  <script src="web/pixel-ui.js"></script>
 </head>
 <body data-page="adventure">
-  <header id="site-header"></header>
-  <main class="shell">
+  <main class="stage explore-stage" id="stage">
+    <header id="site-header"></header>
     <div id="notice" role="status" aria-live="polite" hidden></div>
-    <div class="page-title">
-      <div>
-        <span class="eyebrow"><span class="pin"></span> 🧭 霧谷探險日誌</span>
-        <h1>迷宮探索</h1>
-        <p>觀察夥伴的體力、膽量與心情，在關鍵路口輕輕為牠引路。</p>
-      </div>
-      <span class="title-icon" aria-hidden="true">🧭</span>
-    </div>
-    <section class="panel setup">
-      <details id="setup-details" open><summary>🧭 探索設定與新冒險</summary>
-      <form id="adventure-form">
-        <div class="setup-row">
-          <label>出戰夥伴<select id="pet-select" required></select></label>
-          <label>迷宮難度<select id="difficulty" aria-describedby="difficulty-note"><option value="easy">Easy · 簡單</option><option value="normal">Normal · 普通</option><option value="hard">Hard · 困難</option><option value="expert">Expert · 極限</option></select></label>
-          <button id="start" class="button cta-warm" disabled>開始探索 <span aria-hidden="true">↗</span></button>
-        </div>
-        <section id="departure-status" class="departure-status" aria-label="出戰夥伴目前狀態" hidden>
-          <div id="departure-resources" class="trail-resources"></div>
-          <p id="departure-ability" class="fine-print"></p>
-          <p id="departure-patience" class="fine-print muted"></p>
-        </section>
-        <p id="difficulty-note" class="fine-print"></p>
-        <p class="muted fine-print">夥伴會自行決定累積寶箱或前往出口，你也能強制更改目標。送達後可收手或繼續冒險；之後失敗，已送達獎勵保留 50%，身上的寶箱失去。</p>
-        <label class="mission-select"><span id="mission-label">本場委託</span><select id="mission"><option value="lantern">帶螢火燈回家 · 尋找遺跡，把紀念品帶回小屋</option><option value="courier">限步快遞 · 快速送達第一箱</option><option value="collector">寶箱獵人 · 送達兩箱</option><option value="careful">平安回家 · 保存資源送達</option></select></label>
-        <details id="seeds"><summary>種子與地圖管理</summary>
-          <label class="checkbox-line"><input type="checkbox" id="fixed-seed">固定地圖（取消勾選時，每次出發都隨機生成新地圖）</label>
-          <div class="seed-row"><label>地圖 Seed<input id="map-seed" placeholder="留空隨機" maxlength="48"></label><label>決策 Seed<input id="decision-seed" placeholder="留空隨機" maxlength="48"></label></div>
-          <p id="current-seeds" class="muted fine-print seed-note" hidden></p>
-          <div class="map-library">
-            <label>已儲存地圖<select id="map-select"></select></label>
-            <div class="actions"><button type="button" id="save-map">儲存地圖</button><button type="button" id="update-map">套用變更</button><button type="button" id="delete-map">刪除地圖</button></div>
-          </div>
-        </details>
-      </form>
-      </details>
-    </section>
+
+    <!-- 棋盤：翻開影格 → 攤開的棋盤＋棋子（#board 由 explore.js 填格子，web/explore-ui.js 換成像素棋子） -->
+    <img class="ex-board-img" src="web/assets/ex-board.webp" alt="" aria-hidden="true">
+    <img class="ex-open-frames" id="ex-open-frames" alt="" aria-hidden="true" hidden>
     <div class="exploration">
       <div class="game-toolbar">
-        <span class="toolbar-hint">空白鍵 暫停／繼續 · 方向鍵 指路 · N 單步</span>
-        <div class="actions">
+        <div class="actions ex-controls">
           <div class="actions" id="play-controls"><button type="button" id="toggle" disabled>繼續</button><button type="button" id="step" disabled>單步</button></div>
+          <button type="button" class="ex-speed" id="ex-speed">速度：一般</button>
           <span id="step-count" class="pill">0 步</span>
           <span id="run-status" class="pill">待出發</span>
-          <button type="button" id="sound-toggle" aria-pressed="false">開啟聲音</button>
-          <details class="audio-settings"><summary>音量設定</summary><label><input id="music-enabled" type="checkbox" checked>背景音樂</label><label><input id="effects-enabled" type="checkbox" checked>動作音效</label><label>音量 <input id="sound-volume" type="range" min="0" max="100" value="30"></label></details>
         </div>
+        <button type="button" id="sound-toggle" aria-pressed="false">開啟聲音</button>
+        <details class="audio-settings" hidden><summary>音量設定</summary><label><input id="music-enabled" type="checkbox" checked>背景音樂</label><label><input id="effects-enabled" type="checkbox" checked>動作音效</label><label>音量 <input id="sound-volume" type="range" min="0" max="100" value="30"></label></details>
       </div>
-      <section class="panel board-panel" aria-label="霧谷地圖">
-        <div id="board" class="board" tabindex="-1" aria-label="迷宮地圖"><div class="board-placeholder"><span aria-hidden="true">⛰</span><strong>探索即將開始</strong><span>選擇夥伴和難度，展開霧谷地圖。</span></div></div>
+      <section class="board-panel" aria-label="霧谷地圖">
+        <div id="board" class="board" tabindex="-1" aria-label="迷宮地圖"><div class="board-placeholder"></div></div>
         <div class="trail-hud" id="trail-hud" hidden>
+          <div class="ex-portrait" id="ex-portrait" aria-hidden="true"></div>
           <p class="trail-thought" id="trail-thought" hidden></p>
-          <div id="trail-resources" class="trail-resources" aria-label="夥伴狀態"></div>
+          <div class="ex-stats"><span class="ex-pet-name" id="ex-pet-name"></span><div id="trail-resources" class="trail-resources" aria-label="夥伴狀態"></div></div>
         </div>
       </section>
       <section class="plan-panel" id="live-plan" aria-label="探索操作與事件">
         <div id="plan-body" hidden></div>
         <div class="trail-notes">
-          <p id="trail-cargo" class="trail-cargo" hidden></p>
+          <div class="ex-status" id="ex-status"><p id="trail-cargo" class="trail-cargo" hidden></p><div id="mission-progress" class="mission-progress" hidden></div></div>
           <div id="game-feedback" class="game-feedback" role="status" aria-live="polite">找到寶箱，帶到任一出口。</div>
-          <details class="terrain-details"><summary>地形圖例</summary><div id="legend" class="legend" aria-label="地形圖例"></div></details>
+          <details class="terrain-details" hidden><summary>地形圖例</summary><div id="legend" class="legend" aria-label="地形圖例"></div></details>
         </div>
+        <p class="ex-goal-title" id="ex-goal-title">目標（換目標花 3 點）</p>
         <div id="behavior-controls" class="behavior-controls" hidden></div>
-        <div id="mission-progress" class="mission-progress" hidden></div>
+        <p class="ex-skill-title" id="ex-skill-title">主人技能</p>
         <div id="lantern-trail" class="lantern-trail" hidden></div>
         <div id="run-items" class="actions trail-items"></div>
-        <details class="trail-settings"><summary>速度與方向按鈕</summary>
+        <details class="trail-settings" hidden><summary>速度與方向按鈕</summary>
           <div id="direction-panel"></div>
           <label class="speed">每步間隔<select id="speed"><option value="2500">慢速 · 2.5 秒</option><option value="1200" selected>一般 · 1.2 秒</option><option value="650">快速 · 0.65 秒</option></select></label>
         </details>
       </section>
     </div>
-    <section class="panel result-panel" id="result" hidden aria-live="polite"></section>
-    <details class="trail-journal"><summary>📜 事件與冒險紀錄</summary>
-    <div class="hatch-layout lower-layout">
-      <section class="panel"><div class="section-kicker">ACTIVITY</div><h2>探索事件</h2><ol id="event-log" class="events"><li class="muted">目前還沒有事件。</li></ol></section>
-      <section class="panel"><div class="section-kicker">JOURNAL</div><h2>冒險紀錄</h2><div id="history" class="history"></div></section>
-    </div>
-    <details class="trail-analysis"><summary>夥伴與決策詳細資料</summary><section class="panel" id="run-pet"></section><section class="panel" id="decision" hidden></section></details>
+    <details class="ex-process" id="ex-process"><summary>過程</summary>
+      <div class="ex-process-panel"><h2>發生的事</h2><ol id="event-log" class="events"><li class="muted">目前還沒有事件。</li></ol>
+      <section class="ex-decision" id="decision" hidden></section></div>
+    </details>
+    <section class="result-panel" id="result" hidden aria-live="polite"></section>
+
+    <!-- 出發前：任務佈告板（原本的設定表單放在裡面，選項由 web/explore-ui.js 接到像素零件） -->
+    <section class="ex-departure" id="ex-departure">
+      <div class="ex-departure-dim"></div>
+      <div class="db-board" id="db-board">
+        <a class="db-close" href="hatch.html" aria-label="關閉佈告板，回寵物窩">關閉</a>
+        <div class="db-quests" id="db-quests"></div>
+        <div class="db-diffs" id="db-diffs"></div>
+        <p class="db-note" id="db-note"></p>
+        <div class="db-card" id="db-card">
+          <button type="button" class="db-arrow db-prev" id="db-prev" aria-label="上一隻夥伴">上一隻</button>
+          <div class="db-pet" id="db-pet"></div>
+          <button type="button" class="db-arrow db-next" id="db-next" aria-label="下一隻夥伴">下一隻</button>
+          <p class="db-name" id="db-name"></p>
+          <div class="db-bars" id="db-bars"></div>
+          <p class="db-ability" id="db-ability"></p>
+        </div>
+        <section class="panel setup">
+          <details id="setup-details" open><summary>探索設定與新冒險</summary>
+          <form id="adventure-form">
+            <div class="setup-row">
+              <label>出戰夥伴<select id="pet-select" required></select></label>
+              <label>迷宮難度<select id="difficulty" aria-describedby="difficulty-note"><option value="easy">Easy · 簡單</option><option value="normal">Normal · 普通</option><option value="hard">Hard · 困難</option><option value="expert">Expert · 極限</option></select></label>
+              <button id="start" class="button cta-warm" disabled>開始探索</button>
+            </div>
+            <section id="departure-status" class="departure-status" aria-label="出戰夥伴目前狀態" hidden>
+              <div id="departure-resources" class="trail-resources"></div>
+              <p id="departure-ability" class="fine-print"></p>
+              <p id="departure-patience" class="fine-print muted"></p>
+            </section>
+            <p id="difficulty-note" class="fine-print"></p>
+            <label class="mission-select"><span id="mission-label">本場委託</span><select id="mission"><option value="lantern">帶螢火燈回家 · 尋找遺跡，把紀念品帶回小屋</option><option value="courier">限步快遞 · 快速送達第一箱</option><option value="collector">寶箱獵人 · 送達兩箱</option><option value="careful">平安回家 · 保存資源送達</option></select></label>
+            <details id="seeds"><summary>種子與地圖管理</summary>
+              <label class="checkbox-line"><input type="checkbox" id="fixed-seed">固定地圖</label>
+              <div class="seed-row"><label>地圖 Seed<input id="map-seed" placeholder="留空隨機" maxlength="48"></label><label>決策 Seed<input id="decision-seed" placeholder="留空隨機" maxlength="48"></label></div>
+              <p id="current-seeds" class="muted fine-print seed-note" hidden></p>
+              <div class="map-library">
+                <label>已儲存地圖<select id="map-select"></select></label>
+                <div class="actions"><button type="button" id="save-map">儲存地圖</button><button type="button" id="update-map">套用變更</button><button type="button" id="delete-map">刪除地圖</button></div>
+              </div>
+            </details>
+          </form>
+          </details>
+        </section>
+      </div>
+    </section>
+
+    <!-- 冒險紀錄（原本在頁面下方；像素版收在選單裡，按「紀錄」打開） -->
+    <details class="trail-journal ex-journal" id="ex-journal"><summary>紀錄</summary>
+      <div class="ex-journal-panel"><h2>冒險紀錄</h2><div id="history" class="history"></div>
+      <details class="trail-analysis" hidden><summary>夥伴與決策詳細資料</summary><section class="panel" id="run-pet"></section></details></div>
     </details>
   </main>
-  <footer class="shell footer"><span>🏡 霧谷暖陽小屋 · 寵物尋寶</span><span>帶著勇氣與零食，一起走過霧谷</span></footer>
   <div class="page-iris" aria-hidden="true"></div>
   <script>
     // 迷宮結束後按「回寵物窩」：先收黑，再進寵物窩播光點暈開（hatch.html 讀 pet-adventure-intro）
@@ -117,5 +136,6 @@
   <script defer src="web/clock.js"></script>
   <script defer src="web/audio.js"></script>
   <script defer src="web/explore.js"></script>
+  <script defer src="web/explore-ui.js"></script>
 </body>
 </html>

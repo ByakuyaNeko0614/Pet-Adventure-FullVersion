@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#000000">
   <title>孵化室｜寵物尋寶</title>
   <link rel="stylesheet" href="web/style.css">
+  <script src="web/pixel-ui.js"></script>
 </head>
 <body data-page="nursery">
   <main class="stage nursery-stage" id="stage">
@@ -24,6 +25,12 @@
 
     <div class="nursery-card" aria-hidden="true"></div>
     <div class="nursery-dialog" aria-hidden="true"></div>
+    <button id="nursery-sound" class="ui-sound" type="button" aria-pressed="false">聲音</button>
+    <!-- 定案 hatch_v6 的字（名牌、對話框兩行、進度條、孵化紀錄卡）：web/pixel-ui.js nurseryText() 照 Demo 的資料寫 -->
+    <div class="nursery-tag" aria-hidden="true"><span></span></div>
+    <div class="nursery-lines" aria-hidden="true"><span class="n-l1"></span><span class="n-l2"></span><span class="n-pct"></span><i class="n-bar"></i></div>
+    <div class="nursery-log" aria-hidden="true"><span class="n-k0"></span><span class="n-v0"></span><span class="n-k1"></span><span class="n-v1"></span><span class="n-k2"></span><span class="n-v2"></span><i class="n-slots n-slots-1"></i><i class="n-slots n-slots-2"></i></div>
+    <i class="name-caret" aria-hidden="true"></i>
 
     <section id="hatch-offer" hidden>
       <h2 id="hatch-title">溫暖的孵化窩</h2>
@@ -49,13 +56,6 @@
     <p id="incubation-note">離開頁面或關閉視窗，蛋也會在窩裡繼續孵化。</p>
     <a class="button-soft" id="nursery-home" href="hatch.html">← 返回寵物窩</a>
   </main>
-  <script>
-    (function fit() {
-      const unit = Math.max(1, Math.floor(Math.min(innerWidth / 512, innerHeight / 384)));
-      document.documentElement.style.setProperty('--u', unit + 'px');
-      addEventListener('resize', fit, { once: true });
-    })();
-  </script>
   <script defer src="web/pages-bridge.js"></script>
   <script defer src="web/account.js"></script>
   <script defer src="core/rules.js"></script>
@@ -66,5 +66,20 @@
   <script defer src="web/repository.js"></script>
   <script defer src="web/ui.js"></script>
   <script defer src="web/nursery.js"></script>
+  <script defer src="web/audio.js"></script>
+  <script>
+    // 聲音：跟寵物窩同一組設定（定案孵化室右邊有聲音鍵）
+    addEventListener('DOMContentLoaded', () => {
+      const toggle = document.getElementById('nursery-sound');
+      if (!toggle || typeof GameSound !== 'function') return;
+      const sound = new GameSound({ theme: 'home' });
+      const status = () => toggle.setAttribute('aria-pressed', String(sound.enabled && !sound.waiting));
+      sound.start(status, toggle);
+      toggle.addEventListener('click', async () => {
+        try { if (sound.enabled && !sound.waiting) sound.disable(); else await sound.enable(); } catch {}
+        status();
+      });
+    });
+  </script>
 </body>
 </html>
