@@ -8,6 +8,57 @@ Repository.startPage(() => {
   const world = byId('home-world');
   const yarn = byId('home-yarn');
   const balls = Object.fromEntries(Object.keys(Rules.rooms).map(id => [id, HomeLife.createBall(id)]));
+  const pixelRoom = document.documentElement.classList.contains('pixel-page');
+  const pixelPetWidth = 64 / 418 * 100;
+  const pixelPlayWidth = pixelPetWidth * 1.6;
+  const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+  const pixelFloorRange = y => [
+    Math.max(32 + Math.max(0, 74 - y) * 1.4, 27 + Math.max(0, y - 74) * 1.35),
+    73 - Math.max(Math.max(0, 74 - y) * 1.4, Math.max(0, y - 74) * 1.35)
+  ];
+  const clampPixelFloor = (x, y) => {
+    const cy = clamp(y, 67, 87);
+    const [lo, hi] = pixelFloorRange(cy);
+    return [clamp(x, lo, hi), cy];
+  };
+  const clampPixelBall = (x, y) => {
+    const cy = clamp(y, 69, 85);
+    const [lo, hi] = pixelFloorRange(cy);
+    const pad = 4;
+    return [clamp(x, lo + pad, Math.max(lo + pad, hi - pad)), cy];
+  };
+  const stepPixelToward = (life, before, target, maxSpeed, dt, arriveFacing) => {
+    life.target = target;
+    const dx = target[0] - before.x, dy = target[1] - before.y;
+    const distance = Math.hypot(dx, dy * .75);
+    life.speed = Math.min(maxSpeed, before.speed + 36 * dt, Math.sqrt(72 * distance));
+    const travel = life.speed * dt;
+    life.moving = distance > Math.max(.12, travel);
+    life.facing = before.facing;
+    if (life.moving) {
+      life.x = before.x + dx * travel / distance;
+      life.y = before.y + dy * travel / distance;
+      if (Math.abs(dx) > 1) life.facing = dx < 0 ? -1 : 1;
+    } else {
+      [life.x, life.y] = target;
+      life.speed = 0;
+      if (arriveFacing != null) life.facing = arriveFacing;
+    }
+    return { distance, travel };
+  };
+  if (pixelRoom && !document.getElementById('home-pixel-compat-style')) {
+    const style = document.createElement('style');
+    style.id = 'home-pixel-compat-style';
+    style.textContent = [
+      '.pixel-page .home-pet:not(.walking):not([data-state=sleep]):not([data-state=eat]) .home-sprite { background-position-y: var(--u); }',
+      '.pixel-page .home-pet[data-state=flee]:not(.walking) .home-sprite { animation: none; }',
+      '.pixel-page .home-pet.ball-tapping:not(.walking) .home-sprite { animation: px-paw .28s steps(2) 1; }',
+      '.pixel-page .home-pet.ball-tapping.walking .home-sprite { animation: px-strip-4 .6s steps(4) infinite, px-paw .28s steps(2) 1; }',
+      '@keyframes px-paw { 50% { transform: translate(calc(-2 * var(--u)), calc(-2 * var(--u))); } }',
+      '.pixel-page .home-pet[data-state="eat"]:not(.walking) .pet-bubble { top: calc(14 * var(--u)); }'
+    ].join('\n');
+    document.head.append(style);
+  }
   let lastHitCount = 0;
   world.style.setProperty('--pet-width', HomeLife.spriteWidth + '%');
   world.style.setProperty('--pet-foot', -HomeLife.spriteFoot * 100 + '%');
@@ -33,9 +84,14 @@ Repository.startPage(() => {
   }
   function add(pet) {
     const life = HomeLife.create(pet, remembered[pet.id]);
+    if (pixelRoom) {
+      [life.x, life.y] = clampPixelFloor(life.x, life.y);
+      if (life.target) life.target = clampPixelFloor(life.target[0], life.target[1]);
+    }
     const el = button('', () => {
       selected = pet.id;
       const action = HomeLife.touch(life, actors.get(pet.id).pet);
+      if (pixelRoom && life.state === 'flee' && life.target) life.target = clampPixelFloor(life.target[0], life.target[1]);
       feedback(`${pet.name}：${activityLabel(life)}`);
       if (action === 'love') sound.play('pet');
       if (action === 'flee') sound.play('shy');
@@ -189,6 +245,10 @@ Repository.startPage(() => {
       if (actor.pet.room !== pet.room) {
         leaveBall(actor);
         Object.assign(actor.life, HomeLife.create(pet, actor.life), {ball:null, ballTap:0, invite:null});
+        if (pixelRoom) {
+          [actor.life.x, actor.life.y] = clampPixelFloor(actor.life.x, actor.life.y);
+          if (actor.life.target) actor.life.target = clampPixelFloor(actor.life.target[0], actor.life.target[1]);
+        }
       }
       actor.pet = pet;
       actor.el.querySelector('.pet-name').textContent = pet.name;
@@ -288,7 +348,39 @@ Repository.startPage(() => {
     if(!document.hidden && data) {
       for(const actor of actors.values()) {
         const {life,pet,el} = actor;
-        HomeLife.tick(life,pet,condition(pet),dt,Math.random,widths[pet.room],balls[pet.room]);
+        const before = pixelRoom ? { x: life.x, y: life.y, speed: life.speed, facing: life.facing, hunger: life.hunger, energy: life.energy } : null;
+        HomeLife.tick(life,pet,condition(pet),dt,Math.random,pixelRoom ? pixelPlayWidth : widths[pet.room],balls[pet.room]);
+        if (pixelRoom && !pet.away) {
+          const stepDt = Math.min(1, Math.max(0, dt));
+          if (life.state === 'eat') {
+            const bowlX = HomeLife.layout(pet.room).bowl[0];
+            const target = [2 * bowlX - life.target[0], life.target[1]];
+            const { distance, travel } = stepPixelToward(life, before, target, 12, stepDt, 1);
+            const stationaryTime = Math.max(0, stepDt - (travel > 0 ? distance / travel * stepDt : 0));
+            life.hunger = clamp(before.hunger - 8 * stationaryTime, 0, 100);
+            life.energy = clamp(before.energy - .09 * stepDt, 0, 100);
+          } else if (life.state === 'sleep') {
+            const { distance, travel } = stepPixelToward(life, before, [22.2, 76], 12, stepDt, null);
+            const stationaryTime = Math.max(0, stepDt - (travel > 0 ? distance / travel * stepDt : 0));
+            life.hunger = clamp(before.hunger + .13 * stepDt, 0, 100);
+            life.energy = clamp(before.energy + 3 * stationaryTime, 0, 100);
+          } else if (life.state === 'wander' || life.state === 'flee') {
+            const clampedTarget = clampPixelFloor(life.target[0], life.target[1]);
+            const clampedPos = clampPixelFloor(life.x, life.y);
+            if (clampedTarget[0] !== life.target[0] || clampedTarget[1] !== life.target[1] ||
+                clampedPos[0] !== life.x || clampedPos[1] !== life.y) {
+              stepPixelToward(life, before, clampedTarget, life.state === 'flee' ? 21 : 12, stepDt, null);
+              [life.x, life.y] = clampPixelFloor(life.x, life.y);
+            }
+          } else if (life.state === 'play') {
+            if (life.ball && life.ball.playerId === pet.id) {
+              if (life.ball.to) life.ball.to = clampPixelBall(life.ball.to[0], life.ball.to[1]);
+              [life.ball.x, life.ball.y] = clampPixelBall(life.ball.x, life.ball.y);
+            }
+            if (life.target) life.target = clampPixelFloor(life.target[0], life.target[1]);
+            [life.x, life.y] = clampPixelFloor(life.x, life.y);
+          }
+        }
         if (pet.room !== room) continue;
         if (pet.id === selected && !pet.away) {
           const activity = life.moving ? 'moving' : life.state;
@@ -303,9 +395,9 @@ Repository.startPage(() => {
           }
         }
         el.style.left=life.x+'%';el.style.top=life.y+'%';el.style.zIndex=String(Math.round(life.y));
-        el.dataset.state=pet.away?'away':life.state;el.classList.toggle('walking',life.moving);el.classList.toggle('selected',selected===pet.id);
+        el.dataset.state = pet.away ? 'away' : (pixelRoom && life.state === 'flee' && !life.moving ? 'wander' : life.state);el.classList.toggle('walking',life.moving);el.classList.toggle('selected',selected===pet.id);
         el.classList.toggle('ball-tapping', life.ballTap > 0);
-        el.style.setProperty('--facing',life.facing);
+        el.style.setProperty('--facing', pixelRoom ? -life.facing : life.facing);
         el.setAttribute('aria-label', `${pet.name}，${activityLabel(life)} 點一下摸摸`);
         let bubble = '';
         if (life.state === 'love') bubble = '♥ ♥';

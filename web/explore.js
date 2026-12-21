@@ -2,6 +2,34 @@
 
 Repository.startPage(() => {
   const { byId, node, button, meter } = UI;
+  if (document.documentElement.classList.contains('pixel-page') && !document.getElementById('explore-pixel-preview-style')) {
+    const style = document.createElement('style');
+    style.id = 'explore-pixel-preview-style';
+    style.textContent = [
+      '.explore-stage:not(.ex-dropping) .tile.route-cell:not(.target-cell)::after {',
+      '  content: ""; position: absolute; pointer-events: none;',
+      '  left: calc((16 - var(--cw) / 2 + 1) * var(--u)); top: calc((26 - var(--ch) / 2 + .6) * var(--u));',
+      '  width: calc((var(--cw) - 2) * var(--u)); height: calc((var(--ch) - 1.2) * var(--u));',
+      '  border: calc(var(--u) / 2) solid #fff1a5; background: rgba(255, 241, 165, .2);',
+      '  box-shadow: calc(var(--u) / 2) calc(var(--u) / 2) 0 rgba(42, 23, 18, .55); box-sizing: border-box;',
+      '}',
+      '.explore-stage .tile.target-cell.route-cell::after { background: rgba(255, 241, 165, .16); }',
+      '.explore-stage .tile .route-number {',
+      '  position: absolute; left: calc(16 * var(--u)); top: calc(26 * var(--u)); right: auto; bottom: auto;',
+      '  transform: translate(-50%, -50%); z-index: 3;',
+      '  display: inline-flex; align-items: center; justify-content: center;',
+      '  min-width: calc(9 * var(--u)); height: calc(9 * var(--u)); padding: 0 calc(2 * var(--u)); box-sizing: border-box;',
+      '  border: calc(var(--u) / 2) solid #2a1712; border-radius: 0;',
+      '  background: #fff1a5; color: #2a1712; box-shadow: calc(var(--u) / 2) calc(var(--u) / 2) 0 rgba(42, 23, 18, .7);',
+      '  font-family: "BoutiqueBitmap7x7", sans-serif; font-weight: 400; font-size: calc(8 * var(--u)); line-height: calc(8 * var(--u));',
+      '  letter-spacing: 0; white-space: nowrap; pointer-events: none;',
+      '}',
+      '.explore-stage .tile .route-number[hidden], .explore-stage:is(.ex-opening, .ex-dropping, .ex-flying) .tile .route-number { display: none; }',
+      '.explore-stage .marker .trail-shadow { top: calc((var(--mh) / 2 - 26 + 11 - 6) * var(--u)); }',
+      '.explore-stage .marker[data-species="rabbit"] .trail-shadow { top: calc((var(--mh) / 2 - 26 + 10 - 6) * var(--u)); }'
+    ].join('\n');
+    document.head.append(style);
+  }
   const board = byId('board');
   const playArea = board.closest('main');
   const petSelect = byId('pet-select');

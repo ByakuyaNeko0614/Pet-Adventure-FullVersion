@@ -11,7 +11,7 @@ Even through the maze looks like an 18*8 2D grid, map.cells stores all 144 tiles
   1. x = po % size gives the col (0...17)
   2. y = Math.floor(po/size) gives the row (0...7)
   3. Moving up substracts one full row (po-size), down adds one full row (po+size), right adds 1, and left substracts 1
-  4. Each if guard stops u from wrapping off the map edge, and .filter(next => cells[next.po]!=="wall") removes impassable walls
+  4. Each if guard stops u from wrapping off the map edge, and .filter(next => cells[next.position]!=="wall") removes impassable walls
 
   bfs(map, start) vs dijkstra(map, target, enterCost, excluded):
   bfs(Bredth-First-Search) counts unweighted steps -- every walkable tile costs 1, ignoring
@@ -74,7 +74,7 @@ var Maze = (() => {
     if(x<size-1) adjacent.push({direction: "right", position: po+1}); //Right
     if(po+size<cells.length) adjacent.push({direction: "down", position: po+size}); //Down
     if(x>0) adjacent.push({direction: "left", position: po-1}); //Left
-    return adjacent.filter(next => cells[next.po] !== "wall"); // filter the walls
+    return adjacent.filter(next => cells[next.position] !== "wall"); // filter the walls
   }
 
   function bfs(map, start){ // find the shortest path from start to all other cells in the maze
@@ -84,9 +84,9 @@ var Maze = (() => {
     for(let i = 0; i < queue.length; i++){ // for each cell in the queue
       const curr = queue[i]; // the curr cell
       for(const next of neighbors(map, curr)){ // for each neighbor of the curr cell
-        if(dist[next.po]!==Infinity) continue; // if the next cell has been visited, skip it
-        dist[next.po] = dist[curr]+1; // the dist from start to next cell is the dist from start to curr cell+1
-        queue.push(next.po); //add the next cell to the queue
+        if(dist[next.position]!==Infinity) continue; // if the next cell has been visited, skip it
+        dist[next.position] = dist[curr]+1; // the dist from start to next cell is the dist from start to curr cell+1
+        queue.push(next.position); //add the next cell to the queue
       }
     }
     return dist; // return the dist from start to all other cells
@@ -109,8 +109,8 @@ var Maze = (() => {
       settled.add(curr); // add curr to the set of visited cells
       const through = best + enterCost(curr); // the dist from target to curr cell + the cost to enter curr cell
       for(const next of neighbors(map, curr)){ // for each neighbor of the curr cell
-        if(next.po === excluded || settled.has(next.po)) continue; // if the next cell is the excluded cell or has been visited, skip it
-        if(through < dist[next.po]) dist[next.po] = through; // if the dist from target to next cell is greater than through, set it to through
+        if(next.position === excluded || settled.has(next.position)) continue; // if the next cell is the excluded cell or has been visited, skip it
+        if(through < dist[next.position]) dist[next.position] = through; // if the dist from target to next cell is greater than through, set it to through
       }
     }
     return dist; // return the dist from target to all other cells
