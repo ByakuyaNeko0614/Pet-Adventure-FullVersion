@@ -467,7 +467,7 @@
 
   // 雲端登入框（account.js 的 #account-gate）比照試玩版：
   //   空欄位按登入 → 像素紙條「請輸入帳號／請輸入密碼」（不跳瀏覽器的英文泡泡）；驗證規則照 account.js 欄位上寫的（必填、密碼至少 minlength 個字）
-  //   登出 → 直接回到登入框，紙條寫「已登出」；訊息太長時紙條左右各加長一樣多（同試玩版 fitMsg）
+  //   登出 → 直接回到登入框，紙條寫「已登出」；訊息太長時紙條左右各加長一樣多，再長就換行（見下面「登入紙條的字和大小」那段）
   //   帳號、密碼、伺服器驗證都還是 account.js 和後端在做，這裡只管顯示。
   function cloudLoginBox() {
     const gate = document.getElementById('account-gate');
@@ -499,20 +499,62 @@
       event.preventDefault(); event.stopImmediatePropagation();          // 不送到 account.js（它會直接連後端）
       msg.classList.remove('is-info'); msg.textContent = text; focus.focus();
     }, true);
-    // 伺服器回來的字（「帳號或密碼錯誤。」）照試玩版不加句號
-    const tidy = () => { if (/。$/.test(msg.textContent)) msg.textContent = msg.textContent.replace(/。$/, ''); };
+    // ── 美術組｜像素介面：登入紙條的字和大小（起）──────────────────────────────
+    // 只改「顯示」：account.js 寫進 #account-message 的字，這裡整理後再量寬度擺紙條；驗證、帳密、後端都不動。
+    //   ・去掉技術前綴（Apps Script 傳回來的「Error: 」「TypeError: 」等），也照試玩版不加句號。
+    //   ・後端帳號格式那句（帳號請用 3–24 個文字、數字、底線或連字號）換成短一點的同義說法。
+    const ACCOUNT_RULE = /^帳號請用\s*3\s*[–—~～-]\s*24\s*個文字、數字、底線或連字號/;
+    const tidy = () => {
+      let t = msg.textContent;
+      t = t.replace(/^\s*(?:[A-Za-z]*Error\s*:\s*)+/, '').replace(/。$/, '');
+      if (ACCOUNT_RULE.test(t)) t = '帳號 3–24 字，可用文字、數字、_ 及 -';
+      if (t !== msg.textContent) msg.textContent = t;
+    };
+    // 紙條大小（單位都是美術格 --u；選單頁 512×384，金框內安全區左右各留 8 格）
+    //   一行放得下：跟原本一樣，以登入框中線（第 116.5 格）置中，左右各加長一樣多。
+    //   放不下：最寬到碰安全區（217 格，還是跟登入框置中）就換行，紙條往上長，最多兩行剛好塞在標題（到第 120 格）
+    //           和「切換登入／建立帳號」鍵（第 152 格起）中間，不蓋到兩者。
+    //   兩行還放不下（目前程式裡沒有這麼長的訊息）：改用整個安全區的寬度（8～504 格，跟畫面置中）；
+    //           再不夠才往上蓋過標題下緣，寧可蓋住也不截字。
+    //   多行時紙條上 11 列（含左邊小菱形）、下 6 列照原圖，中間只拉長第 11 列那一條單色列 → 不會糊。
+    const BOX_MID = 116.5, SAFE_L = 8, SAFE_R = 504, ONE_TOP = 128, LOW = 150, LINE = 9;
+    const WRAP_STYLE = ['white-space', 'text-wrap', 'height', 'top', 'padding', 'border-image-slice', 'border-image-width'];
     const fitMsg = () => {
       msg.style.removeProperty('width'); msg.style.removeProperty('left');
-      if (!msg.textContent) return;
+      for (const k of WRAP_STYLE) msg.style.removeProperty(k);
+      if (!msg.textContent || !msg.getClientRects().length) return;
       const u = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u')) || 1;
       const range = document.createRange(); range.selectNodeContents(msg);
       const tw = range.getBoundingClientRect().width / u;
-      let w = Math.max(123, Math.ceil(tw) + 20);
-      if ((w - 123) % 2) w += 1;
-      if (w > 123) { msg.style.width = 'calc(' + w + ' * var(--u))'; msg.style.left = 'calc(' + (55 - (w - 123) / 2) + ' * var(--u))'; }
+      const place = (w, mid) => { msg.style.width = 'calc(' + w + ' * var(--u))'; msg.style.left = 'calc(' + (mid - w / 2) + ' * var(--u))'; };
+      const even = w => w + ((w - 123) % 2 ? 1 : 0);                  // 寬度跟原圖同奇偶 → 左緣落在整數格
+      const oneLine = even(Math.max(123, Math.ceil(tw) + 20));
+      const boxMax = 2 * (BOX_MID - SAFE_L);                           // 217
+      if (oneLine <= boxMax) { if (oneLine > 123) place(oneLine, BOX_MID); return; }
+      // 換行版
+      Object.assign(msg.style, { whiteSpace: 'normal', textWrap: 'balance',
+        padding: 'calc(4 * var(--u)) calc(8 * var(--u)) 0 calc(12 * var(--u))',
+        borderImageSlice: '11 6 6 8 fill', borderImageWidth: 'calc(11 * var(--u)) calc(6 * var(--u)) calc(6 * var(--u)) calc(8 * var(--u))' });
+      const lines = () => new Set([...range.getClientRects()].map(r => Math.round(r.top / u))).size;
+      const widest = () => { const by = new Map(); for (const r of range.getClientRects()) { const k = Math.round(r.top / u); const o = by.get(k) || [Infinity, -Infinity]; by.set(k, [Math.min(o[0], r.left), Math.max(o[1], r.right)]); } return Math.max(...[...by.values()].map(([a, b]) => (b - a) / u)); };
+      let mid = BOX_MID, max = boxMax;
+      place(max, mid);
+      if (lines() > 2) { mid = (SAFE_L + SAFE_R) / 2; max = SAFE_R - SAFE_L; place(max, mid); }
+      const n = lines();
+      const tight = even(Math.max(123, Math.ceil(widest()) + 20));     // 收到最長那行的寬度，斷行不變才收
+      if (tight < max) { place(tight, mid); if (lines() !== n) place(max, mid); }
+      const h = 18 + (n - 1) * LINE;
+      msg.style.height = 'calc(' + h + ' * var(--u))';
+      msg.style.top = 'calc(' + Math.min(ONE_TOP, LOW - h) + ' * var(--u))';
     };
+    let fitQueued = false;
+    const refit = () => { if (fitQueued) return; fitQueued = true; requestAnimationFrame(() => { fitQueued = false; fitMsg(); }); };
     new MutationObserver(() => { tidy(); fitMsg(); }).observe(msg, { childList: true, characterData: true, subtree: true });
-    document.fonts?.ready.then(fitMsg);
+    tidy(); fitMsg();
+    document.fonts?.ready.then(refit);
+    document.fonts?.addEventListener?.('loadingdone', refit);         // 點陣字晚到 → 重量
+    addEventListener('resize', refit);                                 // 螢幕大小、--u 改了 → 重量
+    // ── 美術組｜像素介面：登入紙條的字和大小（訖）──────────────────────────────
     for (const el of [user, pass]) el.addEventListener('input', () => { if (msg.classList.contains('is-info')) { msg.classList.remove('is-info'); msg.textContent = ''; } });
     // 登出（或登入失效）：account.js 會藏起登入框、顯示「回登入畫面」；選單頁本來就是登入畫面 → 直接把登入框拿回來
     // account.js 先發 account-locked 事件、之後才藏登入框和寫字 → 等它做完（下一個 task）再接手
