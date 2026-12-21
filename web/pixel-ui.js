@@ -40,25 +40,70 @@
   // ---------- 第一次進頁面：圖還沒載完，進場動畫先停在第一格，等這頁的圖都載好、解碼好再一起開始 ----------
   // （12-21 他：「補給小舖第一次點的時候動畫會卡住」：第一次進來，貨架掉下來的時候道具圖還在一張一張載）
   if (/(^|\/)shop\.html$/.test(location.pathname)) document.documentElement.classList.add('px-wait');
+  // 這頁看得到的圖（背景圖、邊框圖、img）都載好、解碼好，字型也好了
+  async function stageImages() {
+    const urls = new Set();
+    const grab = v => { for (const m of String(v || '').matchAll(/url\(["']?([^"')]+)["']?\)/g)) urls.add(m[1]); };
+    const st = document.getElementById('stage');
+    if (st) for (const el of [st, ...st.querySelectorAll('*')]) {
+      if (el.checkVisibility && !el.checkVisibility()) continue;   // 收起來的小窗（使用、確認）不用等
+      for (const ps of [null, '::before', '::after']) { const cs = getComputedStyle(el, ps); grab(cs.backgroundImage); grab(cs.borderImageSource); }
+      if (el.tagName === 'IMG' && el.currentSrc) urls.add(el.currentSrc);
+    }
+    await Promise.all([...urls].map(src => { const im = new Image(); im.src = src; return im.decode().catch(() => {}); }));
+    try { await document.fonts?.ready; } catch {}
+  }
+  const frame = () => new Promise(r => requestAnimationFrame(r));
+  // 遊戲把存檔畫上去了沒：右欄金幣從「—」變成數字（ui.js 同一步畫頁面內容）；選單頁沒有這欄
+  const dataShown = () => { const h = document.getElementById('site-header'); if (!h) return true; const w = h.querySelector('.wallet'); return Boolean(w && /\d/.test(w.textContent)); };
+  // 這頁準備好了：遊戲程式跑完、存檔畫上去、看得到的圖都解碼好（等存檔最多 1.5 秒）；要用到才開始等
+  let readyP = null;
+  const pageReady = () => readyP ||= (async () => {
+    if (document.readyState === 'loading') await new Promise(r => document.addEventListener('DOMContentLoaded', r, { once: true }));
+    await frame();
+    const t0 = performance.now();
+    while (!dataShown() && performance.now() - t0 < 1500) await frame();
+    await stageImages();
+  })();
+  // 小舖：準備好的那一格才拿掉 px-wait（最多等 4 秒，網路再慢也照播）；有換頁蓋著時跟拿掉舊畫面同一格
+  let revealNow = () => {};
   window.trialStageReady = new Promise(resolve => {
     const root = document.documentElement;
     if (!root.classList.contains('px-wait')) { resolve(); return; }
     let over = false;
-    const done = () => { if (over) return; over = true; root.classList.remove('px-wait'); resolve(); };
-    setTimeout(done, 4000);                             // 最多等 4 秒，網路再慢也照播
-    document.addEventListener('DOMContentLoaded', () => requestAnimationFrame(async () => {
-      const urls = new Set();
-      const grab = v => { for (const m of String(v || '').matchAll(/url\(["']?([^"')]+)["']?\)/g)) urls.add(m[1]); };
-      const st = document.getElementById('stage');
-      if (st) for (const el of [st, ...st.querySelectorAll('*')]) {
-        if (el.checkVisibility && !el.checkVisibility()) continue;   // 收起來的小窗（使用、確認）不用等
-        for (const ps of [null, '::before', '::after']) { const cs = getComputedStyle(el, ps); grab(cs.backgroundImage); grab(cs.borderImageSource); }
-        if (el.tagName === 'IMG' && el.currentSrc) urls.add(el.currentSrc);
+    const done = () => { if (over) return; over = true; root.classList.remove('px-wait'); revealNow(); resolve(); };
+    setTimeout(done, 4000);
+    pageReady().then(frame).then(done);
+  });
+
+  // ---------- 換頁不閃黑（12-21 20:39 他：「我這個點進去之後，為什麼會閃一下黑色」）----------
+  // 每頁是各自的網頁：按選單板換頁時，新頁第一兩格只有黑底（遊戲程式還沒排好畫面、圖還在解碼），
+  // 接著一兩格是還沒讀存檔的樣子（蛋、空紀錄、金幣「—」），之後才完整。
+  // → style.css 開了同網域換頁的 view transition：舊頁畫面先蓋在最上面（vt-hold）；新頁準備好
+  //   （pageReady）的下一格才拿掉、一次換過去（最多等 1.5 秒，網路再慢也照換）。
+  //   本來就從全黑開始的進場（按開始冒險→寵物窩光點暈開、去探險／中途退出又回來→棋盒轉進來）：
+  //   全黑那格一畫上去就換，開頭那段才不會被舊畫面蓋掉（舊畫面那時也已經收成全黑）。
+  addEventListener('pagereveal', e => {
+    const vt = e.viewTransition;
+    if (!vt) return;
+    const root = document.documentElement;
+    root.classList.add('vt-hold');
+    let over = false;
+    const reveal = () => { if (over) return; over = true; root.classList.remove('vt-hold'); try { vt.skipTransition(); } catch {} };
+    setTimeout(reveal, 1500);
+    let introWanted = false;
+    try { introWanted = root.classList.contains('ex-go') || (/(^|\/)hatch\.html$/.test(location.pathname) && sessionStorage.getItem('pet-adventure-intro') === 'home'); } catch {}
+    const introOn = () => root.classList.contains('ex-go') || Boolean(document.getElementById('stage')?.matches('.intro-home, .ex-intro'));
+    (async () => {
+      if (introWanted || introOn()) {
+        while (!over && !introOn() && document.readyState === 'loading') await frame();
+        if (introOn()) { await frame(); reveal(); return; }
       }
-      await Promise.all([...urls].map(src => { const im = new Image(); im.src = src; return im.decode().catch(() => {}); }));
-      try { await document.fonts?.ready; } catch {}
-      done();
-    }));
+      if (root.classList.contains('px-wait')) { revealNow = reveal; return; }
+      await pageReady();
+      await frame();
+      reveal();
+    })();
   });
   // 其他頁的圖先在背景載（只載介面的小圖，一次 1 MB 多），第一次進小舖、孵化室、探險時就不用等
   function prefetchOtherPages() {
@@ -935,7 +980,7 @@
     for (const el of w.children) centerInk(el, 191);
   }
 
-  addEventListener('load', prefetchOtherPages);
+  // （試玩版的背景預載拿掉：正式版圖由 build-gas 內嵌）
   document.addEventListener('DOMContentLoaded', () => {
     keyboardFocusOnly();
     introHome();

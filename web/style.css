@@ -3668,3 +3668,14 @@ html.px-wait .shop-stage :is(.shop-drop, .item-card .item-icon, .shop-bag, .shop
   transform: rotate(round(var(--ball-spin, 0deg), 90deg));
   filter: none;
 }
+
+/* ---------- 換頁不閃黑（12-21 20:39 他：「我這個點進去之後，為什麼會閃一下黑色」）----------
+   每頁是各自的網頁：按選單板換頁時新頁第一兩格只有黑底（遊戲程式還沒排好、圖還在解碼）。
+   → 同網域換頁用 view transition：舊頁畫面先蓋在最上面，新頁排好、圖都解碼好（trial.js 拿掉 vt-hold、skipTransition）
+     才一次換過去，不淡入淡出。最多蓋 3 秒（trial.js 出問題時的保險；trial.js 自己最多等 1.5 秒）。 */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+html.vt-hold::view-transition-group(root) { animation: vt-hold 3s step-end; }
+html.vt-hold::view-transition-old(root) { opacity: 1; }
+html.vt-hold::view-transition-new(root) { opacity: 0; }
+@keyframes vt-hold { to { opacity: 1; } }
