@@ -111,32 +111,75 @@
   // → 掃樣式表：狀態規則拿掉狀態後這頁有那個東西、或一般規則裡放在自訂屬性的圖（--img-press 這類），先載好、解碼好，留著不放。
   const STATE_SEL = /:not\((?::disabled|\[disabled\])\)|:active|:hover|\.is-pressed|\[aria-pressed(?:="[^"]*")?\]|\[data-mood="[^"]*"\]|:disabled|\[disabled\]/g;
   const stateKept = new Map();
+  // 美術組｜像素介面（效能）：整份樣式表掃一遍要 70 多毫秒（CPU 慢 4 倍時），以前在 load 一次做完，剛好卡在棋盒轉進來那段。
+  // → 改成瀏覽器空閒時分段掃（每段不超過一格畫面的空檔），同一頁同時只跑一輪；掃到的圖照樣先載好、解碼好留著。
+  let stateRun = null, stateAgain = false;
+  const idle = (cb) => window.requestIdleCallback ? requestIdleCallback(cb, { timeout: 1500 }) : setTimeout(() => cb({ didTimeout: true, timeRemaining: () => 8 }), 50);
   function preloadStateImages() {
-    const urls = new Set();
-    const walk = (rules, base) => {
-      for (const r of rules) {
-        if (!(r instanceof CSSStyleRule)) { if (r.cssRules) walk(r.cssRules, base); continue; }
-        if (!r.style.cssText.includes('url(')) continue;
-        const plain = r.selectorText.replace(STATE_SEL, '');
-        const isState = plain !== r.selectorText;
-        let hit = false;
-        try { hit = Boolean(document.querySelector(isState ? plain : r.selectorText)); } catch {}
-        if (!hit) continue;
-        const text = isState ? r.style.cssText : [...r.style].filter(p => p.startsWith('--')).map(p => r.style.getPropertyValue(p)).join(' ');
-        for (const m of text.matchAll(/url\(["']?([^"')]+)["']?\)/g)) { try { urls.add(new URL(m[1], base).href); } catch {} }
-      }
+    if (stateRun) { stateAgain = true; return; }
+    const jobs = [];
+    const collect = (rules, base) => { for (const r of rules) { if (r instanceof CSSStyleRule) { if (r.style.cssText.includes('url(')) jobs.push([r, base]); } else if (r.cssRules) collect(r.cssRules, base); } };
+    for (const sheet of document.styleSheets) { try { collect(sheet.cssRules, sheet.href || document.baseURI); } catch {} }
+    let i = 0;
+    stateRun = true;
+    const step = dl => {
+      const t0 = performance.now();
+      const budget = dl.didTimeout ? 6 : Math.max(2, dl.timeRemaining() - 1);
+      while (i < jobs.length && performance.now() - t0 < budget) { const [r, base] = jobs[i++]; stateRule(r, base); }
+      if (i < jobs.length) { idle(step); return; }
+      stateRun = null;
+      if (stateAgain) { stateAgain = false; idle(() => preloadStateImages()); }
     };
-    for (const sheet of document.styleSheets) { try { walk(sheet.cssRules, sheet.href || document.baseURI); } catch {} }
-    for (const href of urls) {
+    idle(step);
+  }
+  function stateRule(r, base) {
+    const plain = r.selectorText.replace(STATE_SEL, '');
+    const isState = plain !== r.selectorText;
+    let hit = false;
+    try { hit = Boolean(document.querySelector(isState ? plain : r.selectorText)); } catch {}
+    if (!hit) return;
+    const text = isState ? r.style.cssText : [...r.style].filter(p => p.startsWith('--')).map(p => r.style.getPropertyValue(p)).join(' ');
+    for (const m of text.matchAll(/url\(["']?([^"')]+)["']?\)/g)) {
+      let href; try { href = new URL(m[1], base).href; } catch { continue; }
       if (stateKept.has(href)) continue;
       const im = new Image();
       im.src = href;
       im.decode?.().catch(() => {});
       stateKept.set(href, im);
     }
-    return urls.size;
   }
   window.trialPreloadStates = preloadStateImages;     // 迷宮頁棋子出來（知道是哪隻）後再叫一次
+
+  // ---------- 美術組｜像素介面（效能）：下一幕要用的圖先解碼好，再開始動 ----------
+  // （12-21 他：「很多東西都會跑一下才會出現」「開啟棋盤，以及蛋殼碎掉的白色閃光」最卡）
+  // 動畫開始前，把那一幕會出現的圖（img、背景圖、邊框圖，含 ::before/::after）都先 decode；
+  // 同一張圖只解一次、留著不放。最多等 max 毫秒（預設 1.5 秒）就照常開始，網路再慢、圖壞掉也不會卡住。
+  const decodedImgs = new Map();
+  const decodeOne = href => {
+    let e = decodedImgs.get(href);
+    if (!e) { const im = new Image(); im.src = href; e = { im, p: (im.decode ? im.decode() : Promise.resolve()).catch(() => {}) }; decodedImgs.set(href, e); }
+    return e.p;
+  };
+  function imageUrlsIn(roots) {
+    const urls = new Set();
+    const grab = v => { if (!v || v === 'none') return; for (const m of String(v).matchAll(/url\(["']?([^"')]+)["']?\)/g)) { try { urls.add(new URL(m[1], document.baseURI).href); } catch {} } };
+    for (const root of roots) {
+      if (!root) continue;
+      for (const el of [root, ...root.querySelectorAll('*')]) {
+        if (el.tagName === 'SCRIPT' || el.tagName === 'TEMPLATE') continue;
+        for (const ps of [null, '::before', '::after']) { const cs = getComputedStyle(el, ps); grab(cs.backgroundImage); grab(cs.borderImageSource); }
+        if (el.tagName === 'IMG' && (el.currentSrc || el.src)) urls.add(el.currentSrc || el.src);
+      }
+    }
+    return urls;
+  }
+  // target：網址陣列，或元素（一個或一串）；回傳的 Promise 一定會在 max 毫秒內結束
+  window.PixelDecode = (target, max = 1500) => {
+    const list = Array.isArray(target) && typeof target[0] === 'string' ? target.map(u => new URL(u, document.baseURI).href)
+      : [...imageUrlsIn(target instanceof Element ? [target] : [...(target || [])])];
+    if (!list.length) return Promise.resolve();
+    return Promise.race([Promise.all(list.map(decodeOne)), new Promise(r => setTimeout(r, max))]);
+  };
   addEventListener('load', () => requestAnimationFrame(() => preloadStateImages()));
 
   // 其他頁的圖先在背景載（只載介面的小圖，一次 1 MB 多），第一次進小舖、孵化室、探險時就不用等
@@ -195,12 +238,17 @@
   //   Mac 的字不反鋸齒（-webkit-font-smoothing: none），所以不糊，只是筆畫有的 4 點有的 5 點。
   //   （第 5 版為了筆畫一樣粗改成只用整數倍，框框不是剛好倍數時上下會留黑邊；他要的是貼邊。）
   //   位置對齊到實際像素：畫面左上角、高（或寬）都是整數個實際像素。
+  // 美術組｜像素介面（效能）：--u 只在這裡設定 → 記住數字給其他程式用（PixelUnit），
+  // 不用每次 getComputedStyle 讀回來（每讀一次都會逼瀏覽器先把整頁樣式重算一遍，迷宮每走一步都在讀）
+  let unitNow = 0;
+  window.PixelUnit = () => unitNow || parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u')) || 1;
   function fit() {
     const w = Math.min(innerWidth, document.documentElement.clientWidth || innerWidth);
     const h = innerHeight;
     const dpr = window.devicePixelRatio || 1;
     const K = Math.min(Math.round(w * dpr) / 512, Math.round(h * dpr) / 384);
     const unit = K / dpr;
+    unitNow = unit;
     const root = document.documentElement.style;
     root.setProperty('--u', unit + 'px');
     const sw = 512 * unit, sh = 384 * unit;
@@ -221,7 +269,7 @@
   // 名字放不下：一個字一個字拿掉，後面補「...」（7×7 字型的「…」在中間，所以用三個點）
   function ellipsis(el, name) {
     // 字距會在最後一個字後面多留 1 美術格，所以容許多 1 格
-    const unit = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u')) || 1;
+    const unit = window.PixelUnit();
     const fits = () => el.scrollWidth <= el.clientWidth + unit + 1;
     el.textContent = name;
     if (!el.dataset.fontWait) {        // 像素字型還沒載好時量出來的寬度不準，載好後再量一次
@@ -246,7 +294,7 @@
   // 離邊越遠的越晚走（最多晚 4 格）；12 格（24fps）ease-in-back，位置對齊美術格。
   const FRAME = 1000 / 24;
   const wait = ms => new Promise(r => setTimeout(r, ms));
-  const artUnit = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u')) || 1;
+  const artUnit = () => window.PixelUnit();
   function stageItems(stage, skip, includeHidden) {
     const out = [];
     const walk = el => {
@@ -283,16 +331,19 @@
     }
     return plan;
   }
+  // 美術組｜像素介面（效能）：以前每樣東西各自「拿掉 class → 強制重算 → 加 class」，N 樣東西就整頁重算 N 次（迷宮介面滑進來那格卡 0.27 秒）。
+  // 現在先全部設好、拿掉舊 class，要重播的才強制重算一次，再一起加上 → 同一格開始，動畫、時間、位移都跟原本一樣。
   function applyMove(plan, cls, reverseDelay) {
+    let restart = false;
     for (const p of plan) {
       const [dx, dy] = { L: [-1, 0], R: [1, 0], U: [0, -1], D: [0, 1] }[p.d];
       p.el.style.setProperty('--mvx', dx * p.dist);
       p.el.style.setProperty('--mvy', dy * p.dist);
       p.el.style.setProperty('--mvdelay', (reverseDelay ? 4 - p.delay : p.delay) * FRAME + 'ms');
-      p.el.classList.remove('px-move-out', 'px-move-in');
-      void p.el.offsetWidth;
-      p.el.classList.add(cls);
+      if (p.el.classList.contains('px-move-out') || p.el.classList.contains('px-move-in')) { restart = true; p.el.classList.remove('px-move-out', 'px-move-in'); }
     }
+    if (restart) void document.documentElement.offsetWidth;
+    for (const p of plan) p.el.classList.add(cls);
   }
   async function moveOut(stage, items) {
     applyMove(planMoves(stage, items), 'px-move-out', false);
@@ -467,7 +518,7 @@
 
   // 雲端登入框（account.js 的 #account-gate）比照試玩版：
   //   空欄位按登入 → 像素紙條「請輸入帳號／請輸入密碼」（不跳瀏覽器的英文泡泡）；驗證規則照 account.js 欄位上寫的（必填、密碼至少 minlength 個字）
-  //   登出 → 直接回到登入框，紙條寫「已登出」；訊息太長時紙條左右各加長一樣多（同試玩版 fitMsg）
+  //   登出 → 直接回到登入框，紙條寫「已登出」；訊息太長時紙條左右各加長一樣多，再長就換行（見下面「登入紙條的字和大小」那段）
   //   帳號、密碼、伺服器驗證都還是 account.js 和後端在做，這裡只管顯示。
   function cloudLoginBox() {
     const gate = document.getElementById('account-gate');
@@ -499,20 +550,62 @@
       event.preventDefault(); event.stopImmediatePropagation();          // 不送到 account.js（它會直接連後端）
       msg.classList.remove('is-info'); msg.textContent = text; focus.focus();
     }, true);
-    // 伺服器回來的字（「帳號或密碼錯誤。」）照試玩版不加句號
-    const tidy = () => { if (/。$/.test(msg.textContent)) msg.textContent = msg.textContent.replace(/。$/, ''); };
+    // ── 美術組｜像素介面：登入紙條的字和大小（起）──────────────────────────────
+    // 只改「顯示」：account.js 寫進 #account-message 的字，這裡整理後再量寬度擺紙條；驗證、帳密、後端都不動。
+    //   ・去掉技術前綴（Apps Script 傳回來的「Error: 」「TypeError: 」等），也照試玩版不加句號。
+    //   ・後端帳號格式那句（帳號請用 3–24 個文字、數字、底線或連字號）換成短一點的同義說法。
+    const ACCOUNT_RULE = /^帳號請用\s*3\s*[–—~～-]\s*24\s*個文字、數字、底線或連字號/;
+    const tidy = () => {
+      let t = msg.textContent;
+      t = t.replace(/^\s*(?:[A-Za-z]*Error\s*:\s*)+/, '').replace(/。$/, '');
+      if (ACCOUNT_RULE.test(t)) t = '帳號 3–24 字，可用文字、數字、_ 及 -';
+      if (t !== msg.textContent) msg.textContent = t;
+    };
+    // 紙條大小（單位都是美術格 --u；選單頁 512×384，金框內安全區左右各留 8 格）
+    //   一行放得下：跟原本一樣，以登入框中線（第 116.5 格）置中，左右各加長一樣多。
+    //   放不下：最寬到碰安全區（217 格，還是跟登入框置中）就換行，紙條往上長，最多兩行剛好塞在標題（到第 120 格）
+    //           和「切換登入／建立帳號」鍵（第 152 格起）中間，不蓋到兩者。
+    //   兩行還放不下（目前程式裡沒有這麼長的訊息）：改用整個安全區的寬度（8～504 格，跟畫面置中）；
+    //           再不夠才往上蓋過標題下緣，寧可蓋住也不截字。
+    //   多行時紙條上 11 列（含左邊小菱形）、下 6 列照原圖，中間只拉長第 11 列那一條單色列 → 不會糊。
+    const BOX_MID = 116.5, SAFE_L = 8, SAFE_R = 504, ONE_TOP = 128, LOW = 150, LINE = 9;
+    const WRAP_STYLE = ['white-space', 'text-wrap', 'height', 'top', 'padding', 'border-image-slice', 'border-image-width'];
     const fitMsg = () => {
       msg.style.removeProperty('width'); msg.style.removeProperty('left');
-      if (!msg.textContent) return;
-      const u = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u')) || 1;
+      for (const k of WRAP_STYLE) msg.style.removeProperty(k);
+      if (!msg.textContent || !msg.getClientRects().length) return;
+      const u = window.PixelUnit();
       const range = document.createRange(); range.selectNodeContents(msg);
       const tw = range.getBoundingClientRect().width / u;
-      let w = Math.max(123, Math.ceil(tw) + 20);
-      if ((w - 123) % 2) w += 1;
-      if (w > 123) { msg.style.width = 'calc(' + w + ' * var(--u))'; msg.style.left = 'calc(' + (55 - (w - 123) / 2) + ' * var(--u))'; }
+      const place = (w, mid) => { msg.style.width = 'calc(' + w + ' * var(--u))'; msg.style.left = 'calc(' + (mid - w / 2) + ' * var(--u))'; };
+      const even = w => w + ((w - 123) % 2 ? 1 : 0);                  // 寬度跟原圖同奇偶 → 左緣落在整數格
+      const oneLine = even(Math.max(123, Math.ceil(tw) + 20));
+      const boxMax = 2 * (BOX_MID - SAFE_L);                           // 217
+      if (oneLine <= boxMax) { if (oneLine > 123) place(oneLine, BOX_MID); return; }
+      // 換行版
+      Object.assign(msg.style, { whiteSpace: 'normal', textWrap: 'balance',
+        padding: 'calc(4 * var(--u)) calc(8 * var(--u)) 0 calc(12 * var(--u))',
+        borderImageSlice: '11 6 6 8 fill', borderImageWidth: 'calc(11 * var(--u)) calc(6 * var(--u)) calc(6 * var(--u)) calc(8 * var(--u))' });
+      const lines = () => new Set([...range.getClientRects()].map(r => Math.round(r.top / u))).size;
+      const widest = () => { const by = new Map(); for (const r of range.getClientRects()) { const k = Math.round(r.top / u); const o = by.get(k) || [Infinity, -Infinity]; by.set(k, [Math.min(o[0], r.left), Math.max(o[1], r.right)]); } return Math.max(...[...by.values()].map(([a, b]) => (b - a) / u)); };
+      let mid = BOX_MID, max = boxMax;
+      place(max, mid);
+      if (lines() > 2) { mid = (SAFE_L + SAFE_R) / 2; max = SAFE_R - SAFE_L; place(max, mid); }
+      const n = lines();
+      const tight = even(Math.max(123, Math.ceil(widest()) + 20));     // 收到最長那行的寬度，斷行不變才收
+      if (tight < max) { place(tight, mid); if (lines() !== n) place(max, mid); }
+      const h = 18 + (n - 1) * LINE;
+      msg.style.height = 'calc(' + h + ' * var(--u))';
+      msg.style.top = 'calc(' + Math.min(ONE_TOP, LOW - h) + ' * var(--u))';
     };
+    let fitQueued = false;
+    const refit = () => { if (fitQueued) return; fitQueued = true; requestAnimationFrame(() => { fitQueued = false; fitMsg(); }); };
     new MutationObserver(() => { tidy(); fitMsg(); }).observe(msg, { childList: true, characterData: true, subtree: true });
-    document.fonts?.ready.then(fitMsg);
+    tidy(); fitMsg();
+    document.fonts?.ready.then(refit);
+    document.fonts?.addEventListener?.('loadingdone', refit);         // 點陣字晚到 → 重量
+    addEventListener('resize', refit);                                 // 螢幕大小、--u 改了 → 重量
+    // ── 美術組｜像素介面：登入紙條的字和大小（訖）──────────────────────────────
     for (const el of [user, pass]) el.addEventListener('input', () => { if (msg.classList.contains('is-info')) { msg.classList.remove('is-info'); msg.textContent = ''; } });
     // 登出（或登入失效）：account.js 會藏起登入框、顯示「回登入畫面」；選單頁本來就是登入畫面 → 直接把登入框拿回來
     // account.js 先發 account-locked 事件、之後才藏登入框和寫字 → 等它做完（下一個 task）再接手
@@ -580,7 +673,7 @@
     const fitMsg = () => {
       msg.style.removeProperty('width'); msg.style.removeProperty('left');
       if (!msg.textContent) return;
-      const u = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u')) || 1;
+      const u = window.PixelUnit();
       const range = document.createRange(); range.selectNodeContents(msg);
       const tw = range.getBoundingClientRect().width / u;
       let w = Math.max(123, Math.ceil(tw) + 20);
@@ -690,44 +783,104 @@
 
   // 孵化室「夥伴資料」卡：照 v6 定案排成 性格／種族／天賦 三欄（原本三段長句會被卡片切掉）
 
-  // 孵化室破殼（照 pixel-art/egg/給組員_孵蛋接法.md）：換破殼圖停 0.6 秒 → 白色光圈從裂口放大 6 格 → 全白（這時才讓原本的程式孵出寵物）→ 退白 3 格
+  // 孵化室破殼（照 pixel-art/egg/給組員_孵蛋接法.md）：光圈從裂口放大 6 格 → 全白 → 退白 3 格
+  // 美術組｜像素介面（12-21 他審 32f9ad9：以前全白之後才按原本的鍵 → 白畫面要等兩次雲端寫入，最長 5 秒多）
+  // 現在：按下去就照原本流程送出（原本的點擊照常進 nursery.js，只送一次，我們不再補按）；
+  //   這段時間破殼圖留在前景、一格一格輕輕晃＋微光；新寵物真的回來、圖也解好了，才一口氣播完
+  //   光圈 6 格 → 白約 260ms → 退白 3 格（白光長度固定，不跟網路一起拉長）。
+  //   回來之前寵物、夥伴卡、取名的字都先不露出來（只藏畫面，nursery.js 照樣更新）；全白那一刻才放開。
+  //   失敗（按鍵又能按、沒有新寵物）或等太久（20 秒）：收掉晃動和遮擋，原本的錯誤訊息照原樣顯示，不重送。
+  //   減少動態效果（prefers-reduced-motion）時完全不介入，照原本的樣子。
+  let eggHold = false, eggRedraw = null;
   function nurseryFlash() {
     const stage = document.querySelector('.nursery-stage');
     if (!stage) return;
     const egg = stage.querySelector('.hatch-egg');
+    const nest = document.getElementById('hatch-nest');
+    const reveal = document.getElementById('new-pet');
     const overlay = document.createElement('div');
     overlay.className = 'egg-flash'; overlay.hidden = true; overlay.setAttribute('aria-hidden', 'true');
     stage.append(overlay);
     const RING = [['egg-ring-1', 90], ['egg-ring-2', 80], ['egg-ring-3', 80], ['egg-ring-4', 80], ['egg-ring-5', 70], ['egg-ring-6', 70]];
     const FADE = [['egg-fade-1', 90], ['egg-fade-2', 90], ['egg-fade-3', 90]];
     const url = n => `url('web/assets/${n}.webp')`;
-    [...RING, ['egg-white'], ...FADE, ['nursery-egg-d']].forEach(([n]) => { const i = new Image(); i.src = `web/assets/${n}.webp`; });
+    // 光圈、全白、退白、破殼圖一進頁就解碼好留著
+    const flashReady = window.PixelDecode([...RING, ['egg-white'], ...FADE, ['nursery-egg-d']].map(([n]) => `web/assets/${n}.webp`), 1500);
     const wait = ms => new Promise(r => setTimeout(r, ms));
-    const until = (test, max) => new Promise(r => { const t0 = Date.now(); const k = setInterval(() => { if (test() || Date.now() - t0 > max) { clearInterval(k); r(); } }, 30); });
     const save = saveView;
-    let replay = false, running = false;
-    async function run(btn) {
+    const usable = b => b && !b.disabled && !b.hidden && !b.closest('[hidden]');
+    const buttons = () => [document.getElementById('hatch-button'), document.getElementById('open-egg')];
+    let running = false;
+    // 遮擋：寵物、夥伴卡、取名欄先藏（visibility，不動 hidden／資料）；蛋窩照原本的顯示方式留著
+    let nestDisplay = '', idleAnims = [];
+    function holdOn() {
+      eggHold = true;
+      nestDisplay = getComputedStyle(nest).display;
+      if (reveal) reveal.style.setProperty('visibility', 'hidden', 'important');
+      if (nest && nestDisplay !== 'none') nest.style.setProperty('display', nestDisplay, 'important');
+      // 待機：每 0.15 秒左右移 1 美術格（逐格，不補間）＋一點點亮
+      const u = window.PixelUnit();
+      if (egg?.animate) idleAnims = [
+        egg.animate([{ translate: '0 0' }, { translate: `${u}px 0` }, { translate: '0 0' }, { translate: `${-u}px 0` }, { translate: '0 0' }],
+          { duration: 600, iterations: Infinity, easing: 'steps(1, end)' }),
+        egg.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.12)' }, { filter: 'brightness(1)' }],
+          { duration: 900, iterations: Infinity, easing: 'steps(1, end)' })
+      ];
+    }
+    function holdOff() {
+      for (const a of idleAnims) a.cancel();
+      idleAnims = [];
+      reveal?.style.removeProperty('visibility');
+      nest?.style.removeProperty('display');
+      eggHold = false;
+      eggRedraw?.();
+    }
+    // 等結果：成功＝夥伴數變多且取名畫面出來；失敗＝原本的鍵又能按了（先看到它變不能按、或過了 1.5 秒才算）
+    function outcome(before, t0) {
+      return new Promise(resolve => {
+        let sawBusy = false;
+        const k = setInterval(() => {
+          const ok = (save()?.pets || []).length > before && reveal && !reveal.hidden;
+          if (ok) { clearInterval(k); resolve('ok'); return; }
+          const anyUsable = buttons().some(usable);
+          if (!anyUsable) sawBusy = true;
+          if ((sawBusy || performance.now() - t0 > 1500) && anyUsable) { clearInterval(k); resolve('fail'); return; }
+          if (performance.now() - t0 > 20000) { clearInterval(k); resolve('timeout'); }
+        }, 50);
+      });
+    }
+    async function run() {
       running = true;
+      const t0 = performance.now();
       const before = (save()?.pets || []).length;
-      stage.classList.add('egg-breaking');                 // 換成破殼圖、不再搖
-      await wait(600);
-      overlay.hidden = false;
-      for (const [n, ms] of RING) { overlay.style.backgroundImage = url(n); await wait(ms); }
-      overlay.style.backgroundImage = url('egg-white');
-      replay = true; btn.click(); replay = false;            // 全白底下：原本的程式孵蛋、換成取名畫面
-      await Promise.all([wait(260), until(() => (save()?.pets || []).length > before && !document.getElementById('new-pet')?.hidden, 5000)]);
-      stage.classList.remove('egg-breaking');
-      for (const [n, ms] of FADE) { overlay.style.backgroundImage = url(n); await wait(ms); }
-      overlay.hidden = true; overlay.style.backgroundImage = '';
-      running = false;
+      const result = outcome(before, t0);                      // 原本的流程已經在送了；這裡只看結果
+      try {
+        await window.PixelDecode(['web/assets/nursery-egg-d.webp'], 300);
+        stage.classList.add('egg-breaking');                  // 破殼圖在前景、不再搖
+        holdOn();
+        const r = await result;
+        if (r !== 'ok') return;                               // 失敗／太久：收掉，原本的錯誤照常顯示
+        // 回來了：寵物、夥伴卡的圖先解好；跟按下去至少隔 0.6 秒（原本破殼圖停 0.6 秒的節奏）
+        await Promise.all([flashReady, window.PixelDecode([reveal, document.getElementById('pet-reveal')], 1200), wait(Math.max(0, 600 - (performance.now() - t0)))]);
+        overlay.hidden = false;
+        for (const [n, ms] of RING) { overlay.style.backgroundImage = url(n); await wait(ms); }
+        overlay.style.backgroundImage = url('egg-white');
+        holdOff();                                            // 全白底下才放開：寵物、卡片、取名出來
+        stage.classList.remove('egg-breaking');
+        await wait(260);
+        for (const [n, ms] of FADE) { overlay.style.backgroundImage = url(n); await wait(ms); }
+      } finally {
+        if (eggHold) holdOff();
+        stage.classList.remove('egg-breaking');
+        overlay.hidden = true; overlay.style.backgroundImage = '';
+        running = false;
+      }
     }
     document.addEventListener('click', event => {
-      if (replay) return;
       const btn = event.target.closest?.('#hatch-button, #open-egg');
-      if (!btn || btn.disabled || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (!btn || btn.disabled || running || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       if (btn.id === 'hatch-button' && (save()?.hatched || 0) > 0) return;   // 之後的蛋：這顆鍵只是把蛋放進窩，還不會破殼
-      event.preventDefault(); event.stopImmediatePropagation();
-      if (!running) run(btn);
+      run();                                                  // 不攔點擊：nursery.js 照常收到這一下、照常送出
     }, true);
   }
 
@@ -799,8 +952,10 @@
       Promise.resolve(Repository.read()).then(r => { if (r?.data) data = r.data; }).catch(() => {}).finally(() => { pulling = false; schedule(); });
     };
     const schedule = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
+    eggRedraw = schedule;                          // 破殼等結果時先不換字（美術組｜像素介面），放開後再排一次
     function draw() {
       queued = false;
+      if (eggHold) return;
       if (!document.fonts.check(F9, '孵')) return;
       const offer = $('hatch-offer'), status = $('egg-status'), reveal = $('new-pet'), form = $('hatch-form');
       const titleT = $('hatch-title')?.textContent || '';
@@ -940,6 +1095,38 @@
     return r;
   }
   window.trialInk = ink9;
+
+  // ---------- 美術組｜像素介面：名字太長的名牌（12-21 23:30 他：保留放得下的開頭，後面接三個半形點「...」）----------
+  // 照實際像素字型量墨寬（含「...」）：放得下就原樣；放不下就從後面一個字一個字拿掉（emoji、合字算一個字），
+  // 最少留第一個完整的字。只改畫面上那一格的字：存檔、取名欄不動；完整原名放在 title、aria-label、data-full-name。
+  // measure 預設 9×9 粗體（ink9）；探索頁的 7×7 字傳自己的量法。字型還沒載好量不了 → 回傳 null，呼叫的地方等 fonts.ready 再排。
+  const graphemes = t => { try { return [...new Intl.Segmenter('zh', { granularity: 'grapheme' }).segment(t)].map(x => x.segment); } catch { return Array.from(t); } };
+  function fitName(full, max, measure = ink9) {
+    const k = measure(full);
+    if (!k) return null;
+    if (k.w <= max) return full;
+    const g = graphemes(full);
+    for (let n = g.length - 1; n >= 1; n--) {
+      const cand = g.slice(0, n).join('').trimEnd() + '...';
+      const kk = measure(cand);
+      if (kk && kk.w <= max) return cand;
+    }
+    return g[0] + '...';
+  }
+  // 顯示用：寫上（可能截短的）名字，完整原名放 title／aria-label／data-full-name；同一格再量時從 data-full-name 拿回原名
+  function showName(el, full, shown) {
+    if (!el) return;
+    if (el.textContent !== shown) el.textContent = shown;
+    if (el.dataset.fullName !== full) el.dataset.fullName = full;
+    if (el.dataset.shownName !== shown) el.dataset.shownName = shown;
+    if (el.title !== full) el.title = full;
+    if (el.getAttribute('aria-label') !== full) el.setAttribute('aria-label', full);
+  }
+  // 這一格原本的完整名字：字還是我們上次寫的 → 用記下的原名；字被遊戲換掉了（換寵物、每秒重畫）→ 用新的字
+  const fullNameOf = el => (el && el.dataset.shownName !== undefined && el.textContent === el.dataset.shownName ? el.dataset.fullName : el?.textContent) || '';
+  window.PixelFitName = fitName;
+  window.PixelShowName = showName;
+  window.PixelFullName = fullNameOf;
   const setVarIf = (el, n, v) => { if (el && el.style.getPropertyValue(n) !== v) el.style.setProperty(n, v); };
   // 一行字在寬 boxW 的框裡「墨」置中（無條件捨去，跟定案腳本一樣）：用 margin-left 擺，框本身靠左排
   function centerInk(el, boxW) {
@@ -954,7 +1141,7 @@
   const rndEven = v => { const f = Math.floor(v); return Math.abs(v - f - 0.5) < 1e-9 ? (f % 2 === 0 ? f : f + 1) : Math.round(v); };
   function snapBars() {
     const fit = () => {
-      const u = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u')) || 0;
+      const u = window.PixelUnit();
       if (!u) return;
       document.querySelectorAll('progress').forEach(pr => {
         if (pr.closest('.journal-book') || !pr.offsetWidth) return;
@@ -966,8 +1153,21 @@
     };
     let queued = false;
     const later = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; fit(); }); } };
-    new MutationObserver(later).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['value', 'max', 'hidden', 'class'] });
+    // 美術組｜像素介面（效能）：以前整頁任何 class、hidden 一變就重量全部數值條（迷宮每步都在變 → 每格強制排版）。
+    // 現在只在：數值條的 value／max 變了、有新的數值條、數值條本身大小變了（ResizeObserver，收起／展開也算）才重量。
+    const sized = new WeakSet();
+    const ro = new ResizeObserver(later);
+    const track = () => { for (const pr of document.getElementsByTagName('progress')) if (!sized.has(pr)) { sized.add(pr); ro.observe(pr); } };
+    new MutationObserver(recs => {
+      let hit = false;
+      for (const r of recs) {
+        if (r.type === 'attributes') { if (r.target.tagName === 'PROGRESS') hit = true; continue; }
+        for (const n of r.addedNodes) if (n.nodeType === 1 && (n.tagName === 'PROGRESS' || n.getElementsByTagName('progress').length)) { hit = true; break; }
+      }
+      if (hit) { track(); later(); }
+    }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['value', 'max'] });
     addEventListener('resize', later);
+    track();
     fit();
   }
 
@@ -1006,8 +1206,10 @@
         const v = ((Math.round(bx) - bx) * u).toFixed(3) + 'px ' + ((Math.round(by) - by) * u).toFixed(3) + 'px';
         if (el.style.translate !== v) el.style.translate = v;
       }
+      // 美術組｜像素介面（效能）：上面自己改的 translate 也會被觀察到 → 丟掉，不然每格會再量一次（多一次強制排版）
+      mo.takeRecords();
     };
-    new MutationObserver(recs => {
+    const mo = new MutationObserver(recs => {
       if (queued || !recs.some(r => r.target.matches?.('.home-pet, #home-yarn'))) return;
       // 保險：同一格畫面裡最多補 4 次，超過就等下一格（絕不會在微任務裡一直轉）
       if (++runs > 4) {
@@ -1016,7 +1218,8 @@
       }
       if (!resetQueued) { resetQueued = true; requestAnimationFrame(() => { resetQueued = false; runs = 0; }); }
       queued = true; queueMicrotask(fix);
-    }).observe(stage, { subtree: true, attributes: true, attributeFilter: ['style'] });
+    });
+    mo.observe(stage, { subtree: true, attributes: true, attributeFilter: ['style'] });
     addEventListener('resize', () => { queued = true; requestAnimationFrame(fix); });
   }
 
@@ -1052,12 +1255,17 @@
     const st = document.getElementById('home-status');
     if (!st || document.body.dataset.page !== 'hatch') return;
     const plate = document.querySelector('.ui-nameplate'), fb = document.getElementById('home-feedback');
+    // 名牌安全寬：數值面板名牌、對話框名牌都是 36 格寬的牌（內框 34），墨最多 28 格（左右各離金框 2 格以上）
+    const NAME_MAX = 28;
     const fix = () => {
-      const name = st.querySelector('h2')?.textContent || '';
+      const h2 = st.querySelector('h2');
+      const full = fullNameOf(h2);
+      const name = fitName(full, NAME_MAX) ?? full;
+      if (h2 && full) showName(h2, full, name);
       const k = ink9(name);
       if (k) setVarIf(st, '--nmx', String(Math.floor((20 - k.w) / 2) - k.l));
       if (plate) {
-        if (plate.textContent !== name) plate.textContent = name;
+        if (full) showName(plate, full, name); else if (plate.textContent) plate.textContent = '';
         if (k) setVarIf(plate, '--nmx', String(Math.floor((20 - k.w) / 2) - k.l));
       }
       for (const [sel, v] of [['.home-thought', '--l1'], ['.fine-print', '--l2']]) {

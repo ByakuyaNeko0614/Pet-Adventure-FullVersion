@@ -87,13 +87,13 @@
       const k = inkOf(text); if (!k) return;
       for (const [n, v] of [['--bl', String(gap - k.l)], ['--br', String(gap - k.r)]]) if (el.style.getPropertyValue(n) !== v) el.style.setProperty(n, v);
     }
-    const artW = el => { const u = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u')) || 1; return Math.round(el.getBoundingClientRect().width / u); };
+    const artW = el => { const u = (window.PixelUnit?.() || parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u')) || 1); return Math.round(el.getBoundingClientRect().width / u); };
 
     // ---------- 事件紙條：置中在 x=256、左緣對齊美術格（寬度單數時往左取整，跟定案一樣） ----------
     const fb = $('game-feedback');
     const placeFb = () => {
       inkFit(fb, 11);
-      const u = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u')) || 1;
+      const u = (window.PixelUnit?.() || parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u')) || 1);
       const w = Math.round(fb.getBoundingClientRect().width / u);
       if (w > 0) fb.style.setProperty('--fbx', String(256 - Math.ceil(w / 2)));
     };
@@ -192,9 +192,13 @@
     const FR = 1000 / 24;
     const M = window.TrialMove;
     const wait = ms => new Promise(r => setTimeout(r, ms));
-    const preload = FRAMES.map(src => { const im = new Image(); im.src = src; return im; });
     const SPIN = Array.from({ length: 27 }, (_, i) => 'web/assets/ex-spin-' + String(i).padStart(2, '0') + '.webp');
-    SPIN.forEach(src => { const im = new Image(); im.src = src; });
+    // 美術組｜像素介面（效能）：棋盒轉進來 27 張、翻開 35 張一進頁就開始解碼留著（以前只下載：冷啟動時翻開影格 63 張裡 34 張換上去時還沒好）
+    const decode = (t, max) => window.PixelDecode ? window.PixelDecode(t, max) : Promise.resolve();
+    // 疊在寵物窩上的佈告板（iframe）不播棋盒：只先下載（換到迷宮頁時就在快取裡），不在這裡解碼佔記憶體
+    const fetchOnly = list => { list.forEach(src => { const im = new Image(); im.src = src; }); return Promise.resolve(); };
+    const spinReady = /[?&]board=1\b/.test(location.search) ? fetchOnly(SPIN) : decode(SPIN, 1500);
+    const framesReady = /[?&]board=1\b/.test(location.search) ? fetchOnly(FRAMES) : decode(FRAMES, 2500);
     const spin = document.createElement('img');
     spin.className = 'ex-spin'; spin.alt = ''; spin.hidden = true; spin.setAttribute('aria-hidden', 'true');
     stage.append(spin);
@@ -250,6 +254,7 @@
     async function introSpin(skipBlack) {
       stage.classList.add('ex-intro', 'ex-spinning');
       if (!skipBlack) await wait(3 * FR);
+      await spinReady;                                   // 美術組｜像素介面（效能）：27 張都好了才開始轉（平常黑 3 格時就好了；最多 1.5 秒）
       spin.hidden = false;
       for (const src of SPIN) { spin.src = src; await wait(FR); }
       frames.src = FRAMES[0]; frames.hidden = false;
@@ -259,17 +264,18 @@
       await wait(4 * FR);
     }
 
+    let piecesReady = Promise.resolve();
     function drop() {
       const tiles = board.querySelector('.tiles:not(.ex-old-tiles)');
       if (tiles) for (const t of tiles.children) t.style.setProperty('--d', Math.floor(Math.random() * 21) * FR + 'ms');   // 每顆錯開 0～20 格
       const release = hold();
-      stage.classList.remove('ex-dropping');
-      void stage.offsetWidth;
+      // 美術組｜像素介面（效能）：已經在落的才需要「拿掉→強制重算→再加」重播；第一次落不用多算一次整個棋盤
+      if (stage.classList.contains('ex-dropping')) { stage.classList.remove('ex-dropping'); void stage.offsetWidth; }
       stage.classList.add('ex-dropping');
       // 棋子最晚第 20 格開始、8 格落定；寵物第 31 格開始落、第 39 格站穩，再等 8 格才開始走
       setTimeout(async () => {
         stage.classList.remove('ex-dropping');
-        if (stage.classList.contains('ex-intro')) await hudIn();
+        if (stage.classList.contains('ex-intro')) { await piecesReady; await hudIn(); }   // 介面的圖好了才滑進來
         busyAnim = false;
         release();
       }, 47 * FR);
@@ -287,13 +293,16 @@
         release();
       }, 900);
     }
-    function opening() {
+    async function opening() {
       busyAnim = true;
       const release = hold();
       stage.classList.add('ex-opening');
       frames.hidden = false;
       let i = 0;
       frames.src = FRAMES[0];
+      // 美術組｜像素介面（效能）：翻開影格都解好、棋子和介面的圖也開始解，才翻（停在第一格等，不跳格；最多 2.5 秒）
+      piecesReady = decode([board, ...hudItems()], 2500);
+      await framesReady;
       const timer = setInterval(() => {
         i += 1;
         if (i < FRAMES.length) { frames.src = FRAMES[i]; return; }
@@ -322,7 +331,7 @@
         const prev = marker.dataset.exFace || '-1';
         marker.dataset.exFace = face;
         const F = face !== prev ? 4 : 0, S = 10, n = F + S;
-        const u = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u')) || 2;
+        const u = (window.PixelUnit?.() || parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u')) || 2);
         const dpr = window.devicePixelRatio || 1, snap = (v) => Math.round(v * dpr) / dpr;
         // 用兩格真正的中心算位移（棋盤有透視和中間折線，explore.js 的百分比會讓寵物一開始就橫跳一下）
         marker.dataset.exFrom = marker.dataset.exCell ?? '';
@@ -518,7 +527,11 @@
       const name = runPet?.querySelector('h2')?.textContent;
       const av = runPet?.querySelector('.avatar');
       const species = av ? (['fox', 'cat', 'rabbit', 'dragon'].find(s => av.classList.contains(s)) || 'fox') : null;
-      if (name && runPet.querySelector('.pet-profile')) setText($('ex-pet-name'), name);
+      // 美術組｜像素介面：名牌最寬 66 格（左右框各 7，字距尾巴和小數再留 4）→ 7×7 字墨最多 48 格；放不下保留開頭接「...」，原名放 title／aria-label
+      if (name && runPet.querySelector('.pet-profile')) {
+        const shown = window.PixelFitName?.(name, 48, inkOf) ?? name;
+        if (window.PixelShowName) window.PixelShowName($('ex-pet-name'), name, shown); else setText($('ex-pet-name'), name);
+      }
       if (species) setData($('ex-portrait'), 'species', species);
       // 狀況牌（v8：三行）引導點／攜帶・送達／委託・進度
       const cargo = $('trail-cargo');
@@ -562,6 +575,11 @@
       syncInk();
     }
 
+    // 美術組｜像素介面（效能）：量過的寬度記住（字、畫面大小沒變就不再量）
+    const PU = () => window.PixelUnit?.() || 1;
+    let ctlKeyLast = null, ctlUnitLast = 0;
+    const artWCache = new WeakMap();
+    const artWOnce = (el, key) => { const k = key + '|' + PU() + '|' + (document.fonts?.status || ''); const c = artWCache.get(el); if (c && c.k === k) return c.w; const w = artW(el); if (w) artWCache.set(el, { k, w }); return w; };
     // 牌子左右照字的墨留白、置中的東西落在整格（定案：寬度單數時往左取整）
     function syncInk() {
       const sum = stage.querySelector('.ex-process > summary');
@@ -569,7 +587,7 @@
       for (const el of [$('ex-speed'), $('run-status'), stage.querySelector('.header-status .wallet'), ...stage.querySelectorAll('#run-items button.danger, #lantern-trail button, .ex-skill-ghost button')]) inkFit(el, 5);
       const sc = $('step-count'); inkFit(sc, 5, sc && '第 ' + sc.textContent);
       const nm = $('ex-pet-name');
-      if (nm && nm.textContent.trim()) { inkFit(nm, 7); const w = artW(nm); if (w) setVar(nm, '--nx', String(Math.floor((66 - w) / 2))); }
+      if (nm && nm.textContent.trim()) { inkFit(nm, 7); const w = artWOnce(nm, nm.textContent); if (w) setVar(nm, '--nx', String(Math.floor((66 - w) / 2))); }
       // 狀況牌：最長那行的墨離右框 7
       const st = stage.querySelector('.ex-status');
       if (st) {
@@ -582,7 +600,9 @@
         if (cw) setVar(st, '--br', String(7 - (cw - ir)));
       }
       const ctl = stage.querySelector('.game-toolbar .ex-controls');
-      if (ctl && ctl.offsetParent) {
+      // 美術組｜像素介面（效能）：按鍵列的字、顯示的按鍵、畫面狀態都沒變就不再量（以前迷宮每走一步都量兩次＝兩次強制排版）
+      const ctlKey = ctl && [ctl.textContent, ...[...ctl.querySelectorAll('*')].map(e => (e.hidden ? 'h' : '') + e.className), stage.className, document.body.className].join('|');
+      if (ctl && (ctlKey !== ctlKeyLast || PU() !== ctlUnitLast) && (ctlKeyLast = ctlKey, ctlUnitLast = PU(), ctl.offsetParent)) {
         const w = artW(ctl);
         if (w) {
           const x0 = 256 - Math.ceil(w / 2);
@@ -612,12 +632,16 @@
       setData(card, 'species', sp);
       const m2 = opt.textContent.match(/^\S+\s(.+?)\s·\sLv\.\s(\d+)/);
       const nm = $('db-name');
-      const key = opt.value + '|' + opt.textContent;
+      const key = opt.value + '|' + opt.textContent + '|' + (document.fonts?.status || '');
       if (nm.dataset.key !== key) {
         nm.dataset.key = key;
-        let shown = m2 ? m2[1] : opt.textContent;
-        if (shown.length > 4) shown = shown.slice(0, 3) + '...';
+        const full = m2 ? m2[1] : opt.textContent;
         const lv = document.createElement('small'); lv.textContent = 'Lv.' + (m2 ? m2[2] : '1');
+        // 美術組｜像素介面：卡內墨 2–115（114 格）放「名字＋空 6＋等級」→ 名字照實際字寬量，放不下保留開頭接「...」
+        const lk = ink9(lv.textContent);
+        let shown = lk ? window.PixelFitName?.(full, 114 - 6 - lk.w, ink9) : null;
+        if (shown == null) shown = full.length > 4 ? full.slice(0, 3) + '...' : full;   // 字型還沒好：先用舊做法，fonts.ready 會再排一次
+        nm.title = full; nm.setAttribute('aria-label', full + ' ' + lv.textContent);
         nm.replaceChildren(shown, lv);
         const ab = $('db-ability');
         const [an, at] = ABILITY[sp] || ABILITY.fox;
@@ -664,7 +688,8 @@
     if (overlay) {
       stage.classList.add('db-gone');
       addEventListener('message', event => { if (event.source === parent && event.data?.type === 'db-open') boardIn(); });
-      waitFor(() => canStart() && depShown(), 8000).then(() => parent.postMessage({ type: 'db-ready', ok: canStart() && depShown() }, '*'));
+      // 美術組｜像素介面（效能）：佈告板藏著時圖不會解碼 → 回報「好了」之前先把佈告板的圖解好（最多 2.5 秒），按下去滑進來第一格就是完整的
+      waitFor(() => canStart() && depShown(), 8000).then(() => decode([$('ex-departure')], 2500)).then(() => parent.postMessage({ type: 'db-ready', ok: canStart() && depShown() }, '*'));
     } else if (resume) {
       // 中途退出又回來（12-21 他：「只要中途退出棋局，下次登入一樣要做打開掉落的動畫，掉至上一次的紀錄」）：
       // 全黑 → 棋盒轉進來 → 翻開 → 棋子和寵物掉回上次的位置 → 介面滑進來；explore.js 照樣停在「按空白鍵繼續」

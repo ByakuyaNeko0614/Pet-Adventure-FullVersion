@@ -16,7 +16,7 @@
   const SP = 210, PW = 211, PH = 310, YC = 145, LIFT = 17, F = 60;
   const SHIFT = 97;   // 合起來那本的中心到書背的距離（定案腳本 shift0，量定案影格得到）
   const ease = t => 0.5 - 0.5 * Math.cos(Math.PI * t);
-  const unit = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u')) || 2;
+  const unit = () => window.PixelUnit?.() || parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u')) || 2;   // 美術組｜像素介面（效能）：用記住的 --u，不每次讀樣式
   const flipAt = i => { const th = Math.PI * ease(i / 12); return { c: Math.cos(th), g: 0.10 * Math.sin(th) }; };
   // 定案腳本是 Python 的 round()：剛好 .5 時取偶數（第 6 格 52.5 → 52），JS 的 Math.round 會變 53，所以自己照做
   const rnd = v => { const f = Math.floor(v); return Math.abs(v - f - 0.5) < 1e-9 ? (f % 2 === 0 ? f : f + 1) : Math.round(v); };
@@ -146,6 +146,7 @@
   }
   { const c = $('pet-count'); if (c) new MutationObserver(fitCount).observe(c, { childList: true, characterData: true, subtree: true }); }
   document.fonts?.ready.then(() => { fitCount(); fitNames(); });
+  document.fonts?.ready.then(() => tagList());   // 美術組｜像素介面：字型好了再量一次名字長度
 
   // 名字太長：照片寬只放得下 3 個字，後面補 ...
   function shortName(name, max) { return [...name].length > max ? [...name].slice(0, max - 1).join('') + '...' : name; }
@@ -159,7 +160,9 @@
       if (label) {
         const full = label.dataset.full || label.textContent;
         if (label.dataset.full !== full) label.dataset.full = full;
-        const shown = shortName(full, 3);
+        // 美術組｜像素介面：照片名字框 33 格寬 → 照實際字寬量，放不下保留開頭接「...」（字型還沒好先用 3 個字的舊做法）
+        const shown = window.PixelFitName?.(full, 33) ?? shortName(full, 3);
+        if (label.getAttribute('aria-label') !== full) label.setAttribute('aria-label', full);
         if (label.textContent !== shown) label.textContent = shown;
         if (btn.title !== full) btn.title = full;
       }
