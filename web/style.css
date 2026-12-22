@@ -1689,12 +1689,13 @@ body.account-locked .menu-start { display: none; }
   font: inherit; letter-spacing: var(--u); color: #2e1c18; min-height: 0;
 }
 /* 帳號、密碼欄：欄位底圖用 ::before 畫在輸入框後面 */
+/* 美術組｜像素介面：登入表單置中——帳號底圖頂到登入鍵底（83 格）在面板 y174–326 裡上下各空 35 格，整組往下 21 格（底圖、輸入框、登入鍵同步，登入／建立帳號共用） */
 .menu-stage .account-gate::before, .menu-stage .account-gate::after {
   content: ''; position: absolute; width: calc(151 * var(--u)); height: calc(22 * var(--u));
   left: calc(41 * var(--u)); background: 0 0 / 100% 100% no-repeat;
 }
-.menu-stage .account-gate::before { top: calc(188 * var(--u)); background-image: url('assets/menu-field-account.webp'); }
-.menu-stage .account-gate::after  { top: calc(219 * var(--u)); background-image: url('assets/menu-field-password.webp'); }
+.menu-stage .account-gate::before { top: calc(209 * var(--u)); background-image: url('assets/menu-field-account.webp'); }
+.menu-stage .account-gate::after  { top: calc(240 * var(--u)); background-image: url('assets/menu-field-password.webp'); }
 .menu-stage .account-gate:has(#account-form[hidden])::before,
 .menu-stage .account-gate:has(#account-form[hidden])::after { display: none; }
 .menu-stage #account-username, .menu-stage #account-password {
@@ -1702,10 +1703,10 @@ body.account-locked .menu-start { display: none; }
   padding: 0 calc(3 * var(--u)); background: transparent; outline: none;
   font-size: calc(10 * var(--u)); line-height: calc(14 * var(--u));
 }
-.menu-stage #account-username { top: calc(192 * var(--u)); }
-.menu-stage #account-password { top: calc(223 * var(--u)); }
+.menu-stage #account-username { top: calc(213 * var(--u)); }
+.menu-stage #account-password { top: calc(244 * var(--u)); }
 .menu-stage #account-submit {
-  left: calc(79 * var(--u)); top: calc(250 * var(--u)); width: calc(75 * var(--u)); height: calc(20 * var(--u));
+  left: calc(79 * var(--u)); top: calc(271 * var(--u)); width: calc(75 * var(--u)); height: calc(20 * var(--u));
   background: url('assets/menu-login.webp') 0 0 / 100% 100%; font-size: 0; color: transparent; cursor: pointer;
 }
 .menu-stage #account-mode {
