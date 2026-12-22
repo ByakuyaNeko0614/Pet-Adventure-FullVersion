@@ -15,7 +15,7 @@
 */
 
 var PagesBridge = (() => {
-  // ⚠ 部署設定：目前是 Demo 的部署網址，部署你自己的 Apps Script 後換成新的 /exec 網址
+  // 部署設定：Hardy 的 Apps Script 網頁應用程式 /exec 網址。更新程式請用「管理部署作業 → 新版本」，網址就不會變
     const deployment = 'https://script.google.com/macros/s/AKfycbz6Z89_zehC1FL1PTEalmJlu636xrJ-b8zokf7KbCemKu3Tp3y2K5O7q738_bNWCKM/exec';
   const protocol = 'pet-adventure-v1';
   const pending = new Map();

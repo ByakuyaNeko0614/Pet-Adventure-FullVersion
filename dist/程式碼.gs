@@ -81,7 +81,11 @@ function initializeGame() {
 
 
 'use strict';
-
+/*
+What does rule.js do?
+  def shared game constants, static data (species, items, difficulties, missions),
+  core formulas (hatching, leveling, training odds, recovery), and deterministic rand num generator utilities.
+*/
 var Rules = (() => {
   const columns = 18;
   const rows = 8;
@@ -274,245 +278,304 @@ var Rules = (() => {
     moods, difficulties, expeditionAbility, items, directions, terrain, own, clamp, seeded, pick, petName, hatch, expNeeded, gainExp };
 })();
 
-
 'use strict';
+/*
+What does maze.js do?
+  1. find neighbors cells
+  2. calculate the dist
+  3. generate the maze
+  4. calculate the cost at every steps
 
+neighbors(map, po):
+Even through the maze looks like an 18*8 2D grid, map.cells stores all 144 tiles in a single flat 1D arr (row 0 is 0...17, row 1 is 18...35, etc.):
+  1. x = po % size gives the col (0...17)
+  2. y = Math.floor(po/size) gives the row (0...7)
+  3. Moving up substracts one full row (po-size), down adds one full row (po+size), right adds 1, and left substracts 1
+  4. Each if guard stops u from wrapping off the map edge, and .filter(next => cells[next.position]!=="wall") removes impassable walls
+
+  bfs(map, start) vs dijkstra(map, target, enterCost, excluded):
+  bfs(Bredth-First-Search) counts unweighted steps -- every walkable tile costs 1, ignoring
+  swamp/forest penalties. It expands layer by layer from start using a FIFO queue and
+  return dist[] (minimum steps from start to every tile). Used for connectivity checks, placing
+  distant exits/chests, and computing the shortest step benchmark.
+
+  dijkstra(Reverse Weighted Shortest Path) accounts for different terrain costs (enterCost).
+    1. Why it runs backwards from target: In this game, you pay the cost of the tile you
+    step into (enterCost(curr)). Starting at target with cost 0, once we settle the cheapest
+    cell curr (distance best), any neighbor next heading toward target via curr must pay
+    enterCost(curr) to step into curr, so its total cost is through = best + enterCost(curr).
+
+    2. Running this once from target gives u an arr dist[] where dist[anyCell] is the minimum
+    weighted cost from anyCell to target.
+
+    3. "excluded" lets callers optionally forbid passing through one specific tile (default-1, meaning
+    no tile excluded).
+
+    generate(seed, difficulty): 5 Stage Procedural Maze Pipeline
+      1. Seeded terrain roll: Creates a deterministic PRNG(Rules.seeded), then fills all 144 cells with
+      "wall", "swamp", "forest" or "ground" based on the difficulty's probability thresholds.
+      Same seed + difficulty always reproduces the exact same map.
+
+      2. Guaranteed solvable backbone: Picks start in the top-left 3 tiles (0...2) and main exit "treasure"
+      in the bottom-right 3 tiles (141...143). The while loop walks only right or down from "start" to
+      "treasure", clearing any "wall" along the way to "ground" (Plus softening 70% of terrain on "easy").
+      Then bfs verifies "treasure" is reachable
+
+      3. Second far exit: Find all reachable tiles at least "config.minExit" steps from "start" ("eligible"),
+      prefers outer-border tiles ("boundary" -> "edge"), sorts them farthest-first from "treasure"
+      (fromExit[b]-fromExit[a]), and marks both exits as "exit".
+
+      4. Chesting & spring placement
+        i. "open" collects all reachable non-exit tiles at least 3 steps from "start".
+
+        ii. "place(pool, kind, count)" randomly drows "count" tiles without replacement ("splice" removes
+        each chosen tile so nothing gets overwritten)
+
+        iii. On "easy" (cargoCost==0), springs and chests are placed anywhere in "open".
+
+        iv. On "normal" / "hard" / "expert" (cargoCost>0), chests are pushed into "remote" tiles (far 
+        from "start" AND far from every exit), and springs are placed in midfield tiles along the 
+        middle stretch to create a risk/recovery loop.
+
+        v. Shortest round-trip metric: For every "chest" tile, computes [(start -> chest) + min(chest -> 
+        any exit)] and takes the min across all chests as "shortest" (used by the Courier mission)
+      
+      cost(): to be continued...
+
+      stepCost(): to be continued...
+*/
 var Maze = (() => {
-  function neighbors(map, position) {
-    const { size, cells } = map;
-    const x = position % size;
-    const y = Math.floor(position / size);
-    const adjacent = [];
-    if (y > 0) adjacent.push({ direction: 'up', position: position - size });
-    if (x < size - 1) adjacent.push({ direction: 'right', position: position + 1 });
-    if (position + size < cells.length) adjacent.push({ direction: 'down', position: position + size });
-    if (x > 0) adjacent.push({ direction: 'left', position: position - 1 });
-    return adjacent.filter(next => cells[next.position] !== 'wall');
+  function neighbors(map, po){ // find the neighbors of the curr cell
+    const {size, cells} = map; // size: the width of the maze, cells: the arr of cells in the maze
+    const x = po % size; // 0~size-1
+    const y = Math.floor(po/size); // 0~rows-1
+    const adjacent =[]; // the adjacent cells (nighbors of current cell)
+    if(y>0) adjacent.push({direction: "up", position: po-size}); // Up
+    if(x<size-1) adjacent.push({direction: "right", position: po+1}); //Right
+    if(po+size<cells.length) adjacent.push({direction: "down", position: po+size}); //Down
+    if(x>0) adjacent.push({direction: "left", position: po-1}); //Left
+    return adjacent.filter(next => cells[next.position] !== "wall"); // filter the walls
   }
 
-  // 從起點逐層搜尋。每格走一步，結果用來比較距離與檢查連通性。
-  function bfs(map, start) {
-    const distances = Array(map.cells.length).fill(Infinity);
-    const queue = [start];
-    distances[start] = 0;
-    for (let index = 0; index < queue.length; index++) {
-      const current = queue[index];
-      for (const next of neighbors(map, current)) {
-        if (distances[next.position] !== Infinity) continue;
-        distances[next.position] = distances[current] + 1;
-        queue.push(next.position);
+  function bfs(map, start){ // find the shortest path from start to all other cells in the maze
+    const dist = Array(map.cells.length).fill(Infinity); // the dist from start to each cell
+    const queue = [start]; // the queue for bfs
+    dist[start] = 0; //the dist from start to start is 0
+    for(let i = 0; i < queue.length; i++){ // for each cell in the queue
+      const curr = queue[i]; // the curr cell
+      for(const next of neighbors(map, curr)){ // for each neighbor of the curr cell
+        if(dist[next.position]!==Infinity) continue; // if the next cell has been visited, skip it
+        dist[next.position] = dist[curr]+1; // the dist from start to next cell is the dist from start to curr cell+1
+        queue.push(next.position); //add the next cell to the queue
       }
     }
-    return distances;
+    return dist; // return the dist from start to all other cells
   }
-
-  // 從目的地反向算路徑。前一格必須付出進入目前格子的地形成本。
-  function dijkstra(map, target, enterCost, excluded = -1) {
-    const distances = Array(map.cells.length).fill(Infinity);
-    const settled = new Set();
-    distances[target] = 0;
-    for (let step = 0; step < map.cells.length; step++) {
-      let current = -1;
-      let best = Infinity;
-      for (let index = 0; index < distances.length; index++) {
-        if (distances[index] < best && !settled.has(index)) {
-          current = index;
-          best = distances[index];
+  
+  function dijkstra(map, target, enterCost, excluded=-1){ // find the shortest path from target to all other cells in the maze, but exclude the excluded cell
+    const dist = Array(map.cells.length).fill(Infinity); // the dist from target to each cell
+    const settled = new Set(); // the set of cells that have been visited
+    dist[target] = 0; // the dist from target to target is 0
+    for(let i = 0; i < map.cells.length; i++){ //for each cell in the maze
+      let curr = -1; // the curr cell
+      let best = Infinity; // the best dist from target to curr cell
+      for(let j = 0; j < dist.length; j++){ // for each cell in the maze
+        if(dist[j]<best && !settled.has(j)){ // if the dist from target to j is less than best and j has not been visited
+          curr = j; // set curr to j
+          best = dist[j]; // set best to dist from target to j
         }
-      }
-      if (current < 0) break;
-      settled.add(current);
-      const through = best + enterCost(current);
-      for (const next of neighbors(map, current)) {
-        if (next.position === excluded || settled.has(next.position)) continue;
-        if (through < distances[next.position]) distances[next.position] = through;
+      } 
+      if(curr<0) break; // if curr is -1, break the loop
+      settled.add(curr); // add curr to the set of visited cells
+      const through = best + enterCost(curr); // the dist from target to curr cell + the cost to enter curr cell
+      for(const next of neighbors(map, curr)){ // for each neighbor of the curr cell
+        if(next.position === excluded || settled.has(next.position)) continue; // if the next cell is the excluded cell or has been visited, skip it
+        if(through < dist[next.position]) dist[next.position] = through; // if the dist from target to next cell is greater than through, set it to through
       }
     }
-    return distances;
+    return dist; // return the dist from target to all other cells
   }
 
-  function generate(seed, difficulty) {
-    if (!Rules.own(Rules.difficulties, difficulty)) throw new Error('無效的難度。');
-    const size = Rules.columns;
-    const rows = Rules.rows;
-    const config = Rules.difficulties[difficulty];
-    const random = Rules.seeded('map', seed, difficulty);
-    const cells = Array.from({ length: size * rows }, () => {
-      const roll = random();
-      if (roll < config.walls) return 'wall';
-      if (roll < config.walls + config.swamp) return 'swamp';
-      if (roll < config.walls + config.swamp + config.forest) return 'forest';
-      return 'ground';
+  // maze generation algorithm
+  function generate(seed, difficulty){ // generate a maze with the given seed and difficulty
+    if(!Rules.own(Rules.difficulties, difficulty)) throw new Error("Invalid difficulty."); // if the difficulty is not valid, throw an error
+    const size = Rules.columns; // the width of the maze
+    const rows = Rules.rows; // the height of the maze
+    const config = Rules.difficulties[difficulty]; // get the config for the given difficulty
+    const random = Rules.seeded("map", seed, difficulty); // create a seeded random number generator
+    const cells = Array.from({length: size*rows}, () => {
+      const roll = random(); // get a random num between 0 and 1
+      if(roll < config.walls) return "wall"; // if the roll is < wall prob, return a wall
+      if(roll < config.walls + config.swamp) return "swamp" // if the roll < wall prob + swamp prob, return a swamp
+      if(roll < config.walls + config.swamp + config.forest) return "forest"; // if the roll < wall prob + swamp prob + forest prob, return a forest
+      return "ground"; // else, return a ground
     });
-    const start = Math.floor(random() * 3);
-    const treasure = cells.length - 1 - Math.floor(random() * 3);
-    const map = { seed, difficulty, size, start, treasure, cells };
 
-    // 先打通起點到東南角主出口的路，再保留種子決定的岔路與地形。
+    const start = Math.floor(random()*3); // get a random start po between 0 and 2
+    const treasure = cells.length-1-Math.floor(random()*3); // get a random treasure po between cells.length-1 and cells.length-3
+    const map = {seed, difficulty, size, start, treasure, cells}; // create a map object with the given seed, difficulty, size, start po, treasure po, and cells
+
+    // first, open up a path from start to the main exit in the southeast corner
+    // then, retain the forks and terrains determined by the seed
     let x = start;
     let y = 0;
-    const endX = treasure % size;
-    while (x < endX || y < rows - 1) {
-      if (y === rows - 1 || (x < endX && random() < .5)) x++;
-      else y++;
-      const index = y * size + x;
-      if (cells[index] === 'wall' || (difficulty === 'easy' && random() < .70)) cells[index] = 'ground';
+    const endX = treasure % size; // get the x po of the treasure
+    while(x<endX||y<rows-1){ // while the x po of the curr cell is less than the x po of the treasure or the y po of the curr cell is less than the y po of the treasure
+      if(y==rows-1||(x<endX&&random()<0.5)){ // if the y po of the curr cell is equal to the y po of the treasure or the x po of the curr cell is less than the x po of the treasure and a random num <0.5
+        x++; // move right
+      }else y++; // else, move down
+      const index = y*size+x; // get the index of the curr cell
+      if(cells[index]=="wall"||difficulty=="easy"&&random()<0.7) cells[index]="ground"; // if the curr cell is a wall or the difficulty is easy and a random num <0.7, set the curr cell to ground
     }
-    cells[map.start] = 'start';
-    cells[map.treasure] = 'treasure';
-    const distances = bfs(map, map.start);
-    if (!Number.isFinite(distances[map.treasure])) throw new Error('迷宮連通性驗證失敗。');
+    cells[map.start]="start"; // set the start cell to start
+    cells[map.treasure]="treasure"; // set the treasure cell to treasure
+    const dist = bfs(map, map.start); // get the dist from start to all other cells in the maze
+    if(!Number.isFinite(dist[map.treasure])) throw new Error("No valid path from start to treasure.") // if the dist from start to treasure is not finite, throw an error
+    const boundary = index => index <size || index >= size*(rows-1) || index%size==0 || index%size==size-1; // the boundary of the maze is the first row, last row, first col, and last col
+    const exits = [treasure]; // the exits of the maze is the treasure cell
+    // keep two exits of the maze, then distribute treasures and springs
+    const eligible = cells.flatMap((_, index) => 
+    index!==treasure&&Number.isFinite(dist[index])&&dist[index]>=config.minExit? [index]:[]); // get the eligible cells for exits, treasures, and springs
+    const edge = eligible.filter(boundary); // get the eligible cells that are on the boundary of the maze
+    const fromExit = bfs(map, treasure); // get the dist from treasure to all other cells in the maze
+    const candidates = edge.length? edge: eligible; // if there are eligible cells on the boundary, use them as candidates, else use all eligible cells as candidates
+    candidates.sort((a, b) => fromExit[b]-fromExit[a]||a-b); // sort the candidates by dist from treasure to each cell, then by index
+    if(candidates.length) exits.push(candidates[0]); // if there are candidates, add the first candidate to the exits
+    for(const exit of exits) cells[exit]="exit"; // set the exit cells to exit
 
-    const boundary = index => index < size || index >= size * (rows - 1) ||
-      index % size === 0 || index % size === size - 1;
-    const exits = [treasure];
-    // 先保留兩個遠距出口，再分配寶箱與恢復泉。
-    const eligible = cells.flatMap((_, index) =>
-      index !== treasure && Number.isFinite(distances[index]) && distances[index] >= config.minExit
-        ? [index] : []);
-    const edge = eligible.filter(boundary);
-    const fromExit = bfs(map, treasure);
-    const candidates = edge.length ? edge : eligible;
-    candidates.sort((a, b) => fromExit[b] - fromExit[a] || a - b);
-    if (candidates.length) exits.push(candidates[0]);
-    for (const exit of exits) cells[exit] = 'exit';
-
-    const open = cells.map((_, index) => index).filter(index =>
-      !exits.includes(index) && distances[index] >= 3 && Number.isFinite(distances[index]));
-    const place = (pool, kind, count) => {
-      for (let number = 0; number < count && pool.length; number++) {
-        const index = Math.floor(random() * pool.length);
-        cells[pool.splice(index, 1)[0]] = kind;
+    const open = cells.map((_, index) => index).filter(index => !exits.includes(index)&&dist[index]>=3&&Number.isFinite(dist[index])); // get the open cells that are not exits, have a dist from start >=3, and have a finite dist from start
+    const place = (spring, kind, count) => { // place a spring of the given kind in the maze, with the given count
+      for(let i = 0; i < count && spring.length; i++){ // for each spring to be placed, while there are still open cells
+        const index = Math.floor(random()*spring.length); // get a random index from the open cells
+        cells[spring.splice(index, 1)[0]] = kind; // set the cell at the random index to the given count, and remove it from the open cells
       }
     };
-    if (config.cargoCost) {
-      const fields = exits.map(exit => bfs(map, exit));
-      const remote = open.filter(index => distances[index] >= config.minChest &&
-        fields.every(field => field[index] >= config.chestFromExit));
-      place(remote.length >= config.chests ? remote : open, 'chest', config.chests);
-      // 將少量恢復泉放在遠離起點、靠近主要探索路徑的中段格子。
-      const remaining = open.filter(index => cells[index] !== 'chest');
-      const midfield = remaining.filter(index => distances[index] >= config.minChest - 2 &&
-        fields.every(field => field[index] >= 3));
-      place(midfield.length >= config.springs ? midfield : remaining, 'spring', config.springs);
-    } else {
-      place(open, 'spring', config.springs);
-      place(open, 'chest', config.chests);
+
+    if(config.cargoCost){ // if the config has a cargo cost, place the cargo in the maze
+      const fields = exits.map(exit => bfs(map, exit)); // get the dist from each exit to all other cells in the maze
+      const remote = open.filter(index => dist[index]>=config.minChest&&fields.every(field => field[index]>=config.chestFromExit)); // get the open cells that are far enough from all exits
+      place(remote.length >= config.chests? remote: open, "chest", config.chests); // if there are enough remote cells, place the chests in the remote cells, else place them in the open cells
+      // place a few springs in mid-stage cells, away from the starting point but close to the exploration path, to encourage players to explore the maze
+      const remaining = open.filter(index => cells[index]!=="chest"); // get the remaining open cells that are not chests
+      const midfield = remaining.filter(index => dist[index]>=config.minChest-2&&fields.every(field => field[index]>=3)); // get the remaining open cells that are far enough from all exits and have a dist from start >= config.minChest-2
+      place(midfield.length >= config.springs? midfield: remaining, "spring", config.springs);
+    }else{
+      place(open, "spring", config.springs) // if there is no cargo cost, place the springs in the open cells
+      place(open, "chest", config.chests) // place the chests in the open cells
     }
-
-    const exitFields = exits.map(exit => bfs(map, exit));
-    const shortest = Math.min(...cells.map((cell, index) => cell === 'chest'
-      ? distances[index] + Math.min(...exitFields.map(field => field[index])) : Infinity));
-    return { ...map, exits, shortest };
+    const exitfields = exits.map(exit => bfs(map, exit)) // get the dist from each exit to all other cells in the maze
+    const shortest = Math.min(...cells.map((cell, index) => cell =="chest"? dist[index]+Math.min(...exitfields.map(field => field[index])):Infinity)); // get the shortest dist from start to a chest and then to an exit
+    return {...map, exits, shortest}; // return the map with the exits and shortest dist
   }
-
-  function cost(map, position, carried = 0) {
-    const difficulty = Rules.difficulties[map.difficulty];
-    const terrain = map.cells[position];
-    return { stamina: (terrain === 'swamp' ? difficulty.swampCost : difficulty.groundCost) + carried * difficulty.cargoCost,
-      courage: terrain === 'forest' ? difficulty.forestCost : 0 };
+  function cost(map, po, carried=0){ // get the cost of moving from the current cell to the next cell, with the given carried cargo
+    const difficulty = Rules.difficulties[map.difficulty]; // get the difficulty of the maze
+    const terrain = map.cells[po]; // get the terrain of the current cell
+    return {
+      //
+      stamina: (terrain=="swamp"? difficulty.swampCost: difficulty.groundCost) + carried*difficulty.cargoCost,
+      courage: (terrain=="forest"? difficulty.forestCost: 0) }; 
   }
-
-  function stepCost(state, position, map = state.map) {
+  function stepCost(state, po, map = state.map){
     const carried = state.cargo?.count || 0;
-    const need = cost(map, position, carried);
+    const need = cost(map, po, carried);
     const ability = Rules.expeditionAbility(state.ticket);
-    if (!ability?.terrain || ability.terrain !== map.cells[position] || (ability.emptyOnly && carried)) return need;
-
-    const cargoCost = carried * Rules.difficulties[map.difficulty].cargoCost;
-    const load = ability.resource === 'stamina' ? cargoCost : 0;
-    const base = need[ability.resource] - load;
-    const saving = ability.saving ?? Math.min(base - 1, Math.ceil(base * ability.fraction));
-    return { ...need, [ability.resource]: base - saving + load, ability: ability.name };
+    if(!ability?.terrain || ability.terrain !== map.cells[po] || ability.emptyOnly && carried) return need;
+    const cargoCost = carried*Rules.difficulties[map.difficulty].cargoCost;
+    const load = ability.resource=="stamina"? cargoCost: 0;
+    const base = need[ability.resource]-load;
+    const saving = ability.saving ?? Math.min(base-1, Math.ceil(base*ability.fraction));
+    return { ...need, [ability.resource]: base-saving+load, ability: ability.name };
   }
-
   return { neighbors, bfs, dijkstra, generate, cost, stepCost };
 })();
 
-
 'use strict';
 
-var Decision = (() => {
-  function nextMood(state, entered) {
-    if (entered === 'spring') return { key: 'normal', remaining: 3 };
-    if (entered === 'chest') return { key: 'curious', remaining: 4 };
-    if (state.mood.remaining > 1) return { ...state.mood, remaining: state.mood.remaining - 1 };
+var Decision = (() => { // uses an Immediately Invoked Function Expression(IIFE) to create a private scope for the decision module
+  function nextMood(state, entered) { // computes the pet's next mood based on the curr state and the entered tile type
+    if (entered === 'spring') return { key: 'normal', remaining: 3 }; // entering a spring resets the mood to 'normal' for 3 steps
+    if (entered === 'chest') return { key: 'curious', remaining: 4 }; // opening a chest switches the mood to 'curious' for 4 steps
+    if (state.mood.remaining > 1) return { ...state.mood, remaining: state.mood.remaining - 1 }; // if more than 1 step remains on the curr mood, keeps it and decrements 'remaining' by 1
 
-    const pet = state.ticket.pet;
-    const type = Rules.personalities[pet.personality];
-    const random = Rules.seeded('mood', state.ticket.decisionSeed, state.steps);
-    const duration = 3 + Math.floor(random() * 3);
-    const threats = Maze.neighbors(state.map, state.position).filter(next => dangerous(state, next.position)).length;
-    const roll = random();
-    let key = 'normal';
-    if (state.stamina / pet.maxStamina <= .38) key = 'tired';
-    else if (threats && roll < type.threat + (state.courage / pet.maxCourage < .4 ? .18 : 0)) key = 'nervous';
-    else if (pet.personality === 'impatient' && roll < .23) key = 'impulsive';
-    else if (roll < .12 + type.curiosity * .25 + pet.traits.curiosity * .12) key = 'curious';
-    return { key, remaining: duration };
+    const pet = state.ticket.pet; // retrieves the active pet data object from the expedition ticket
+    const type = Rules.personalities[pet.personality]; // looks up the rule profile (curiousity, etc.) for the pet's personality
+    const random = Rules.seeded('mood', state.ticket.decisionSeed, state.steps); // create a deterministic seeded RNG using 'mood', the decision seed, and curr step count
+    const duration = 3 + Math.floor(random() * 3); // randomly picks a new mood duration between 3 and 5 steps
+    const threats = Maze.neighbors(state.map, state.position).filter(next => dangerous(state, next.position)).length; // counts how many adjacent tiles around the curr po are dangerous terrain
+    const roll = random(); // rolls a random float in [0, 1) to determine the mood transition
+    let key = 'normal'; // defaults the new mood key to 'normal'
+    if (state.stamina / pet.maxStamina <= .38) key = 'tired'; // switches to 'tired' if stamina <= 38% max stamina
+    else if (threats && roll < type.threat + (state.courage / pet.maxCourage < .4 ? .18 : 0)) key = 'nervous'; // switches to 'nervous' if threats are adjacent and roll is below the threat threshold (+0.18 bonus when courage is under 40%)
+    else if (pet.personality === 'impatient' && roll < .23) key = 'impulsive'; // switches to 'impulsive' for impatient pets when roll < 0.23
+    else if (roll < .12 + type.curiosity * .25 + pet.traits.curiosity * .12) key = 'curious'; // switches to 'curious' if roll falls below the combined base, personality, and indiviual trait curiousity threshold
+    return { key, remaining: duration }; // returns the newly selected mood key and duration
   }
 
+  // returns true if the cell at po is 'forest' or 'swamp'
   function dangerous(state, position) {
     return ['forest', 'swamp'].includes(state.map.cells[position]);
   }
 
-  function safety(state, position) {
-    const need = Maze.stepCost(state, position);
-    const cell = state.map.cells[position];
-    const restores = cell === 'spring' && !state.claimed.has(position);
-    const delivers = cell === 'exit' && state.cargo;
+  function safety(state, position) { // checks if stepping into po is safe; returns ' ' if safe, or a shortage message otherwise
+    const need = Maze.stepCost(state, position); // calculates the stamina and courage req to enter po
+    const cell = state.map.cells[position]; // reads the cell type at po
+    const restores = cell === 'spring' && !state.claimed.has(position); // checks whether the cell is an unclaimed spring
+    const delivers = cell === 'exit' && state.cargo; // checks whether the cell is an exit while the pet is carrying cargo
     if (need.stamina > state.stamina || (need.stamina === state.stamina && !restores && !delivers)) {
       return '體力不足';
+      // returns 'insufficient stamina' if cost exceeds stamina, or drops it to 0 without restoring or delivering
     }
-    if (need.courage > 0 && need.courage >= state.courage) return '膽量不足';
-    return '';
+    if (need.courage > 0 && need.courage >= state.courage) return '膽量不足'; // returns 'insufficuent courage' if the cell costs courage and would reduce courage to <= 0
+    return ''; // returns an empty string indicating the step is safe
   }
 
-  const goal = (kind, position, reason) => ({ kind, position, reason });
+  const goal = (kind, position, reason) => ({ kind, position, reason }); // shorthand factory f that constructs a target goal object
 
-  function weights(state) {
-    const pet = state.ticket.pet;
-    const personality = Rules.personalities[pet.personality];
+  function weights(state) { // computes the pathfinding cost weights [dist, stamina, courage]
+    const pet = state.ticket.pet; //fetches the pet and its personality's default weight profile
+    const personality = Rules.personalities[pet.personality]; // fetches the pet and its personality's default weight profile
     const factors = [1.14 - state.patience / 120, 1 + (.5 - pet.traits.riskTolerance) * .22,
-      1 + (.5 - pet.traits.riskTolerance) * .35];
-    const base = personality.weights.map((weight, index) => weight * factors[index]);
-    return { base, actual: base };
+      1 + (.5 - pet.traits.riskTolerance) * .35]; // ocmputes multipilers: lower patience increases dist cost weight; lower risk tolerance increaces stamina and courage cost weights
+    const base = personality.weights.map((weight, index) => weight * factors[index]); // multiplies each default personality weight by its corresponding factor
+    return { base, actual: base }; // returns both 'base' & 'actual' weights identically to prevent transient moods from causing goal thrashing
   }
 
   /*
    * 同一格可保留多條消耗不同的路。路程較長但省膽量，可能是資源不足時唯一走得通的方案。
    * 若已有一條路的成本、體力和膽量消耗都不高於它，才淘汰這條路。
    */
-  function affordableRoutes(state, map, actual, stopAtChests = false) {
-    const labels = map.cells.map(() => []);
-    const root = { position: state.position, stamina: 0, courage: 0, cost: 0, path: [] };
-    labels[root.position].push(root);
-    const queue = [root];
-    while (queue.length) {
-      queue.sort((a, b) => b.cost - a.cost);
-      const current = queue.pop();
-      if (!labels[current.position].includes(current)) continue;
-      const cell = map.cells[current.position];
+
+  // 資源受限多目標尋路 / Resource-Constrained Pathfinding
+  function affordableRoutes(state, map, actual, stopAtChests = false) { // runs a pareto-optimal dijkstra search for all affordable paths within current resources; 'stopAtChests' halts expansion at unclaimed chests
+    const labels = map.cells.map(() => []); // init a list of candidate path labels per cell so multiple non-domained trade-offs con coexist
+    const root = { position: state.position, stamina: 0, courage: 0, cost: 0, path: [] }; // Create the starting label at the curr po with 0 costs and an empty path
+    labels[root.position].push(root);  // inserts the root label into the label table and the exploration queue
+    const queue = [root]; // same as above
+    while (queue.length) { // loops until all candidate labels in the queue have been processed
+      queue.sort((a, b) => b.cost - a.cost); // sorts descending by cost and pops the last element to always expand the lowest-cost label next
+      const current = queue.pop(); // same as above
+      if (!labels[current.position].includes(current)) continue; // skips the label if it was prev pruned by a strickly better path
+      const cell = map.cells[current.position]; // reads the cell type of the curr node
       if (current.path.length && ((cell === 'spring' && !state.claimed.has(current.position)) ||
           (stopAtChests && cell === 'chest' && !state.claimed.has(current.position)) ||
-          (cell === 'exit' && state.cargo))) continue;
-      for (const next of Maze.neighbors(map, current.position)) {
+          (cell === 'exit' && state.cargo))) continue; // after moving at least one step, stops expanding further upon reaching an unclaimed spring, an unclaimed chest (if stopAtChests), or an exit while carrying cargo
+      for (const next of Maze.neighbors(map, current.position)) { // iterates over all neighboring cells of curr.po
         const need = Maze.stepCost(state, next.position, map);
         const stamina = current.stamina + need.stamina;
         const courage = current.courage + need.courage;
-        const restores = map.cells[next.position] === 'spring' && !state.claimed.has(next.position);
+        const restores = map.cells[next.position] === 'spring' && !state.claimed.has(next.position); // check if next is an 'unclaimed' spring or a cargo-delivering exit
         const delivers = map.cells[next.position] === 'exit' && state.cargo;
-        if (stamina > state.stamina || (stamina === state.stamina && !restores && !delivers) || courage >= state.courage) continue;
-        const cost = current.cost + actual[0] + actual[1] * need.stamina + actual[2] * need.courage;
+        if (stamina > state.stamina || (stamina === state.stamina && !restores && !delivers) || courage >= state.courage) continue; // skips the neighbor if stamina is exceeded, stamina hits 0 without restoring/delivering, or courage is depleted
+        const cost = current.cost + actual[0] + actual[1] * need.stamina + actual[2] * need.courage; // computes the new weighted path cost using dist, stamina, and courage weights
         const existing = labels[next.position];
-        if (existing.some(label => label.cost <= cost && label.stamina <= stamina && label.courage <= courage)) continue;
-        const label = { ...next, stamina, courage, cost, path: [...current.path, next] };
-        labels[next.position] = existing.filter(old => !(cost <= old.cost && stamina <= old.stamina && courage <= old.courage));
-        labels[next.position].push(label);
-        queue.push(label);
+        if (existing.some(label => label.cost <= cost && label.stamina <= stamina && label.courage <= courage)) continue; // prunes the new path if an existing label alr has lower or equal cost, stamina, and courage (Pareto dominance check)
+        const label = { ...next, stamina, courage, cost, path: [...current.path, next] }; // constructs the new path label by appending next to curr.path
+        labels[next.position] = existing.filter(old => !(cost <= old.cost && stamina <= old.stamina && courage <= old.courage)); // removes any existing labels that are now dominated by the new label across all three metrics
+        labels[next.position].push(label); // saves the new label and pushes it onto the queue for further expansion
+        queue.push(label); // same as above
       }
     }
-    return labels.map(entries => entries.sort((a, b) => a.cost - b.cost)[0] || null);
+    return labels.map(entries => entries.sort((a, b) => a.cost - b.cost)[0] || null); // returns the lowest-cost route for every cell (or 'null' if unreachable)
   }
 
   // 走不到完整路徑時，保留目前目標並找安全的下一步，避免在兩個方向間來回消耗。
@@ -541,20 +604,21 @@ var Decision = (() => {
       candidates.find(entry => entry.first) || candidates[0];
   }
 
+  //Main Planning Logic
   function plan(state) {
-    const map = state.map;
     // 取固定的性格權重規劃運送路線，避免途中情緒變化使目標反覆更換。
-    const weightSet = weights(state);
-    const routes = affordableRoutes(state, map, weightSet.actual);
+    const map = state.map; // grabs the map, computes fixed weights, and calculates all affordable routes from the curr po
+    const weightSet = weights(state); // same as above
+    const routes = affordableRoutes(state, map, weightSet.actual); // same as above
     const destinations = kind => map.cells.map((cell, position) => ({ cell, position, route: routes[position] }))
       .filter(entry => entry.cell === kind && entry.route?.path.length && !state.claimed.has(entry.position))
-      .sort((a, b) => a.route.cost - b.route.cost || a.position - b.position);
-    const pet = state.ticket.pet;
+      .sort((a, b) => a.route.cost - b.route.cost || a.position - b.position); // helper that lists all reachable, unclaimed cells of given kind (with non-empty paths), sorted by route costs
+    const pet = state.ticket.pet; //extracts the pet and reachable lists of chests, the lantern site, exits, and springs
     const chests = destinations('chest');
     const lantern = chests.find(entry => entry.position === state.lampSite?.position);
     const exits = destinations('exit');
     const springs = destinations('spring');
-    const committed = (entries, kind) => entries.find(entry => entry.position === state.goal?.position && state.goal.kind === kind) || entries[0];
+    const committed = (entries, kind) => entries.find(entry => entry.position === state.goal?.position && state.goal.kind === kind) || entries[0]; // goal-stickness helper: returns the currently committed goal if still reachable, otherwise the cheapest entry
     const select = (entry, kind, why) => ({ entry, kind, why });
     const returnHome = why => select(committed(exits, 'exit'), 'exit', why);
     const carryingLimit = { timid: 1, steady: 2, impatient: 2, adventurous: 3 }[pet.personality];
@@ -1089,7 +1153,6 @@ var Adventure = (() => {
 
   return { create, prepare, forecast, execute, options, intervene, useItem, replay, applyAction, result, mission, resolveExit, bank, canContinue, chooseRoute, guidanceLeft, resolveLantern, canRepairBridge, repairBridge };
 })();
-
 
 'use strict';
 /*
