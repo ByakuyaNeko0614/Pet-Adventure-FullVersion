@@ -8,9 +8,14 @@
       Hatch/Nursery/Adventure/Shop.html  把 HTML 改成 Apps Script 模板，JS 與音樂全部內嵌
     另外輸出 dist/程式碼.gs：所有 .gs 合併成一個檔，方便直接貼進 Apps Script 編輯器
 
-    ⚠ 跟李宇哲有關：音樂檔名寫死在下面（home-theme.mp3、forest-theme.mp3…），
-      CSS 圖片必須寫成 url('assets/xxx.webp') 才會被內嵌；改檔名或新增頁面要一起改這裡
+    ⚠ 正式網站走 GitHub Pages 模式：網頁、圖片、字型、音樂都由 GitHub Pages 直接提供，
+      Apps Script 只負責存檔，所以真正會用到的只有 dist/程式碼.gs。
+      dist/gas/ 裡的 Hatch/Nursery/Adventure/Shop.html 是「舊模式」（由 Apps Script 直接顯示網頁）才用得到：
+        - 音樂：寵物窩內嵌 home-theme.mp3，其他頁內嵌 forest-theme.mp3，檔案不存在就跳過
+        - CSS 圖片必須寫成 url('assets/xxx.webp') 才會被內嵌；像素字型（.ttf，約 4.6 MB）不內嵌，
+          舊模式下會改用系統字型；index.html 與 title-theme.mp3 不在舊模式裡
 */
+import { existsSync } from 'node:fs';
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
@@ -68,9 +73,13 @@ for (const [page, name] of [['hatch', 'Hatch'], ['nursery', 'Nursery'], ['advent
   for (const [tag, path] of html.matchAll(/<script defer src="([^"]+)"><\/script>/g)) {
     let source = (await read(path)).replace(/<\/script/gi, '<\\/script');
     if (path === 'web/audio.js') {
-      const audio = page === 'hatch'
-        ? ['home-theme.mp3', 'conservatory-theme.mp3', 'loft-theme.mp3'] : ['forest-theme.mp3'];
-      for (const asset of audio) source = source.replace('web/assets/' + asset, await dataUrl(asset, 'audio/mpeg'));
+      // 寵物窩播小屋音樂，其他頁播森林音樂；標題音樂只在 index.html，舊模式不會用到。
+      // 檔案不存在就跳過（例如拿掉 conservatory、loft 兩首之後），避免 build 失敗。
+      const audio = page === 'hatch' ? ['home-theme.mp3'] : ['forest-theme.mp3'];
+      for (const asset of audio) {
+        if (!existsSync(new URL('web/assets/' + asset, root))) continue;
+        source = source.replaceAll('web/assets/' + asset, await dataUrl(asset, 'audio/mpeg'));
+      }
     }
     html = html.replace(tag, () => `<script type="text/plain" data-game-script>\n${source}\n</script>`);
   }
